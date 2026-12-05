@@ -55,6 +55,28 @@
 .point-check h2 { font-size: 22px; margin-bottom: 12px; }
 .point-check h3 { font-size: 17px; line-height: 1.5; }
 .point-start { color: var(--accent); min-height: 44px; font-weight: 600; }
+.point-prediction { border-top: 1px solid var(--line); padding: 18px 0 4px; margin-top: 18px; }
+.point-prediction-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.point-prediction-heading h2 { margin: 0; font-size: 18px; }
+.point-prediction button { min-height: 44px; color: var(--accent); text-align: left; }
+.point-prediction label { display: block; margin: 10px 0; font-size: 14px; }
+.point-prediction-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.point-prediction-actions select { flex: 1 1 210px; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); background: var(--surface); font: inherit; font-size: 14px; }
+.point-prediction-actions button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; }
+.point-prediction-actions button:disabled { opacity: .5; }
+.point-prediction-result p, .point-prediction-hint { font-size: 14px; line-height: 1.6; margin: 12px 0 0; }
+.point-prediction-hint { color: var(--muted); }
+.point-reading-link { display: inline-block; margin-top: 10px; font-size: 13px; }
+[data-prediction-verdict] { font-weight: 600; }
+.point-evidence { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.point-evidence li { border-left: 3px solid var(--line); padding-left: 10px; font-size: 12px; line-height: 1.5; }
+.point-evidence li[data-met="true"] { border-color: var(--accent); }
+.point-evidence strong, .point-evidence span { display: block; }
+.point-evidence span { color: var(--muted); margin-top: 3px; }
+@media (max-width: 740px) {
+  .point-evidence { grid-template-columns: 1fr; gap: 10px; }
+  .point-prediction-heading h2 { font-size: 17px; }
+}
 @media (max-width: 1100px) {
   .point-journey .model-workspace { grid-template-columns: minmax(0, 1fr) 190px; gap: 14px; }
   .point-journey #point-journey,

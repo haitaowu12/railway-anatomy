@@ -36,6 +36,14 @@ The six stage buttons pause these functions for explanation. The last stage foll
 
 The contact symbols express these correspondence conditions, not a complete signalling circuit. The interlocking diagram treats the B indication as one required input alongside train detection and conflicting-route checks. It does not infer a clear signal from point indication alone.
 
+## Predict and inspect the returned indication
+
+The journey's **Predict, then inspect** control asks for A, B or neither before selecting **Observe the end**. It pauses the existing mechanism at its terminal pose and compares the answer with `pointMachineState`, the same function used by the scene and the indication diagram. Its evidence rows show the B blade arrangement, both locks and both detector inputs. The missing-detector case therefore shows two physical conditions met while the returned B indication remains absent.
+
+Changing the case clears the prediction. Changing the answer or leaving the terminal stage clears the result; returning to the terminal stage does not restore a previous success. **Start again** returns the same case to the start and focuses the prediction control. Assessment is local to this experiment and does not change saved tour completion. The existing stage buttons, reduced-motion behavior and linked reading guide remain usable without taking the exercise.
+
+This is an original integration of the predict–observe–explain and shared-model assessment ideas reviewed in [Visualize at `4df453c`](https://github.com/Aaryan1524/Visualize/tree/4df453c54ea48ecc51a9f219ad4f1ceae07bcfe4). No donor runtime, narration service or telemetry is added. `scripts/check-point-learning.mjs` exercises mechanism agreement and stale-result invalidation as part of `npm run check`. These checks establish the implemented behavior, not an improvement in learner comprehension.
+
 ## Continue through the complete turnout
 
 **Follow wheels** opens the selected complete route: A is straight and B diverges. The wheelset study keeps that blade setting locked during passage. **Inspect the selected point setting** returns to the corresponding A or B physical endpoint. For an incomplete indication, **Compare wheel routes** opens a separate complete-route example. See [the turnout study](TURNOUT-STUDY.md) for the crossing and opposite check-rail relationships.

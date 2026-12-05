@@ -1,6 +1,7 @@
 import {detectionPassage} from './detection-passage.js';
 import {representationFor} from './representation-guidance.js';
 import {pointMachineState,pointIndicationDiagram} from './point-machine.js';
+import {createPointPrediction} from './point-learning.js';
 import {turnoutGuide,turnoutState} from './turnout-journey.js';
 import {systemDiagram,DIAGRAM_VIEWS} from './system-diagrams.js';
 import {createControlInterfaceExplorer} from './control-interfaces-ui.js';
@@ -41,6 +42,10 @@ let historyMode='replace',returnContext=null,lastReadUrl='',allComponents=false,
 let viewer=null, rendererStatus='', loadingViewer=false, labelFrame=0,lastLabelTime=0,lastExplorationContext='';
 let lessonAnswers={}, lessonAttempts={}, quizSelections={};
 let depthPanel=null,depthFrame=0,interfaceExplorer=null;
+const pointPrediction=createPointPrediction($('#point-prediction'),{
+  onObserve(){seekSequence(1);updatePointState(1);},
+  onRestart(){seekSequence(0);updatePointState(0);},
+});
 const interfaceConceptIds=new Set(CONTROL_INTERFACE_CONCEPTS.map(c=>c.id));
 const hasInterfaceContext=id=>Boolean(getInterfaceContext(id,state.view,state.variant).domain);
 const progressKey='railway-anatomy-learning-v2';
@@ -531,6 +536,7 @@ function updateTopologyStep(step,key){
 }
 function updatePointState(fraction){
   const current=pointMachineState(fraction,state.variant);
+  pointPrediction.update({active:isPointJourney()&&state.view==='switch-drive',phase:current.phase,variant:state.variant});
   const independent=current.indication==='Neither';
   const wheelLink=$('#point-journey [data-turnout-start]');
   if(wheelLink){const label=independent?'Compare a separate wheel route →':'Follow wheels →';if(wheelLink.textContent!==label)wheelLink.textContent=label;if(independent)wheelLink.setAttribute('aria-describedby','point-wheel-boundary');else wheelLink.removeAttribute('aria-describedby');}
@@ -564,6 +570,7 @@ function openTurnoutChapter(chapter){
   state.exploded=0;state.explodeScope='all';viewer?.setPlaying(false);render(true);orientToView();
 }
 function renderPointJourney(){
+  pointPrediction.update({active:isPointJourney()&&state.view==='switch-drive',phase:state.pointPhase||0,variant:state.variant});
   if(isTurnoutJourney()){renderTurnoutJourney();return;}
   const active=isPointJourney(),physical=state.view==='switch-drive';
   $('#point-journey').hidden=!active;$('#point-current').hidden=!active||!physical;$('#point-state').hidden=!active||!physical;
