@@ -56,7 +56,7 @@ const isConnections=()=>state.presentation==='connections'&&Boolean(currentTopol
 const guideForState=()=>isTurnoutJourney()?turnoutGuide(state.variant,state.turnoutDetail):state.view==='platform-interface'?platformAnimationFor(state):animationFor(VIEWS[state.view],state.variant,state.component);
 const doorClosureComparison=()=>state.scenario==='door-open'&&['vehicle','services'].includes(state.view)&&guideForState()===VIEWS[state.view]?.componentAnimations?.doors;
 const equipmentInformationOnly=()=>!isConnections()&&(representationFor(state.view,state.variant).motionKind==='information'||state.view==='depot-testing'&&state.variant==='stationary');
-const canAnimateState=()=>!isInterfacePage()&&!isProcessPage()&&!doorClosureComparison()&&!equipmentInformationOnly()&&!(isConnections()&&systemDiagram(state,VIEWS[state.view]))&&canAnimate(VIEWS[state.view],state.variant,state.component);
+const canAnimateState=()=>state.page!=='learn-index'&&state.page!=='reference'&&state.page!=='learn-index'&&!isInterfacePage()&&!isProcessPage()&&!doorClosureComparison()&&!equipmentInformationOnly()&&!(isConnections()&&systemDiagram(state,VIEWS[state.view]))&&canAnimate(VIEWS[state.view],state.variant,state.component);
 let motionRate=1;
 const playbackDuration=()=>(guideForState()?.duration||12)/motionRate;
 const preferredPresentation=(view,variant)=>VIEWS[view]?.variants?.find(v=>v.id===variant)?.defaultPresentation||VIEWS[view]?.defaultPresentation||(['connections','journey','dependencies','evidence'].includes(representationFor(view,variant).kind)&&!PROCESS_REDIRECTS[view]?'connections':'equipment');
@@ -82,7 +82,7 @@ function announce(text){$('#announce').textContent=text;}
 function focusVisible(selector){const node=$$(selector).find(el=>!el.closest('[hidden]')&&el.getClientRects().length);if(node){node.focus({preventScroll:true});return;}const heading=$$('h1').find(el=>!el.closest('[hidden]')&&el.getClientRects().length);if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}
 function rememberCurrentEntry(){history.replaceState({railway:routeState(state),returnContext},'',location.href);}
 function writeHash(){
-  const value=state.page==='interfaces'?`interfaces/${state.controlInterface?.domain||'telecom'}/${state.controlInterface?.architecture||'summaries'}`:state.page==='people'?`people/${state.roleId||'traffic-coordinator'}`:state.page==='processes'?`processes/${state.processId}/${state.processStep||''}`:state.page==='reference'?'reference':state.page==='learn'?`learn/${TOURS[state.lesson].id}`:`explore/${state.domain}/${state.view}/${state.component}${state.variant!=='default'?'/'+state.variant:''}`;
+  const value=state.page==='interfaces'?`interfaces/${state.controlInterface?.domain||'telecom'}/${state.controlInterface?.architecture||'summaries'}`:state.page==='people'?`people/${state.roleId||'traffic-coordinator'}`:state.page==='processes'?`processes/${state.processId}/${state.processStep||''}`:state.page==='reference'?'reference':state.page==='learn-index'?'learn':state.page==='learn'?`learn/${TOURS[state.lesson].id}`:`explore/${state.domain}/${state.view}/${state.component}${state.variant!=='default'?'/'+state.variant:''}`;
   const url=new URL(location.href);url.searchParams.set('propulsion',state.technology.propulsion);url.searchParams.set('control',state.technology.control);if(state.electrification&&state.electrification!==DEFAULT_ELECTRIFICATION)url.searchParams.set('electrification',state.electrification);else url.searchParams.delete('electrification');
   if(state.presentation!==preferredPresentation(state.view,state.variant))url.searchParams.set('presentation',state.presentation);else url.searchParams.delete('presentation');
   for(const key of ['platformEdge','platformSensor']){if(state.view==='platform-interface'||state[key]!==({platformEdge:'open',platformSensor:'lidar'})[key])url.searchParams.set(key,state[key]);else url.searchParams.delete(key);}
@@ -136,6 +136,7 @@ function readHash(){
   }else if(page==='people'){state.page='people';state.roleId=PEOPLE_ROLES.some(r=>r.id===a)?a:PEOPLE_ROLES[0].id;}
   else if(page==='processes'){state.page='processes';state.processId=PROCESS_VIEWS[a]?a:'configuration-change';state.processStep=PROCESS_VIEWS[state.processId].steps.some(s=>s.id===b)?b:PROCESS_VIEWS[state.processId].steps[0].id;}
   else if(page==='reference'){state.page='reference';}
+  else if(page==='learn'&&!a){state.page='learn-index';}
   else if(page==='learn'){
     state.page='learn';state.lesson=Math.max(0,TOURS.findIndex(t=>t.id===a));applyLesson(false);
     if(a==='point-proof'){
@@ -184,7 +185,7 @@ function readHash(){
 
 function isInterfaceTour(){return state.page==='learn'&&state.view==='station-networks';}
 function isInterfacePage(){return state.page==='interfaces'||isInterfaceTour();}
-function routeLabel(route){if(route?.page==='learn')return TOURS[route.lesson]?.label||'Guided tour';return route?.page==='interfaces'?'Control interfaces':route?.page==='processes'?PROCESS_VIEWS[route.processId]?.title||'processes':route?.page==='people'?'People and responsibilities':route?.page==='reference'?'Field guide':VIEWS[route?.view]?.label||'previous context';}
+function routeLabel(route){if(route?.page==='learn-index')return 'Learn';if(route?.page==='learn')return TOURS[route.lesson]?.label||'Guided tour';return route?.page==='interfaces'?'Control interfaces':route?.page==='processes'?PROCESS_VIEWS[route.processId]?.title||'processes':route?.page==='people'?'People and responsibilities':route?.page==='reference'?'Field guide':VIEWS[route?.view]?.label||'previous context';}
 function learningViewSequence(){
   const workspace=workspaceFor(state.view,state.domain,state.workspace);
   return [...new Set([...(workspace?workspace.groups.flatMap(g=>g.views):activeDomain().views),state.view])].filter(id=>VIEWS[id]&&!PROCESS_REDIRECTS[id]&&id!=='station-networks');
@@ -266,8 +267,16 @@ function syncControls(){
   if($('.sequence-panel'))$('.sequence-panel').hidden=!canAnimateState();
   if($('#motion-loop'))$('#motion-loop').checked=Boolean(state.loop);
   $('#play').title=reducedMotion.matches?'Reduced motion is enabled. Use the steps or slider to inspect each state.':'Play the illustrated sequence';
-  if($('#quick-play')){const quick=$('#quick-play');quick.hidden=!canAnimateState()||isConnections();quick.textContent=$('#play').textContent;quick.disabled=reducedMotion.matches;quick.setAttribute('aria-pressed',String(state.playing));}
-  if($('#diagram-quick-play')){const quick=$('#diagram-quick-play');quick.hidden=!canAnimateState();quick.textContent=$('#play').textContent;quick.disabled=reducedMotion.matches;quick.setAttribute('aria-pressed',String(state.playing));}
+  const entry=$('#motion-entry'),quick=$('#quick-play'),step=$('#quick-step');
+  const showMotion=canAnimateState();
+  entry.hidden=!showMotion;
+  if(showMotion){
+    $('#motion-entry-name').textContent=guideForState()?.label||'See how this view changes';
+    quick.hidden=reducedMotion.matches;
+    quick.disabled=!viewer;step.disabled=!viewer;
+    quick.textContent=$('#play').textContent;quick.setAttribute('aria-pressed',String(state.playing));
+    step.classList.toggle('is-primary',reducedMotion.matches);
+  }
   const capabilities=viewer?.getViewCapabilities();
   const occPhysical=['operations-centre','occ-workplace','occ-equipment'].includes(state.view);
   $('#cutaway-label').textContent=state.view==='trailer-bogie'?'Reveal inboard suspension':'Open enclosure';
@@ -366,7 +375,7 @@ function tourNavigationMarkup(id='tour-select'){
 function renderNavigation(){
   const contentTarget=isInterfacePage()?'#interfaces-page':isProcessPage()?'#processes-page':state.page==='reference'?'#reference-page':'#explorer-page';
   const skip=$('.skip');skip.setAttribute('href',contentTarget);skip.dataset.contentTarget=contentTarget;skip.textContent=isInterfacePage()?'Skip to control interfaces':isProcessPage()?'Skip to people and processes':state.page==='reference'?'Skip to the field guide':'Skip to the explorer';
-  $$('.main-nav [data-page]').forEach(b=>{if(b.dataset.page===(state.page==='people'?'processes':state.page))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  $$('.main-nav [data-page]').forEach(b=>{if(b.dataset.page===(state.page==='learn'?'learn-index':state.page==='people'?'processes':state.page))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('#explorer-page').hidden=state.page==='reference'||isInterfacePage()||isProcessPage();$('#reference-page').hidden=state.page!=='reference';$('#processes-page').hidden=!isProcessPage();$('#interfaces-page').hidden=!isInterfacePage();
   const d=activeDomain(),network=DOMAINS.find(x=>x.id==='network');
   $('#intro-copy').textContent=state.page==='learn'?'Inspect the model, then check your understanding.':state.domain==='network'?'Select a place in this schematic railway to explore its systems.':'Select equipment in the model or browse the components below.';
@@ -450,7 +459,7 @@ function renderDetail(){
   const anchor=canLocate&&targetFor(c.id)!==c.id?`<p class="practice-note">Model anchor: ${safe(parts.get(targetFor(c.id))?.label||targetFor(c.id))}. This concept is shown in its equipment context.</p>`:'';
   $('#component-detail').innerHTML=`<p class="part-kicker">${safe(domainFor(c.id).label)} / ${level}</p><h2 class="part-title">${safe(c.label)}</h2><p class="part-summary">${safe(c.summary)}</p>${drilldown}${anchor}<h3 class="detail-heading">How it works</h3>${c.details.map(p=>`<p class="part-detail">${safe(p)}</p>`).join('')}${c.caveat?`<details class="part-scope"><summary>About this arrangement</summary><p class="part-note">${safe(c.caveat)}</p></details>`:''}<h3 class="detail-heading">Interfaces & connected equipment</h3><div class="related">${related.map(id=>`<button data-component="${id}">${safe(shortLabels[id]||parts.get(id).label)}</button>`).join('')}</div>${contexts.length?`<h3 class="detail-heading">Inspect at another scale</h3><div class="related">${contexts.map(id=>`<button data-inspect-view="${id}">${safe(VIEWS[id].label)}</button>`).join('')}</div>`:''}${exactLathe?'':readingPicksMarkup(readingPicksFor(c.id),sources,safe)}${sourceChips(detailSources,true)}${detailSources.length?'':'<p class="practice-note">This entry describes the arrangement shown in the model.</p>'}<div class="inspector-links">${canLocate?`<button data-focus="${targetFor(c.id)}">Locate in model</button>`:''}${hasInterfaceContext(c.id)?`<button data-open-interfaces="${getInterfaceContext(c.id,state.view,state.variant).domain}">Control & supervision interfaces →</button>`:''}<button data-reference="${c.id}">Read in the field guide →</button></div>`;
   const guides=READING_GUIDES.filter(g=>g.domain===state.domain&&(!g.view||g.view===state.view));
-  if(guides.length)$('#component-detail').insertAdjacentHTML('beforeend',`<div class="system-reading">${guides.map(g=>`<button data-reading-guide="${g.id}">${safe(g.title)} →</button>`).join('')}</div>`);
+  if(guides.length)$('#component-detail').insertAdjacentHTML('beforeend',`<div class="system-reading">${guides.map(g=>`<details class="context-reading"><summary>${safe(g.title)}</summary><p>${safe(g.summary)}</p>${g.sections.map(section=>`<h4>${safe(section.heading)}</h4><p>${safe(section.text)}</p>${sourceChips(section.sources||[],true)}`).join('')}${readingPicksMarkup(g.readingPicks||[],sources,safe)}${sourceChips(g.sources||[],true)}</details>`).join('')}</div>`);
   $('#component-detail').hidden=state.page==='learn';$('#lesson-detail').hidden=state.page!=='learn';
   if($('#component-explanation'))$('#component-explanation').hidden=state.page==='learn';
   const visible=new Set(viewer?.getVisibleComponentIds()||[]);
@@ -482,7 +491,7 @@ function updateMotionGuide(){
   const playing=viewer?.getPlaying?.()||false,stopped=state.playing&&!playing;
   if(isPointJourney()&&state.view==='switch-drive'){state.pointPhase=fraction;updatePointState(fraction);if(stopped)writeHash();}
   if(isTurnoutJourney()){state.turnoutPhase=fraction;updateTurnoutState(fraction);if(stopped)writeHash();}
-  if(state.playing!==playing){state.playing=playing;$('#play').textContent=playing?'Ⅱ Pause':phase>=5?'↻ Replay':'▶ Play sequence';$('#play').setAttribute('aria-pressed',String(playing));for(const quick of $$('#quick-play,#diagram-quick-play')){quick.textContent=$('#play').textContent;quick.setAttribute('aria-pressed',String(playing));}}
+  if(state.playing!==playing){state.playing=playing;$('#play').textContent=playing?'Ⅱ Pause':phase>=5?'↻ Replay':'▶ Play sequence';$('#play').setAttribute('aria-pressed',String(playing));for(const quick of $$('#quick-play')){quick.textContent=$('#play').textContent;quick.setAttribute('aria-pressed',String(playing));}}
   if(document.activeElement!==$('#phase'))$('#phase').value=String(fraction);
   $('#phase-value').value=`${Math.round(fraction*100)}%`;
   $('#motion-guide').hidden=!guide;
@@ -548,13 +557,18 @@ function updateTurnoutState(fraction){
   const current=turnoutState(fraction,state.variant,state.turnoutDetail);
   for(const key of ['route','blades','crossingWheel','checkWheel']){const out=$(`[data-turnout-state="${key}"]`);if(out&&out.textContent!==current[key])out.textContent=current[key];}
 }
+function journeyReading(id){
+  const guide=READING_GUIDES.find(item=>item.id===id);
+  if(!guide)return '';
+  return `<details class="context-reading journey-reading"><summary>Read alongside the model</summary><h3>${safe(guide.title)}</h3><p>${safe(guide.summary)}</p>${readingPicksMarkup(guide.readingPicks||[],sources,safe)}${guide.sections.map(section=>`<h4>${safe(section.heading)}</h4><p>${safe(section.text)}</p>${sourceChips(section.sources||[],true)}`).join('')}${sourceChips(guide.sources||[],true)}</details>`;
+}
 function renderTurnoutJourney(){
   const detail=Boolean(state.turnoutDetail);journeyReadout('turnout');
   $('#point-journey').setAttribute('aria-label','Turnout learning journey');
   $('#point-journey').hidden=false;$('#point-current').hidden=false;$('#point-state').hidden=false;
   $('#scene-title').textContent=detail?'How both wheels pass a fixed crossing':'Follow a wheelset through a turnout';
   const pointOrigin=returnContext?.page==='learn'&&TOURS[returnContext.lesson]?.id==='point-proof';
-  $('#point-journey').innerHTML=`<nav aria-label="Turnout journey"><button data-turnout-chapter="whole" ${!detail?'aria-current="step"':''}>1 · Whole turnout</button><button data-turnout-chapter="crossing" ${detail?'aria-current="step"':''}>2 · Crossing close-up</button>${pointOrigin?'<button data-return-explore>← Return to previous point case</button>':''}</nav><p class="point-arrangement">${detail?'Near and far are the sides of the approaching wheelset.':'Choose a route and follow both wheels from the approach to separate departure tracks.'}</p>`;
+  $('#point-journey').innerHTML=`<nav aria-label="Turnout journey"><button data-turnout-chapter="whole" ${!detail?'aria-current="step"':''}>1 · Whole turnout</button><button data-turnout-chapter="crossing" ${detail?'aria-current="step"':''}>2 · Crossing close-up</button>${pointOrigin?'<button data-return-explore>← Return to previous point case</button>':''}</nav><p class="point-arrangement">${detail?'Near and far are the sides of the approaching wheelset.':'Choose a route and follow both wheels from the approach to separate departure tracks.'}</p>${journeyReading('turnout-wheels')}`;
   for(const button of $$('#scenario-buttons button'))button.hidden=button.dataset.variant==='crossover';
   $('#point-current').innerHTML='<div class="point-step-heading"><strong id="point-current-label"></strong><div><button id="point-previous" aria-label="Previous turnout stage">←</button><button id="point-next" aria-label="Next turnout stage">→</button></div></div><p id="point-current-caption"></p>';
   updateTurnoutState(viewer?phaseFraction(viewer.getPhase()):state.turnoutPhase||0);updateMotionGuide();
@@ -570,7 +584,7 @@ function renderPointJourney(){
   if(!active)return;
   journeyReadout('point');$('#point-journey').setAttribute('aria-label','Point-machine learning journey');
   $('#scene-title').textContent=physical?'How a point machine moves a turnout':'Where the point indication goes';
-  $('#point-journey').innerHTML=`<nav aria-label="Point-machine journey"><button data-point-chapter="mechanism" ${physical?'aria-current="step"':''}>1 · Move, lock & detect</button><button data-point-chapter="interlocking" ${!physical?'aria-current="step"':''}>2 · Follow the indication →</button><button data-turnout-start>Follow wheels →</button><button data-reading-guide="point-machine">Read the point-machine guide →</button></nav><p class="point-arrangement" id="point-wheel-boundary" hidden>This opens a separate example with setting A proved. It does not carry this point case into wheel passage.</p>${physical?'<p class="point-arrangement">Four rods: 2 operating + 2 detector. <a href="./point-machine-plate.html">Inspect the assembly →</a> · <a href="./switch-specimen/index.html">Trackside machine cutaway →</a></p>':''}`;
+  $('#point-journey').innerHTML=`<nav aria-label="Point-machine journey"><button data-point-chapter="mechanism" ${physical?'aria-current="step"':''}>1 · Move, lock & detect</button><button data-point-chapter="interlocking" ${!physical?'aria-current="step"':''}>2 · Follow the indication →</button><button data-turnout-start>Follow wheels →</button></nav><p class="point-arrangement" id="point-wheel-boundary" hidden>This opens a separate example with setting A proved. It does not carry this point case into wheel passage.</p>${physical?'<p class="point-arrangement">Four rods: 2 operating + 2 detector. <a href="./point-machine-plate.html">Inspect the assembly →</a> · <a href="./switch-specimen/index.html">Trackside machine cutaway →</a></p>':''}${journeyReading('point-machine')}`;
   $('#arrangement-label').textContent='Throw outcome';
   for(const button of $$('#scenario-buttons button'))button.textContent=VIEWS['switch-drive'].variants.find(v=>v.id===button.dataset.variant)?.label||button.textContent;
   if(physical){
@@ -654,7 +668,7 @@ function renderConnections(){
   if(show){
     const chosen=VIEWS[state.view].variants?.find(v=>v.id===state.variant);
     const rows=topology?.rows;
-    $('#connections-view').innerHTML='<button id="diagram-quick-play" class="diagram-quick-play" aria-pressed="false" hidden>Play sequence</button>'+(electrical?electricalMarkup(state.view):topologyMarkup(topology,state.component))+(topology?.result?`<p class="diagram-result">${safe(topology.result)}</p>`:'')+(rows?`<section class="diagram-outcomes"><h3>What the selected case establishes</h3><table><thead><tr><th>Interface or claim</th><th>Selected condition</th><th>Meaning and limit</th></tr></thead><tbody>${rows.map(row=>`<tr><th>${safe(row[0])}</th><td>${safe(row[1])}</td><td>${safe(row[2])}</td></tr>`).join('')}</tbody></table></section>`:'')+sourceChips(topology?.sources||chosen?.sources||flowFor().sources||[],isPointJourney())+(hasInterfaceContext(state.component)||topology?.interfaceDomain?`<div class="context-jump"><button data-open-interfaces="${safe(topology?.interfaceDomain||getInterfaceContext(state.component,state.view,state.variant).domain)}">Compare control responsibilities & optional interfaces →</button></div>`:'');
+    $('#connections-view').innerHTML=(electrical?electricalMarkup(state.view):topologyMarkup(topology,state.component))+(topology?.result?`<p class="diagram-result">${safe(topology.result)}</p>`:'')+(rows?`<section class="diagram-outcomes"><h3>What the selected case establishes</h3><table><thead><tr><th>Interface or claim</th><th>Selected condition</th><th>Meaning and limit</th></tr></thead><tbody>${rows.map(row=>`<tr><th>${safe(row[0])}</th><td>${safe(row[1])}</td><td>${safe(row[2])}</td></tr>`).join('')}</tbody></table></section>`:'')+sourceChips(topology?.sources||chosen?.sources||flowFor().sources||[],isPointJourney())+(hasInterfaceContext(state.component)||topology?.interfaceDomain?`<div class="context-jump"><button data-open-interfaces="${safe(topology?.interfaceDomain||getInterfaceContext(state.component,state.view,state.variant).domain)}">Compare control responsibilities & optional interfaces →</button></div>`:'');
     lastTopologyStep='';
   }
   for(const selector of ['.stage','.selection-tools','.model-tools','.model-notes','#exploration-note','.model-parts-key']){
@@ -662,7 +676,29 @@ function renderConnections(){
   }
   syncControls();
 }
+function renderLearningIndex(){
+  state.playing=false;viewer?.setPlaying(false);
+  for(const id of ['explorer-page','interfaces-page','processes-page','reference-page'])$(`#${id}`).hidden=true;
+  $('#learn-index').hidden=false;
+  const groups=[
+    ['Start with a journey',['station-context','accessible-journey','platform-zones','station-announcements','depot-journey']],
+    ['Track, wheels and points',['track-foundations','rail-seat','point-proof','four-rail-roles','turnout-wheels','wheel-rail-response','infrastructure-follow-up']],
+    ['Power and the train',['energy-journey','linear-motor','braking-destinations','onboard-services','electrification-chain']],
+    ['Signals and information',['control-responsibilities','cbtc-layers','detect-reference','odometry-error','seltrac-generations','etcs-supervision','communications-roles','supervisory-boundaries']],
+    ['Facilities and operations',TOURS.map(t=>t.id).filter(id=>['fire-functions','ventilation-objectives','platform-feedback','depot-energy','depot-water','shared-dependencies','configuration-evidence'].includes(id))]
+  ];
+  const included=new Set(groups.flatMap(([,ids])=>ids)),remaining=TOURS.filter(t=>!included.has(t.id)).map(t=>t.id);
+  if(remaining.length)groups.push(['More studies',remaining]);
+  $('#learning-paths').innerHTML=groups.map(([title,ids])=>`<section class="learning-path"><h2>${safe(title)}</h2><ul>${ids.map(id=>{const i=TOURS.findIndex(t=>t.id===id),t=TOURS[i];return t?`<li><button data-lesson="${i}"><strong>${safe(t.label.replace(/^\d+ · /,''))}</strong><small>${safe(t.title)}</small>${lessonAnswers[id]?'<span class="lesson-checked">Checked</span>':''}</button></li>`:'';}).join('')}</ul></section>`).join('');
+  $$('.main-nav [data-page]').forEach(button=>button.toggleAttribute('aria-current',button.dataset.page==='learn-index'));
+  $('.main-nav [data-page="learn-index"]').setAttribute('aria-current','page');
+  const skip=$('.skip');skip.setAttribute('href','#learn-index');skip.dataset.contentTarget='#learn-index';skip.textContent='Skip to lessons';
+  writeHash();
+}
 function render(changedView=false){
+  if(state.page==='learn-index'){renderLearningIndex();return;}
+  $('#learn-index').hidden=true;
+
   document.body.classList.toggle('point-journey',isPhysicalJourney());
   document.body.classList.toggle('turnout-journey',isTurnoutJourney());
   if(state.page==='explore'){
@@ -701,6 +737,10 @@ function render(changedView=false){
   restoreFocus();
 }
 function setPage(page){
+  if(page==='learn-index'){
+    state.page=page;render();
+    $('#learn-index-title').focus({preventScroll:true});$('#learn-index').scrollIntoView({block:'start',behavior:'instant'});return;
+  }
   if(page==='interfaces'){openInterfaces();return;}
   if(page==='explore'&&processFor(state.view,state.component,state.variant)){if(returnContext?.page==='explore'||returnContext?.page==='learn')returnToContext();else setDomain(state.domain);return;}
   if(page==='processes'){openProcess(state.processId);return;}
@@ -840,7 +880,7 @@ function updateLabels(){
   const points=viewer.getComponentScreenPositions()
     .filter(p=>state.view!=='depot-train-fit'&&!(state.view==='depot-workshop'&&state.variant==='u2000')&&!['secondary-suspension','axle-disc-brake','rectifier-cabinet','jm-axial-fan'].includes(p.id)&&labelElements.has(p.id)&&(state.labelMode!=='selected'||p.id===selected))
     .sort((a,b)=>(a.id===selected?-1000:priorities.has(a.id)?-100:0)-(b.id===selected?-1000:priorities.has(b.id)?-100:0)||labelElements.get(a.id).number-labelElements.get(b.id).number);
-  const positions=state.labels?placeModelPins(points,{width,height,top:$('#quick-play')?.getClientRects().length?58:12,bottom:(getComputedStyle($('.stage-footer')).position==='absolute'?$('.stage-footer').getBoundingClientRect().height:0)+10,radius:isTurnoutJourney()?38:matchMedia('(pointer:coarse)').matches?18:15,limit:state.labelMode==='selected'?1:width<500?5:12}):[];
+  const positions=state.labels?placeModelPins(points,{width,height,top:12,bottom:(getComputedStyle($('.stage-footer')).position==='absolute'?$('.stage-footer').getBoundingClientRect().height:0)+10,radius:isTurnoutJourney()?38:matchMedia('(pointer:coarse)').matches?18:15,limit:state.labelMode==='selected'?1:width<500?5:12}):[];
   const placed=new Set(positions.map(p=>p.id));
   for(const [id,{button}] of labelElements)button.hidden=!placed.has(id);
   for(const p of positions){const {button}=labelElements.get(p.id);button.hidden=false;button.style.left=`${p.x}px`;button.style.top=`${p.y}px`;button.classList.toggle('selected',p.id===selected);button.setAttribute('aria-pressed',String(p.id===selected));}
@@ -851,9 +891,9 @@ function updateLabels(){
     if(state.view!=='railway'&&$('#model-key-list').childElementCount)$('#model-key-note').textContent=!state.labels?'Pins are off; named parts still work. Unlisted shapes give context.':'Choose a named part. Unlisted shapes give context in this view.';
   }
 }
-function labelLoop(time){labelFrame=requestAnimationFrame(labelLoop);if(!document.hidden&&state.page!=='reference'&&!isInterfacePage()&&!isProcessPage()&&time-lastLabelTime>150){updateLabels();updateMotionGuide();lastLabelTime=time;}}
+function labelLoop(time){labelFrame=requestAnimationFrame(labelLoop);if(!document.hidden&&state.page!=='reference'&&state.page!=='learn-index'&&!isInterfacePage()&&!isProcessPage()&&time-lastLabelTime>150){updateLabels();updateMotionGuide();lastLabelTime=time;}}
 async function startViewer(){
-  if(loadingViewer||viewer||isInterfacePage()||isProcessPage()||state.page==='reference')return;loadingViewer=true;$('#model-error').hidden=true;
+  if(loadingViewer||viewer||isInterfacePage()||isProcessPage()||state.page==='reference'||state.page==='learn-index')return;loadingViewer=true;$('#model-error').hidden=true;
   try{
     const {createViewer}=await import('./viewer.js?v=anatomy-depth-8');
     viewer=createViewer($('#viewer'),{realistic:!illustratedOnly,onSelect:(id,metadata={})=>{rememberCurrentEntry();historyMode='push';selectComponent(id,{instanceId:metadata.instanceId});},onReady:info=>{rendererStatus=info.renderer;$('#loading')?.remove();},onError:()=>{$('#model-error').hidden=false;}});
@@ -909,6 +949,12 @@ document.addEventListener('click',event=>{
   else if(b.dataset.source)openSources(b.dataset.source);
   else if(b.dataset.camera){labelLayoutKey='';viewer?.setCameraPreset(b.dataset.camera);syncControls();updateLabels();}
   else if(b.dataset.motionPhase!==undefined){seekSequence(Number(b.dataset.motionPhase));if(isPhysicalJourney()&&matchMedia('(max-width:740px)').matches)$('#point-current').scrollIntoView({block:'start',behavior:'instant'});}
+  else if(b.id==='quick-step'){
+    if(!canAnimateState()||!viewer)return;
+    if(viewer.getPhase()>=5)seekSequence(0);else stepSequence(1);
+    announce($('#motion-caption').textContent||'Sequence advanced');
+    (isPointJourney()&&state.view==='switch-drive'||isTurnoutJourney()?$('#point-current'):$('#motion-caption')).scrollIntoView({block:'nearest',behavior:'instant'});
+  }
   else if(b.id==='motion-previous')stepSequence(-1);
   else if(b.id==='motion-next')stepSequence(1);
   else if(b.dataset.focus){if(state.presentation==='connections'){state.presentation='equipment';render();requestAnimationFrame(()=>{viewer?.resize();viewer?.focusComponent(b.dataset.focus);syncControls();labelLayoutKey='';updateLabels();});}else{viewer?.focusComponent(b.dataset.focus);syncControls();labelLayoutKey='';updateLabels();}}
@@ -928,7 +974,7 @@ document.addEventListener('click',event=>{
     if(correct)lessonAnswers[t.id]=true;saveProgress();showFeedback(correct,choice);$('#quiz-feedback').focus();renderNavigation();
   }else if(b.id==='previous-lesson'){state.lesson=Math.max(0,state.lesson-1);applyLesson();}
   else if(b.id==='next-lesson'){if(state.lesson<TOURS.length-1){state.lesson++;applyLesson();}else setPage('explore');}
-  else if(b.id==='play'||b.id==='quick-play'||b.id==='diagram-quick-play'){if(!canAnimateState())return;if(electricalStudy(state.view)&&!isConnections()){state.presentation='connections';render();}state.playing=viewer?.setPlaying(!state.playing)||false;syncControls();if(isPhysicalJourney())writeHash();}
+  else if(b.id==='play'||b.id==='quick-play'){if(!canAnimateState())return;if(electricalStudy(state.view)&&!isConnections()){state.presentation='connections';render();}state.playing=viewer?.setPlaying(!state.playing)||false;syncControls();if(isPhysicalJourney())writeHash();}
   else if(b.id==='reset-scene'){labelLayoutKey='';viewer?.resetCamera();syncControls();}
   else if(b.id==='about-button')openSources();
   else if(b.id==='close-dialog')$('#about-dialog').close();
@@ -1016,7 +1062,6 @@ const navigationSearch=createNavigationSearch($('#navigator-dialog'),{index:buil
 }});
 document.addEventListener('keydown',event=>{if((event.key==='/'||event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey))&&!event.target.closest('input,textarea,select,[contenteditable="true"]')){event.preventDefault();if(!$('#navigator-dialog').open)navigationSearch.open();}});
 
-$('.main-nav [data-page="learn"] span').textContent=TOURS.length;
 $('#reference-domain').insertAdjacentHTML('beforeend','<option value="processes">Processes & evidence</option><option value="people">People & automation</option>');
 $('#reference-domain').insertAdjacentHTML('beforeend',DOMAINS.map(d=>`<option value="${d.id}">${d.label}</option>`).join(''));
 readHash();render();startViewer();

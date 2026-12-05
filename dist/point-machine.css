@@ -6,7 +6,6 @@
 .point-journey #presentation-switch,
 .point-journey .scenario-panel,
 .point-journey #anatomy-panel,
-.point-journey #quick-play,
 .point-journey #motion-previous,
 .point-journey #motion-next,
 .point-journey #motion-caption,
@@ -72,7 +71,6 @@
   .point-current p { font-size: 13px; }
   .point-journey .model-workspace { display: block; }
   .point-journey #viewer { height: clamp(245px, 37dvh, 320px); }
-  .point-journey #quick-play { display: inline-flex; }
   .point-journey .sequence-panel { margin-top: 16px; }
   .point-journey #motion-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .point-state { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; }

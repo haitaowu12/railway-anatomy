@@ -1,0 +1,18 @@
+.learn-index{max-width:1120px;margin:auto;padding:clamp(22px,5vw,64px);color:var(--ink)}
+.learn-index header{max-width:42rem;margin-bottom:28px}.learn-index h1{font-size:clamp(1.9rem,4vw,3.3rem);line-height:1.04;margin:0 0 .5em}
+.learn-index header p,.learning-path small{color:var(--muted)}
+.learning-path{border-top:1px solid var(--line);padding:16px 0 24px}.learning-path h2{font-size:1.32rem;margin:0 0 14px}
+.learning-path ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:9px}
+.learning-path button{color:inherit;background:var(--paper,#fff);border:1px solid var(--line);padding:12px 14px;width:100%;min-height:72px;height:100%;text-align:left;display:grid;gap:5px;align-content:start}
+.learning-path button:hover,.learning-path button:focus-visible{border-color:#4666b5;background:#eef2fa;color:#172344}
+.learning-path button strong{line-height:1.25}.learning-path small{line-height:1.35}.lesson-checked{color:#315589;font-size:.8rem}
+.learning-reference-nav{display:flex;gap:10px;flex-wrap:wrap}.learning-reference-nav button{min-height:44px}
+.motion-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 10px;padding:10px 12px;border:1px solid #bdcce7;background:#edf2fa;color:#172849}
+.motion-entry[hidden]{display:none}.motion-kicker{margin:0 0 3px;font-size:.68rem;letter-spacing:.13em;color:#40547a}
+.motion-entry-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.motion-entry-actions button{min-height:44px;padding:8px 13px;border:1px solid #879dc8;background:white;color:#1c376e;font-weight:600}
+.motion-entry-actions #quick-play,.motion-entry-actions .is-primary{background:#274b8e;border-color:#274b8e;color:white}
+.motion-entry-actions button[hidden]{display:none}.motion-entry-actions button[disabled]{opacity:.58}
+.context-reading{border-top:1px solid var(--line);padding:8px 0}.context-reading summary{font-weight:600;cursor:pointer}.context-reading p{font-size:.9rem}
+@media(max-width:530px){.motion-entry{align-items:flex-start;flex-direction:column}.motion-entry-actions{width:100%;justify-content:flex-start}.learning-reference-nav{flex-direction:column;align-items:flex-start}}
+.related-topics-nav{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.related-topics-nav>summary{cursor:pointer;font-weight:600;padding:8px 0}

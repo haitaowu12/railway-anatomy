@@ -66,11 +66,10 @@ async function expectTitle(page,re){await page.waitForFunction(({pattern,flags})
       await page.waitForURL(u=>u.hash==='#learn/turnout-wheels'&&!u.searchParams.has('turnoutRoute'));
       await page.locator('#point-journey [data-return-explore]').click();
       await page.waitForURL(u=>u.searchParams.get('pointCase')===copy&&u.searchParams.get('pointChapter')==='interlocking');
-      await page.locator('#point-journey [data-reading-guide="point-machine"]').click();
-      await page.locator('#reading-point-machine[open] .reading-picks a').first().waitFor();
-      assert.equal(await page.evaluate(()=>document.activeElement.closest('#reading-point-machine')?.id),'reading-point-machine');
-      await page.locator('#reference-page .reference-return').click();
-      await page.waitForURL(u=>u.searchParams.get('pointCase')===copy&&u.searchParams.get('pointChapter')==='interlocking');
+      const beforeReading=page.url();
+      await page.locator('#point-journey .journey-reading summary').click();
+      await page.locator('#point-journey .journey-reading[open] .reading-picks a').first().waitFor();
+      assert.equal(page.url(),beforeReading,'Reading must retain the active point case');
       await back();
     }
     await set('proved');await follow();
