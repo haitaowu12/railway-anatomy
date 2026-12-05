@@ -32,7 +32,7 @@ for(const file of files){
  let text=await readFile(path.join(source,file),'utf8');
  if(/\.m?js$/.test(file))text=text.replace(/(\b(?:from|import)\s*(?:\(\s*)?['"])(\.{1,2}\/[^'"]+)(['"])/g,(_,prefix,url,suffix)=>prefix+versioned(url)+suffix);
  if(file.endsWith('.html')){
-  text=text.replace(/((?:src|href)\s*=\s*['"])(\.{1,2}\/[^'"]+\.(?:m?js|css|svg|png|woff2?)(?:\?[^'"]*)?)(['"])/g,(_,prefix,url,suffix)=>prefix+versioned(url)+suffix);
+  text=text.replace(/((?:src|href)\s*=\s*['"])(\.{1,2}\/[^'"]+\.(?:m?js|css|svg|png|jpe?g|webp|woff2?)(?:\?[^'"]*)?)(['"])/g,(_,prefix,url,suffix)=>prefix+versioned(url)+suffix);
   text=text.replace(/(<script\s+type=['"]importmap['"][^>]*>)([\s\S]*?)(<\/script>)/g,(_,open,json,close)=>{const map=JSON.parse(json);for(const imports of [map.imports,...Object.values(map.scopes||{})])for(const [key,url]of Object.entries(imports||{}))if(typeof url==='string'&&!url.endsWith('/'))imports[key]=versioned(url);return open+JSON.stringify(map)+close;});
   text=text.replace('</head>',`<meta name="build" content="${build}"><meta name="application-version" content="${pkg.version}"></head>`);
  }

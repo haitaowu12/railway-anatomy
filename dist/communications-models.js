@@ -1,3 +1,4 @@
+import {buildReferenceRack} from './workplace-reference-models.js';
 import {createEquipmentDetails} from './equipment-details.js';
 /* Original generic equipment geometry. Internal arrangements are explanatory,
  * not vendor drawings. Motion illustrates relationships with invented timing;
@@ -10,7 +11,7 @@ export const COMMUNICATIONS_VIEWS={
   'communications-security':{camera:[14,11,18],target:[0,1.4,0],distance:29},
 };
 const VARIANTS={
-  'communications-network':['station','onboard'],
+  'communications-network':['station','onboard','rack-front','rack-rear'],
   'communications-scada':['status','command','stale'],
   'communications-telephony':['help-point','operational-radio'],
   'communications-passenger':['information','announcement'],
@@ -277,6 +278,9 @@ export function buildCommunicationsView(id,api){
     box(g,[.95,1.35,.7],P.blue,[0,.82,-.3]);const inside=A.board(g,'radio-access-interface-board',.65,.85,[0,.86,.1]);separate(inside,[.5,.1,.6],'Radio-access interface board');return g;
   }
   if(id==='communications-network'){
+    const reference=group(root,'reference-rack-studio');foundation(reference,5.8,5.4);
+    const rack=buildReferenceRack(reference,api,E);rack.root.position.y=.085;
+    updates.push(s=>{const v=selected(s);reference.visible=v==='rack-front'||v==='rack-rear';rack.pose(v==='rack-rear'?'rear':'front',phase(s),s.cutaway);});
     const station=alt('station');foundation(station,7.5,5.3);A.networkCabinet(station,[0,.08,0],1);
     // Detached fibre entry and equipment spur make the terminations readable.
     const fibre=A.assembly(station,'fiber-backbone');link(fibre,'installed-fibre-entry',[[-3.3,.2,-1.4],[-2,.2,-1.4],[-1.65,4.1,-.85]],'optical');

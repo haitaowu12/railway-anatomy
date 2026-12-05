@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {studyHarness,THREE,visible} from './study-harness.mjs';
 import {buildTrackView} from '../dist/track-models.js';
-import {turnoutGuide,turnoutPosition,turnoutState,CROSSING_X,CROSSING_PARAMETER} from '../dist/turnout-journey.js';
+import {turnoutGuide,turnoutPosition,turnoutState,TURNOUT,branchCentre,branchSlope,CROSSING_X,CROSSING_PARAMETER} from '../dist/turnout-journey.js';
 import {viewerHarness} from './viewer-test-harness.mjs';
 const h=await studyHarness();buildTrackView('turnout',h.api);
 const record=h.models.get('turnout');record.root.visible=true;
@@ -17,8 +17,8 @@ const ray=new THREE.Raycaster();
 for(const route of ['straight','diverging'])for(const detail of [false,true]){
   const guide=turnoutGuide(route,detail);assert.equal(guide.steps[0].at,0);assert.equal(guide.steps.at(-1).at,1);
   assert(guide.steps.every((s,i)=>!i||s.at>guide.steps[i-1].at));
-  for(let i=0;i<=40;i++){
-    const phase=i/40;update(route,phase,detail);
+  for(let i=0;i<=160;i++){
+    const phase=i/160;update(route,phase,detail);
     const activeRails=running.filter(visible);
     for(const [side,wheel] of wheels.entries()){
       const at=wheel.getWorldPosition(new THREE.Vector3());
@@ -44,7 +44,7 @@ for(const route of ['straight','diverging'])for(const detail of [false,true]){
     }
   }
   const cross=route==='straight'?CROSSING_X:CROSSING_PARAMETER;
-  const phase=(cross-(detail?cross-1.25:-5.7))/((detail?cross+1.5:5.7)-(detail?cross-1.25:-5.7));
+  const phase=(cross-(detail?cross-1.25:TURNOUT.start))/((detail?cross+1.5:TURNOUT.finish)-(detail?cross-1.25:TURNOUT.start));
   update(route,phase,detail);
   const checkRails=record.parts.get('track-check-rail').filter(visible);assert.equal(checkRails.length,2);
   const branches=[];for(const rail of checkRails)rail.traverse(n=>{if(n.isMesh)branches.push(n);});
@@ -53,6 +53,13 @@ for(const route of ['straight','diverging'])for(const detail of [false,true]){
   const near=branches.some(n=>new THREE.Box3().setFromObject(n).distanceToPoint(new THREE.Vector3(wheelAt.x,1,wheelAt.z))<.25);
   assert(near,`${route}: the opposite wheel has no check rail`);
 }
+assert(turnoutPosition(0,'straight').x<TURNOUT.toe-3);
+assert(turnoutPosition(1,'straight').x>TURNOUT.end+2);
+assert(branchCentre(TURNOUT.finish)>3.8, 'Departures must visibly separate');
+assert(branchSlope(TURNOUT.finish)>.15,'Branch must depart on its own tangent');
+assert(Math.abs((branchCentre(TURNOUT.tangentAt+1e-4)-branchCentre(TURNOUT.tangentAt-1e-4))/2e-4-branchSlope(TURNOUT.tangentAt))<1e-4,'No abrupt change of heading at the tangent join');
+const link=record.root.getObjectByName('single-turnout').getObjectByName('under-foot-turnout-linkage');
+const crossbar=new THREE.Box3().setFromObject(link.children[0]);assert(crossbar.max.y<.72,'Generic transverse link must pass under the rail foot');
 assert(turnoutPosition(1,'diverging').distance>turnoutPosition(1,'straight').distance,'Curve travel must use arc length rather than x alone');
 assert.equal(turnoutState(0,'straight').blades,'A · locked');assert.equal(turnoutState(1,'diverging').blades,'B · locked');
 console.log('PASS Both routes retain two supported wheel treads, an opposite check rail, ordered stages and matching locked settings');

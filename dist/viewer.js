@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import {AXLE_BRAKE_VIEWS,buildAxleBrakeView} from './axle-brake-reference.js';
+import {SUSPENSION_VIEWS,buildSuspensionView} from './suspension-reference.js';
 import { ColorfiguresRenderer } from './colorfigures-renderer.js';
-import { TRACK_VIEWS, buildTrackView } from './track-models.js';
+import { TRACK_VIEWS, ELEVATED_GUIDEWAY_FOCUS, buildTrackView } from './track-models.js';
 import { SIGNALLING_VIEWS, buildSignallingView } from './signalling-models.js';
 import { STATION_VIEWS, STATION_FOCUS, buildStationView } from './station-models.js';
 import { OPERATIONS_VIEWS, buildOperationsView } from './operations-models.js';
@@ -17,6 +19,7 @@ import { COMMUNICATIONS_VIEWS, buildCommunicationsView } from './communications-
 import { buildAssemblyIndex, instanceNode, instanceMetadata, assemblyTree, instanceAncestors, assemblyFunctionalPaths } from './assembly-contract.js';
 import { createEquipmentDetails } from './equipment-details.js';
 import { createMechanicalDetails } from './mechanical-details.js';
+import { surfaceFinish } from './surface-finish.js';
 import { installStudioEnvironment } from './studio-lighting.js';
 import { drawWithEnclosureOcclusion } from './precision-geometry.js';
 import { nodeVisible, within, visibleBounds, componentBounds, assemblyRoots, restoreIsolation, applyIsolation,
@@ -31,15 +34,16 @@ import { nodeVisible, within, visibleBounds, componentBounds, assemblyRoots, res
  */
 const C = {
   background: 0xf8faff, deck: 0x263744, edge: 0x38505c,
-  white: 0xe9e9df, teal: 0x1d8684, yellow: 0xd7b949,
+  white: 0xe9e9df, teal: 0x4d6e9b, yellow: 0xd7b949,
   dark: 0x1b2b35, glass: 0x254551, steel: 0x9aaab2,
   aluminum: 0xcbd5d9, copper: 0xb77447, core: 0x4a5963,
   positive: 0xffc45b, negative: 0x66d4e5, field: 0xa5ead5,
   brake: 0xe49268, accent: 0xd4ede1, signal: 0xb3a6f6, service: 0x7fcea5, warning: 0xff936c,
 };
 const VIEW = {
-  ...TRACK_VIEWS, ...SIGNALLING_VIEWS, ...STATION_VIEWS, ...OPERATIONS_VIEWS, ...PLATFORM_VIEWS, ...NETWORK_VIEWS, ...OCC_VIEWS, ...STUDY_CAMERAS, ...POWER_CAMERAS, ...COMMUNICATIONS_VIEWS,
+  ...AXLE_BRAKE_VIEWS, ...SUSPENSION_VIEWS, ...TRACK_VIEWS, ...SIGNALLING_VIEWS, ...STATION_VIEWS, ...OPERATIONS_VIEWS, ...PLATFORM_VIEWS, ...NETWORK_VIEWS, ...OCC_VIEWS, ...STUDY_CAMERAS, ...POWER_CAMERAS, ...COMMUNICATIONS_VIEWS,
   system: { camera: [25, 26, 32], target: [0, .9, 1], distance: 55 },
+  'substation-building': {camera:[14,7,13],target:[0,1.4,0],distance:26},
   substation: { camera: [12.5, 12, 16], target: [0, 1, 0], distance: 31 },
   guideway: { camera: [7, 5.7, 7.6], target: [0, .3, .15], distance: 19 },
   vehicle: { camera: [13, 8.7, 17], target: [0, 1.6, 0], distance: 34 },
@@ -51,14 +55,23 @@ const VIEW = {
 };
 export function createViewer(container, callbacks = {}) {
   const { onSelect = () => {}, onReady = () => {}, onError = () => {}, onRender = () => {},
-    initialView = 'system', inspectionPlate = false } = callbacks;
-  const renderer=new ColorfiguresRenderer(),rendererKind='colorfigures';
-  const compatibility=true;
+    initialView = 'system', inspectionPlate = false, realistic = false } = callbacks;
+  let renderer, rendererKind='colorfigures';
+  const compact = window.matchMedia?.('(max-width: 740px), (pointer: coarse)').matches ?? false;
+  if (realistic && !inspectionPlate) {
+    try {
+      renderer = new THREE.WebGLRenderer({antialias:!compact, powerPreference:'low-power'});
+      rendererKind='studio';
+    } catch { /* Readable illustrated fallback for browsers without WebGL. */ }
+  }
+  if (!renderer) renderer=new ColorfiguresRenderer();
+  const compatibility=rendererKind!=='studio';
+  const pixelRatio=Math.min(window.devicePixelRatio||1,compatibility?2:compact?1:1.5);
   renderer.setClearColor(C.background);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = compatibility ? 1.23 : 1.08;
+  renderer.toneMappingExposure = compatibility ? 1.23 : 1.03;
   renderer.shadowMap.enabled = !compatibility;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.setAttribute('aria-label', 'Interactive three-dimensional model. Use the component list for keyboard selection, and the view buttons to change the camera. Drag to orbit and scroll to zoom.');
@@ -67,7 +80,7 @@ export function createViewer(container, callbacks = {}) {
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(C.background);
+  scene.background = new THREE.Color(compatibility?C.background:0xdbe2e8);
   const studioEnvironment = installStudioEnvironment({ THREE, renderer, scene });
   const camera = new THREE.PerspectiveCamera(36, 1, .03, 250);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -82,25 +95,26 @@ export function createViewer(container, callbacks = {}) {
   controls.maxDistance = 70;
   controls.target.set(0, 1, 0);
 
-  if (compatibility) scene.add(new THREE.AmbientLight(0xdce8ec, .42));
-  else scene.add(new THREE.HemisphereLight(0xc5e7f0, 0x26313b, studioEnvironment.enabled ? 1.45 : 2.5));
-  const key = new THREE.DirectionalLight(0xfff0d9, compatibility ? .68 : 2.8);
+  if (compatibility) scene.add(new THREE.AmbientLight(0xe2e8f3, .42));
+  else scene.add(new THREE.HemisphereLight(0xe4e9f4, 0x26313b, studioEnvironment.enabled ? 1.1 : 2.15));
+  const key = new THREE.DirectionalLight(0xfff0d9, compatibility ? .68 : 2.55);
   key.position.set(-12, 23, 14);
   key.castShadow = !compatibility;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(compact?1024:2048,compact?1024:2048);
   key.shadow.camera.left = -25; key.shadow.camera.right = 25;
   key.shadow.camera.top = 25; key.shadow.camera.bottom = -25;
   key.shadow.camera.near = .5; key.shadow.camera.far = 80;
   key.shadow.bias = -.0005;
   key.shadow.normalBias = .03;
   scene.add(key); scene.add(key.target);
-  const rim = new THREE.DirectionalLight(0x7abacb, compatibility ? .23 : 1.8);
+  const rim = new THREE.DirectionalLight(0x9fb4df, compatibility ? .23 : 1.15);
   rim.position.set(8, 9, -18); scene.add(rim);
 
   const materials = new Map();
+  const studioFinish=compatibility?null:surfaceFinish(THREE);
   function mat(color, roughness = .55, metalness = .2) {
     const key = `${color}:${roughness}:${metalness}`;
-    if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color, roughness, metalness }));
+    if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color, roughness, metalness, ...studioFinish?.parameters(color,roughness,metalness) }));
     return materials.get(key);
   }
   const M = {
@@ -112,13 +126,13 @@ export function createViewer(container, callbacks = {}) {
     negative: mat(C.negative, .4, .35), brake: mat(C.brake, .6),
     signal: mat(C.signal, .5), service: mat(C.service, .5),
   };
-  const groundMaterial = compatibility ? new THREE.MeshBasicMaterial({color:C.background, toneMapped:false}) : new THREE.ShadowMaterial({color:0x142344, opacity:.18});
+  const groundMaterial = compatibility ? new THREE.MeshBasicMaterial({color:C.background, toneMapped:false}) : new THREE.ShadowMaterial({color:0x24313d, opacity:.28});
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), groundMaterial);
   ground.rotation.x = -Math.PI / 2; ground.position.y = -.27; ground.receiveShadow = true; ground.renderOrder = -1000; scene.add(ground);
   const grid = new THREE.GridHelper(80, 40, 0xdde4f1, 0xdde4f1);
   grid.position.y = -.255; grid.renderOrder = -900;
   grid.material.transparent = true; grid.material.opacity = .06;
-  grid.visible = !compatibility; scene.add(grid);
+  grid.visible = false; scene.add(grid);
 
   const models = new Map();
   let building;
@@ -315,13 +329,40 @@ export function createViewer(container, callbacks = {}) {
     equipmentDetails().powerInterfaces(g,{kind:'rectifier'});
     return g;
   }
-  function makePowerSwitchgear(parent,id='ac-switchgear',at=[0,0,0],{dc=false,scale=1,phasePoles=3}={}) {
+  function makePowerSwitchgear(parent,id='ac-switchgear',at=[0,0,0],{dc=false,scale=1,phasePoles=3,compartments=false}={}) {
     const g=part(parent,id,at);g.scale.setScalar(scale);g.userData.explorationAssembly=id;
     box(g,[1.05,.12,1.15],M.steel,[0,.08,0]);
     for(const x of [-.51,.51])box(g,[.055,2.32,1.1],M.core,[x,1.25,0]);
     box(g,[1.05,2.3,.055],M.core,[0,1.25,-.55]);box(g,[1.05,.07,1.15],M.steel,[0,2.43,0]);
-    const door=group(g,'switchgear-removable-front');box(door,[.98,2.25,.05],dc?M.teal:M.white,[0,1.25,.6]);
-    box(door,[.43,.25,.035],M.dark,[0,1.94,.64]);box(door,[.045,.25,.035],M.dark,[.37,1.2,.64]);shell(door);explode(door,[0,0,1.5]);
+    const door=group(g,'switchgear-removable-front');
+    if(compartments&&!dc){
+      const coating=mat(0xa0a7ad),steel=mat(0x676d71);
+      // The source establishes enclosure zoning. Interior conductors and
+      // drive retain the generic functional example, not a vendor section.
+      for(const [name,from,to] of [['cable',.16,.78],['apparatus',.79,1.88],['low-voltage',1.89,2.4]]){
+        const h=to-from,y=(from+to)/2,panel=group(door,'switchgear-'+name+'-front');
+        roundedPanel(panel,.965,h,.054,coating,[0,y,.601],.016);
+        box(panel,[.035,Math.min(.17,h*.34),.045],M.dark,[.375,y,.654]);
+        for(const x of [-.40,.40])for(const dy of [-1,1])cylinder(panel,.012,.009,M.steel,[x,y+dy*(h/2-.065),.64],[Math.PI/2,0,0],8);
+        if(name==='low-voltage'){
+          roundedPanel(panel,.36,.19,.035,M.dark,[-.13,y,.646],.012);
+          box(panel,[.25,.019,.01],M.aluminum,[-.13,y+.041,.668]);
+        }
+      }
+      const shelves=group(g,'switchgear-compartment-frames');
+      for(const y of [.785,1.885]){
+        box(shelves,[.97,.044,.23],steel,[0,y,.425]);
+        for(const x of [-.445,.445])box(shelves,[.059,.035,.55],steel,[x,y,.04]);
+      }
+      const vent=group(g,'switchgear-roof-plenum');
+      box(vent,[.95,.115,1.0],steel,[0,2.49,-.018]);
+      for(let i=0;i<9;i++)box(vent,[.044,.019,.56],M.dark,[(i-4)*.092,2.552,-.10]);
+      for(const x of [-.481,.481])for(const y of [.25,.82,1.77,2.32])cylinder(g,.016,.014,M.steel,[x,y,.575],[Math.PI/2,0,0],8);
+    }else{
+      box(door,[.98,2.25,.05],dc?M.teal:M.white,[0,1.25,.6]);
+      box(door,[.43,.25,.035],M.dark,[0,1.94,.64]);box(door,[.045,.25,.035],M.dark,[.37,1.2,.64]);
+    }
+    shell(door);explode(door,[0,0,1.5]);
     const bus=powerPiece(g,'switchgear-busbar','Main busbars',[0,1.15,-.2]);
     const xs=dc||phasePoles===1?[0]:[-.29,0,.29];
     for(const x of xs)box(bus,[.07,1.8,.075],M.copper,[x,1.32,-.28]);
@@ -630,8 +671,9 @@ export function createViewer(container, callbacks = {}) {
       explode(wheelset, [Math.sign(x) * .38, -.08, 0]);
       inspectionStage(wheelset,'Locate the wheelsets',.55,.85);
     }
-    for (const z of [-.55, .55]) box(chassis, [2.65, .17, .18], M.teal, [0, .96, z]);
-    for (const x of [-.83, .83]) box(chassis, [.2, .16, 1.25], M.teal, [x, .97, 0]);
+    const frameCoat=compatibility?M.teal:mat(0x374149,.67,.22);
+    for (const z of [-.55, .55]) roundedPanel(chassis,2.65,.17,.18,frameCoat,[0,.96,z],.024);
+    for (const x of [-.83, .83]) roundedPanel(chassis,.20,.16,1.25,frameCoat,[x,.97,0],.022);
     D.suspension(chassis,{detailed});
     explode(chassis, [0, .85, 0]);
     inspectionStage(chassis,'Expose the supporting frame',0,.3);
@@ -1226,6 +1268,60 @@ export function createViewer(container, callbacks = {}) {
     const root = startModel('substation'); makeSubstation(root);
   }
   {
+    const root=startModel('substation-building');
+    const outside=part(root,'substation-envelope'),inside=part(root,'substation-gallery');
+    const panel=mat(0xc2c9d0,.69,.36),seam=mat(0x788498,.65,.32),blue=mat(0x385a84,.49,.39);
+    const roof=mat(0xa0aebb,.66,.37),floor=mat(0x999fa7,.88,.08),bay=mat(0xe1e6e9,.58,.21);
+    const black=mat(0x263341,.62,.23),gravel=mat(0x787777,.95,.04),edge=mat(0x5d6470,.72,.25);
+    box(outside,[15,.15,8],gravel,[0,-.14,0]);
+    box(outside,[12.7,.24,5.6],floor,[0,.04,0]);
+    for(const z of [-2.45,2.45]){
+      box(outside,[12.25,.20,.27],black,[0,.24,z]);
+      box(outside,[12.1,2.67,.13],panel,[0,1.64,z]);
+      for(let x=-5.87;x<6;x+=.29)box(outside,[.045,2.58,.033],seam,[x,1.66,z+Math.sign(z)*.075]);
+      for(const x of [-5.95,-2,2,5.95])box(outside,[.12,2.7,.19],blue,[x,1.65,z]);
+      for(const x of [-4.1,3.9]){
+        const front=z+Math.sign(z)*.093;
+        box(outside,[1.42,.86,.11],blue,[x,1.82,front]);
+        box(outside,[1.25,.71,.035],black,[x,1.82,front+Math.sign(z)*.064]);
+        for(let i=0;i<8;i++)box(outside,[1.22,.035,.075],roof,[x,1.51+i*.085,front+Math.sign(z)*.079],[Math.sign(z)*.39,0,0]);
+      }
+      box(outside,[12.52,.17,.30],blue,[0,3.02,z]);
+    }
+    for(const x of [-6,6]){
+      box(outside,[.14,2.7,4.9],panel,[x,1.62,0]);
+      for(let z=-2.27;z<2.4;z+=.29)box(outside,[.043,2.58,.041],seam,[x+Math.sign(x)*.073,1.66,z]);
+    }
+    box(outside,[12.55,.14,5.12],roof,[0,3.11,0]);
+    for(let z=-2.45;z<2.5;z+=.31)box(outside,[12.48,.024,.028],seam,[0,3.192,z]);
+    box(outside,[1.07,2.31,.17],blue,[.40,1.48,2.53]);
+    box(outside,[.89,2.16,.08],bay,[.40,1.49,2.64]);
+    box(outside,[.09,.042,.056],edge,[.70,1.48,2.70]);
+    box(outside,[1.52,.13,.58],floor,[.40,.1,2.86]);
+    box(inside,[13,.21,5.7],floor,[0,.066,0]);
+    for(let x=-5.9;x<6.4;x+=.72)box(inside,[.016,.007,5.1],edge,[x,.175,0]);
+    for(const z of [-2.59,2.59])box(inside,[12.50,2.72,.08],panel,[0,1.54,z]);
+    box(inside,[.15,2.75,5.22],blue,[-6.16,1.54,0]);
+    for(const z of [-1.93,1.93]){
+      box(inside,[11.18,.13,.86],black,[0,.25,z]);
+      for(let i=0;i<10;i++){
+        const x=-4.9+i*1.07, h=(i===4||i===5)?2.04:2.51, k=z-Math.sign(z)*.47;
+        box(inside,[1.044,h,.87],bay,[x,h/2+.32,z]);
+        box(inside,[.998,.043,.034],seam,[x,.55,k]);
+        box(inside,[.40,.24,.04],seam,[x,h-.14,k]);
+        box(inside,[.26,.128,.04],black,[x,h-.14,k-Math.sign(z)*.027]);
+        box(inside,[.04,.20,.052],black,[x+.39,1.33,k]);
+        for(let j=0;j<4;j++)box(inside,[.58,.018,.035],seam,[x,.66+j*.043,k]);
+      }
+    }
+    box(inside,[12.51,.14,5.24],panel,[0,3.08,0]);
+    for(const x of [-5.6,-3.3,-1,1.3,3.6,5.9])box(inside,[.10,.105,5.16],seam,[x,2.97,0]);
+    const lights=new THREE.MeshStandardMaterial({color:0xf3f6fa,emissive:0xc8daea,emissiveIntensity:.38,roughness:.55});
+    for(const x of [-4,-1.35,1.3,4])box(inside,[1.78,.058,.19],lights,[x,2.89,0]);
+    registerAnimator(s=>{inside.visible=s.variant==='gallery';outside.visible=!inside.visible;});
+    inside.visible=false;
+  }
+  {
     const root = startModel('guideway'); makeTrack(root, 9, { detail: true, section: true });
     makeDisconnect(root, [-3.3, -.06, 2.05]);
     const primary = makePrimary(root, [0, .48, 0], 2.1, true); explode(primary, [0, .8, 0]);
@@ -1304,10 +1400,12 @@ export function createViewer(container, callbacks = {}) {
   }
 
   function registerAnimator(fn) { building.animators.push(fn); }
-  const modelApi={THREE,C,M,mat,startModel,group,part,mesh,box,cylinder,torus,tube,roundedPanel,explode,shell,foot,makeTrack,makeTrain,makePrimary,makeBogie,cabinet,makeSubstation,makePowerTransformer,makePowerRectifier,makePowerSwitchgear,powerTrace,registerAnimator};
+  const modelApi={THREE,C,M,studio:!compatibility,mat,startModel,group,part,mesh,box,cylinder,torus,tube,roundedPanel,explode,shell,foot,makeTrack,makeTrain,makePrimary,makeBogie,cabinet,makeSubstation,makePowerTransformer,makePowerRectifier,makePowerSwitchgear,powerTrace,registerAnimator};
   function ensureModel(id) {
     if(models.has(id)){if(!models.get(id).instances)buildAssemblyIndex(models.get(id));return true;}
-    if(Object.hasOwn(TRACK_VIEWS,id))buildTrackView(id,modelApi);
+    if(Object.hasOwn(AXLE_BRAKE_VIEWS,id))buildAxleBrakeView(id,modelApi);
+    else if(Object.hasOwn(SUSPENSION_VIEWS,id))buildSuspensionView(id,modelApi);
+    else if(Object.hasOwn(TRACK_VIEWS,id))buildTrackView(id,modelApi);
     else if(Object.hasOwn(SIGNALLING_VIEWS,id))buildSignallingView(id,modelApi);
     else if(Object.hasOwn(STATION_VIEWS,id))buildStationView(id,modelApi);
     else if(Object.hasOwn(OCC_VIEWS,id))buildOccView(id,modelApi);
@@ -1469,6 +1567,14 @@ export function createViewer(container, callbacks = {}) {
     if (!ensureModel(id)) return;
     if (state.view !== id) { clearStructuralExploration(); state.phase = 0; state.playing = false; }
     state.view = id;
+    if (!compatibility) {
+      const config=VIEW[id], r=Math.max(3.2,Math.min(85,config.distance*.39));
+      key.target.position.set(...config.target);
+      key.position.copy(key.target.position).add(new THREE.Vector3(-.63*r,1.24*r,.83*r));
+      Object.assign(key.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:.06,far:4*r});
+      key.shadow.camera.updateProjectionMatrix();
+      key.shadow.normalBias=Math.max(.003,r*.00125);
+    }
     ground.position.y=VIEW[id].groundY??-.27;
     grid.position.y=ground.position.y+.015;
     for (const [key, value] of models) value.root.visible = key === id;
@@ -1489,7 +1595,35 @@ export function createViewer(container, callbacks = {}) {
     camera.updateProjectionMatrix();
     state.focused = null; state.focusedInstanceId = null; controls.update(); requestRender(); return true;
   }
-  function viewFocus(){return (state.view === 'station' ? STATION_FOCUS : state.view === 'platform-interface' ? PLATFORM_FOCUS : null)?.[state.variant];}
+  const trainFitCamera={camera:[13,15,26],target:[-3,1.2,0],bounds:{min:[-16.5,-1,-5.45],max:[9.77,5.57,5.45]}};
+  const equipmentFocus = {
+    'depot-train-fit/short':trainFitCamera,
+    'depot-train-fit/long':trainFitCamera,
+    'crossing/frog': {group:'frog-and-opposite-check-rail',camera:[4.9,5.8,6.4],target:[0,1.16,.12],bounds:{min:[-3.2,.7,-1.15],max:[3.2,1.7,2.48]}},
+    'rail-fastening/60e1-most': {group:'most-reference-seat',camera:[5.8,4.1,6],target:[0,.83,0]},
+    'communications-network/rack-front': {group:'vx-reference-rack',camera:[4,5,9],target:[0,2.65,0],bounds:{min:[-2.15,0,-1.6],max:[2.15,5.1,2.95]}},
+    'communications-network/rack-rear': {group:'vx-reference-rack',camera:[-.9,4,-9],target:[0,2.65,0],bounds:{min:[-1.6,0,-2.35],max:[1.6,5.1,1.6]}},
+    'operations-centre/room': {group:'occ-room-exhibit',camera:[10.2,5.3,12],target:[0,1.9,-.6],bounds:{min:[-6,-.08,-4.8],max:[6.02,4.23,3.75]}},
+    'occ-workplace/room-reference': {group:'noc-reference-console',camera:[7,5.4,11],target:[0,1.6,0]},
+    'occ-workplace/seat-reference': {group:'noc-reference-console',camera:[0,1.46,1.83],target:[0,1.84,-2.90],seated:true},
+    'ek-eu-damper/air-path': {group:'generic-damper-plate',camera:[9.5,6.0,8.6],target:[0,1.2,0]},
+    'station-lift-reference/landing': {group:'lift-photo-landing',camera:[2.7,1.64,5.94],target:[-1.1,1.31,.78],seated:true},
+    'station-lift-reference/section': {group:'lift-teaching-section',camera:[10.6,6.9,10.5],target:[-.2,2.9,1.25]},
+    'cast-coil-transformer/district': {group:'generic-feed-return-plate',camera:[2,11,8],target:[0,.3,0]},
+    ...ELEVATED_GUIDEWAY_FOCUS,
+    'substation-building/gallery': {group:'substation-gallery',camera:[10.4,1.72,.43],target:[-6.1,1.52,0],seated:true},
+    'edge-screen-study/platform': {group:'elizabeth-screen-exhibit',camera:[8,4.5,15],target:[0,2,0]},
+    'edge-screen-study/section': {group:'elizabeth-screen-exhibit',camera:[14,8,-9],target:[0,2,0]},
+    'depot-yard/hall-arrival': {group:'yard-through-shed',seated:true,camera:[-20.1,3.75,-9.85],target:[-7.65,1.95,-14.25]},
+    'depot-workshop/u2000': {group:'u2000-reference',camera:[4.7,4.9,8.25],target:[0,1.4,.12],bounds:{min:[-3.15,.28,-1.58],max:[3.15,2.87,2.18]}},
+    'depot-workshop/cartridge': {group:'cartridge-axle-exhibit',camera:[3.4,4.4,7],target:[0,2.5,0]},
+    'depot-components/sliding-plug': {group:'sliding-plug-door-rig',camera:[7,5,11],target:[0,2,0]},
+    'power-switchgear/zs1': {group:'zs1-section-cabinet',camera:[5,3.8,6],target:[0,1.62,0]}
+  };
+  function viewFocus(){
+    return equipmentFocus[state.view+'/'+state.variant] ??
+      (state.view === 'station' ? STATION_FOCUS : state.view === 'platform-interface' ? PLATFORM_FOCUS : null)?.[state.variant];
+  }
   function frameRoots() {
     const record = models.get(state.view);
     const focused = state.focused && assemblyRoots(record, state.focused, { instanceId: state.focusedInstanceId, allInstances: state.allInstances });
@@ -1498,6 +1632,7 @@ export function createViewer(container, callbacks = {}) {
     return focused?.length ? focused : focusGroup && nodeVisible(focusGroup) ? [focusGroup] : [record.root];
   }
   function resetCamera() {
+    if(state.wheelHeadInspection){state.wheelHeadInspection=false;animateModel();}
     const config = viewFocus() || VIEW[state.view];
     state.focused = null;
     if (!state.isolation) frameBeforeExploration = null;
@@ -1507,6 +1642,12 @@ export function createViewer(container, callbacks = {}) {
   function fitToView(nodes = null) {
     if(container.clientWidth<=0||container.clientHeight<=0)return false;
     camera.clearViewOffset(); camera.zoom=1; camera.updateProjectionMatrix();
+    const seat = !nodes && !state.focused && !state.isolation && viewFocus();
+    if(seat?.seated){
+      camera.position.set(...seat.camera);controls.target.set(...seat.target);
+      controls.minDistance=.4;controls.maxDistance=22;camera.far=60;camera.updateProjectionMatrix();
+      return true;
+    }
     const authored = !nodes && !state.focused && !state.isolation && viewFocus()?.bounds;
     const bounds = authored ? new THREE.Box3(new THREE.Vector3(...authored.min),new THREE.Vector3(...authored.max)) : (!nodes && plateBounds) || visibleBounds(nodes||frameRoots());
     const fit = fitPerspectiveBounds(bounds, { direction: camera.position.clone().sub(controls.target),
@@ -1723,15 +1864,40 @@ export function createViewer(container, callbacks = {}) {
     const fitted=fitToView(turnoutFrameRoots());controls.update();requestRender();return fitted;
   }
   function setCameraPreset(id = 'isometric') {
+    if(state.view==='depot-yard'&&state.variant==='hall-arrival'&&['yard-portal','yard-inside'].includes(id)){
+      const {camera:pos,target}=id==='yard-portal'
+        ?{camera:[-20.1,3.75,-9.85],target:[-7.65,1.95,-14.25]}
+        :{camera:[-4.9,2.28,-11.55],target:[4.30,1.08,-13.72]};
+      state.focused=null;state.focusedInstanceId=null;
+      camera.clearViewOffset();camera.zoom=1;camera.far=110;
+      controls.minDistance=.36;controls.maxDistance=90;
+      camera.position.set(...pos);controls.target.set(...target);
+      camera.updateProjectionMatrix();controls.update();requestRender();return true;
+    }
+    if(id==='wheel-head'&&state.view==='train-detection'){
+      const root=models.get(state.view)?.root,head=root?.getObjectByName('rail-mounted-wheel-head');
+      if(!head||!nodeVisible(head))return false;
+      state.wheelHeadInspection=true;animateModel();
+      const center=head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.13,.09));
+      controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(.75,.46,1));
+      const measure=new THREE.Box3(center.clone().add(new THREE.Vector3(-.43,-.17,-.25)),center.clone().add(new THREE.Vector3(.24,.20,.29)));
+      const fit=fitPerspectiveBounds(measure,{direction:camera.position.clone().sub(controls.target),up:camera.up,fov:camera.fov,aspect:camera.aspect,padding:1.19});
+      if(!fit)return false;
+      camera.clearViewOffset();camera.zoom=1;camera.far=Math.max(50,fit.far);
+      controls.target.copy(fit.target);camera.position.copy(fit.position);controls.minDistance=fit.minimumDistance;
+      camera.updateProjectionMatrix();controls.update();requestRender();return true;
+    }
+
+    if(state.wheelHeadInspection){state.wheelHeadInspection=false;animateModel();}
     if (id === 'isometric') return state.view==='turnout'&&state.turnoutDetail?frameTurnout(true):resetCamera();
     const config = VIEW[state.view], target = new THREE.Vector3(...config.target);
     const d = new THREE.Vector3(...config.camera).distanceTo(target);
     controls.target.copy(target);
-    camera.position.copy(target).add(id === 'top' ? new THREE.Vector3(.001, d, .001) : new THREE.Vector3(0, d * .17, d));
+    camera.position.copy(target).add(state.view==='axle-disc-brake'&&id==='side' ? new THREE.Vector3(d, d*.09, 0) : id === 'top' ? (['depot-train-fit','cast-coil-transformer'].includes(state.view)?new THREE.Vector3(0,d,.001):new THREE.Vector3(.001,d,.001)) : id === 'rear' ? new THREE.Vector3(0, d * .23, -d) : new THREE.Vector3(0, d * (state.view==='mark-v-consist'?.04:.17), d));
     fitToView(state.view==='turnout'&&state.turnoutDetail?turnoutFrameRoots():undefined); controls.update(); requestRender();
   }
   function frameVariant() {
-    if (!['station', 'platform-interface'].includes(state.view)) return false;
+    if (!['station', 'platform-interface','edge-screen-study','communications-network','operations-centre','occ-workplace','rail-fastening','depot-workshop','substation-building','cast-coil-transformer','station-lift-reference','ek-eu-damper'].includes(state.view)) return false;
     resetCamera(); return true;
   }
   function resize() {
@@ -1787,17 +1953,20 @@ export function createViewer(container, callbacks = {}) {
   function motionPreference() { if (reducedMotion.matches) state.playing = false; requestRender(); }
   document.addEventListener('visibilitychange', visibility);
   reducedMotion.addEventListener('change', motionPreference);
+  function renderLost(){state.playing=false;onError('context-lost');}
+  renderer.domElement.addEventListener('webglcontextlost',renderLost);
   const observer = new ResizeObserver(resize); observer.observe(container);
 
   function dispose() {
     if (disposed) return;
     disposed = true; cancelAnimationFrame(frame); observer.disconnect(); controls.dispose();
     document.removeEventListener('visibilitychange', visibility); reducedMotion.removeEventListener('change', motionPreference);
+    renderer.domElement.removeEventListener('webglcontextlost',renderLost);
     renderer.domElement.removeEventListener('pointerdown', down); renderer.domElement.removeEventListener('pointerup', up);
     const geos = new Set(), mats = new Set();
     scene.traverse(o => { if (o.geometry) geos.add(o.geometry); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => mats.add(m)); });
     for (const g of geos) g.dispose(); for (const m of mats) m.dispose();
-    studioEnvironment.dispose(); renderer.dispose(); renderer.domElement.remove();
+    studioFinish?.dispose(); studioEnvironment.dispose(); renderer.dispose(); renderer.domElement.remove();
   }
 
   setView(initialView); resize(); animateModel(); frame = requestAnimationFrame(loop);
@@ -1807,7 +1976,7 @@ export function createViewer(container, callbacks = {}) {
     getInspectionState, selectInstance, setAllInstances, setInspectionMode, setFunctionalPath,
     getRenderDiagnostics() {
       let visibleMeshes=0,triangles=0;models.get(state.view)?.root.traverseVisible(node=>{if(!node.isMesh)return;visibleMeshes++;triangles+=(node.geometry.index?.count||node.geometry.attributes.position?.count||0)/3;});
-      return {renderer:rendererKind,environment:studioEnvironment.enabled,shadows:!compatibility,visibleMeshes,triangles:Math.round(triangles),pixelRatio:Math.min(window.devicePixelRatio||1,2)};
+      return {renderer:rendererKind,environment:studioEnvironment.enabled,shadows:!compatibility,visibleMeshes,triangles:Math.round(triangles),pixelRatio};
     },
     setTechnology(value={}) {
       const propulsion=['lim','rotary'].includes(value.propulsion)?value.propulsion:state.technology.propulsion;

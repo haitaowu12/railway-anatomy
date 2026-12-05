@@ -347,6 +347,12 @@ export const NEW_VIEWS = {
           "K20"
         ],
         "component": "track-direct-fixation"
+      },
+      {
+        id:'60e1-most',label:'60E1 reference seat',title:'From rounded rail head to ballastless seat',
+        description:'The 60E1 rail is shown on its documented KE1/4 MOST ballastless seat. Move the restraints aside, lift the rail, then lift the bearing layer to see the baseplate.',
+        nodes:['Rail head','Web','Rail foot','Bearing layer','Baseplate'],
+        sources:['N-60E1','N-MOST'],component:'track-direct-fixation',motion:false
       }
     ]
   },
@@ -481,21 +487,21 @@ export const NEW_VIEWS = {
     "title": "Guide a wheelset through the gap",
     "component": "track-frog",
     "level": "Component",
-    "note": "Follow a wheelset across a fixed crossing. The wing and check rails help guide it past the gap in the running surface.",
+    "note": "Follow both wheels across a fixed crossing. Blue marks tread support; amber marks where the opposite flange back can meet the check rail.",
     "variants": [
       {
         "id": "frog",
         "label": "Crossing + check rail",
         "title": "The opposite wheel matters",
-        "description": "At a fixed crossing, the running surface includes a gap for the intersecting wheel flange. A check rail constrains the other wheel’s position so the wheelset follows the intended path.",
+        "description": "On this facing passage, the crossing-side tread moves from wing rail to nose. The opposite tread stays on its running rail; the adjacent check rail is for lateral guidance, not vertical support.",
         "nodes": [
-          "Wheelset",
-          "Check-rail guidance",
-          "Crossing nose / wing rails"
+          "Wing rail",
+          "Shared support",
+          "Crossing nose"
         ],
         "sources": [
-          "K14",
-          "K15"
+          "N-CROSS",
+          "N-CONTACT"
         ],
         "component": "track-frog"
       },
@@ -783,8 +789,17 @@ export const NEW_VIEWS = {
           "Section state"
         ],
         "sources": [
-          "S14"
+          "S14", "S-RSR123"
         ],
+        "component": "axle-counter"
+      },
+      {
+        "id": "axle-counter-stopped",
+        "label": "Axle counter · second axle stays",
+        "title": "One axle leaves; the section stays occupied",
+        "description": "A two-axle vehicle stops after its leading axle passes the exit head. Two entries and one exit leave one axle in the section. Compare with a complete passage.",
+        "nodes": ["Two entry events", "One exit event", "One axle remains", "Occupied"],
+        "sources": ["S14", "S-RSR123"],
         "component": "axle-counter"
       },
       {
@@ -810,20 +825,23 @@ export const NEW_VIEWS = {
     "title": "Public spaces, hidden supporting systems",
     "component": "station-pa",
     "level": "Installation",
-    "note": "Explore a station cutaway, from the concourse and platform to equipment rooms and tunnel connections.",
+    "note": "Use Whole station for the building and platform, Passenger circulation for the open section, and Equipment room for the systems behind the wall.",
     "variants": [
       {
         "id": "all",
         "label": "Whole station",
         "title": "Several systems share one passenger environment",
-        "description": "A station brings together passenger information, communications, fire and life safety, electrical supplies and building services. Follow a device to its supporting equipment before following the supervisory view.",
+        "description": "The glazed windbreak and repeated roof frames give shelter and daylight to a generic station. Follow the concourse, stair or lift, then trace the passenger devices to their supporting equipment.",
         "nodes": [
-          "Passenger devices",
+          "Canopy and windbreak",
+          "Concourse and platform",
           "Local equipment",
           "Supporting power / networks",
           "Supervision"
         ],
         "sources": [
+          "N-METRO-EAST",
+          "N-METRO-LOOP",
           "F01",
           "F03",
           "F04"
@@ -4199,3 +4217,136 @@ Object.assign(SYSTEMS.find(d=>d.id==='control'),{view:'control',component:'atp'}
 
 diamondLayout.sources=['TW04','K19'];
 NEW_VIEWS.turnout.variants.find(v=>v.id==='crossover').sources=['K18'];
+
+const vehicleDomain=SYSTEMS.find(d=>d.id==='vehicle');
+vehicleDomain.views.splice(vehicleDomain.views.indexOf('bogie')+1,0,'secondary-suspension');
+vehicleDomain.parts.push('secondary-suspension');
+NEW_VIEWS['secondary-suspension']={label:'Secondary air spring',title:'One spring, two support paths',component:'secondary-suspension',domain:'vehicle',parent:'bogie',note:'The same rim and lower rubber carry the load before and after the cover settles.',variants:[{id:'section',label:'ContiTech section',title:'One spring, two support paths',description:'Follow the blue air-support path, then watch the cover settle onto the internal stop. The lower elastomer remains in both paths.',component:'secondary-suspension',nodes:['Carbody cover','Rolling bellows','Internal bump stop','Lower series elastomer'],sources:['N-AIRSPRING']}]};
+PART_VIEWS['secondary-suspension']='secondary-suspension';PART_VARIANTS['secondary-suspension']='section';
+PART_CONTEXTS['secondary-suspension']=['secondary-suspension'];PART_VIEW_VARIANTS['secondary-suspension']={'secondary-suspension':['section']};
+PART_RELATIONS['secondary-suspension']=['bogie'];
+PART_RELATIONS.bogie=[...new Set([...(PART_RELATIONS.bogie||[]),'secondary-suspension'])];
+
+vehicleDomain.views.splice(vehicleDomain.views.indexOf('secondary-suspension')+1,0,'axle-disc-brake');
+vehicleDomain.parts.push('axle-disc-brake');
+NEW_VIEWS['axle-disc-brake']={label:'Axle-disc caliper',title:'The disc turns. The carrier stays.',component:'axle-disc-brake',domain:'vehicle',parent:'bogie',note:'Follow either pad to its own friction face and trace the fixed reaction back to the bogie-side mount.',variants:[{id:'wzt',label:'AxleAct Compact WZT',title:'The disc turns. The carrier stays.',description:'Inspect the WZT-style caliper independently of its illustrative axle and fixed support. The sequence holds the wheelset still so both pad gaps are easy to see.',component:'axle-disc-brake',nodes:['Frame-side attachment','Opposed pads','Axle-mounted disc','Wheelset'],sources:['N-AXLEACT-WZT']}]};
+PART_VIEWS['axle-disc-brake']='axle-disc-brake';PART_VARIANTS['axle-disc-brake']='wzt';
+PART_CONTEXTS['axle-disc-brake']=['axle-disc-brake'];PART_VIEW_VARIANTS['axle-disc-brake']={'axle-disc-brake':['wzt']};
+PART_RELATIONS['axle-disc-brake']=['bogie','brakes'];
+for(const id of ['bogie','brakes']) PART_RELATIONS[id]=[...new Set([...(PART_RELATIONS[id]||[]),'axle-disc-brake'])];
+
+const depotFit=SYSTEMS.find(d=>d.id==='depot');
+depotFit.views.splice(depotFit.views.indexOf('depot-yard')+1,0,'depot-train-fit');
+depotFit.parts.push('depot-train-fit');
+depotFit.groups.find(g=>g.id==='depot-hall-group').views.unshift('depot-train-fit');
+depotFit.groups.find(g=>g.id==='depot-hall-group').parts.push('depot-train-fit');
+NEW_VIEWS['depot-train-fit']={label:'Train fit & pit coverage',title:'A longer train needs more than a longer roof',component:'depot-train-fit',domain:'depot',parent:'depot-maintenance',note:'Stop the same train in both halls. Compare its leading axle with the end of the pit.',variants:['short','long'].map(v=>({id:v,label:v==='short'?'Short hall':'Extended hall',title:v==='short'?'The leading axle passes the pit':'The same train fits over the pit',description:v==='short'?'The train is longer than this illustrated working envelope. Spot the leading axle beyond the pit end.':'The same train and approach fit the longer illustrated envelope. Compare the building end and pit end separately.',component:'depot-train-fit',nodes:['Open portal','Running rails','Inspection pit','End of working length'],sources:['N-OMC-FIT','N-OMC-FRAME']}))};
+PART_VIEWS['depot-train-fit']='depot-train-fit';PART_VARIANTS['depot-train-fit']='short';
+PART_CONTEXTS['depot-train-fit']=['depot-train-fit'];PART_VIEW_VARIANTS['depot-train-fit']={'depot-train-fit':['short','long']};
+PART_RELATIONS['depot-train-fit']=['depot-maintenance-road','depot-inspection-pit','depot-layout'];
+for(const id of ['depot-yard-points','depot-layout','depot-inspection-pit','depot-maintenance-road','network-maintenance'])PART_RELATIONS[id]=[...new Set([...(PART_RELATIONS[id]||[]),'depot-train-fit'])];
+
+const rectifierDomain=SYSTEMS.find(d=>d.id==='power');
+rectifierDomain.views.splice(rectifierDomain.views.indexOf('power-rectifier')+1,0,'rectifier-cabinet');
+rectifierDomain.parts.push('rectifier-cabinet');
+NEW_VIEWS['rectifier-cabinet']={label:'REC-D rectifier cabinet',title:'Where the rectifier sheds heat',component:'rectifier-cabinet',domain:'power',parent:'power-rectifier',note:'Follow the fixed diode and heat-sink assembly. The ideal bridge remains a separate study.',variants:[{id:'integrated',label:'Integrated disconnect',title:'Where the rectifier sheds heat',description:'The cabinet has fixed components. Open the virtual leaves, then trace the rising air beside the fins.',component:'rectifier-cabinet',nodes:['Vented leaves','Upper diode blocks','Cooling fins','Lower disconnect compartment'],sources:['N-REC-D']}]};
+PART_VIEWS['rectifier-cabinet']='rectifier-cabinet';PART_VARIANTS['rectifier-cabinet']='integrated';
+PART_CONTEXTS['rectifier-cabinet']=['rectifier-cabinet'];PART_VIEW_VARIANTS['rectifier-cabinet']={'rectifier-cabinet':['integrated']};
+PART_RELATIONS['rectifier-cabinet']=['rectifier','rectifier-cooling','rectifier-diode-stack'];
+PART_RELATIONS.rectifier=[...new Set([...(PART_RELATIONS.rectifier||[]),'rectifier-cabinet'])];
+
+const stationFanDomain=SYSTEMS.find(d=>d.id==='station');
+stationFanDomain.views.splice(stationFanDomain.views.indexOf('ventilation-unit')+1,0,'jm-axial-fan');
+stationFanDomain.parts.push('jm-axial-fan');
+NEW_VIEWS['jm-axial-fan']={label:'JM axial fan cutaway',title:'What moves inside an axial fan?',component:'jm-axial-fan',domain:'station',parent:'ventilation-unit',note:'Trace the fixed frame, rotating impeller and through-flow. Compare this fan with the separate air-handler and tunnel-system views.',variants:[{id:'long-case',label:'Long-case cutaway',title:'What moves inside an axial fan?',description:'A direct-drive impeller turns inside a fixed circular casing. Four arms hold the motor housing on the fan axis.',component:'jm-axial-fan',nodes:['Circular flanges','Impeller hub and blades','Fixed motor housing and four arms','External terminal box'],sources:['N-JM-FAN','N-CROSSRAIL-ACOUSTICS']}]};
+PART_VIEWS['jm-axial-fan']='jm-axial-fan';PART_VARIANTS['jm-axial-fan']='long-case';
+PART_CONTEXTS['jm-axial-fan']=['jm-axial-fan'];PART_VIEW_VARIANTS['jm-axial-fan']={'jm-axial-fan':['long-case']};
+PART_RELATIONS['jm-axial-fan']=['tunnel-fan','tunnel-damper','hvac-air-handler'];
+for(const id of ['tunnel-fan','tunnel-damper','hvac-air-handler'])PART_RELATIONS[id]=[...new Set([...(PART_RELATIONS[id]||[]),'jm-axial-fan'])];
+
+const trailerParts=['trailer-frame','trailer-wheelsets','trailer-primary','trailer-secondary','trailer-body-interface','trailer-longitudinal','trailer-disc-equipment'];
+vehicleDomain.views.splice(vehicleDomain.views.indexOf('bogie')+1,0,'trailer-bogie');
+vehicleDomain.parts.push('trailer-bogie',...trailerParts);
+NEW_VIEWS['trailer-bogie']={label:'SF7000 trailer bogie',title:'From wheelset to carbody',component:'trailer-bogie',domain:'vehicle',parent:'bogie',note:'The wheelsets, inboard frame and carbody are three different moving layers.',variants:[{id:'trailer',label:'Trailer load path',title:'From wheelset to carbody',description:'Raise one axle on the demonstration stand and compare what moves at the primary stage and at the secondary air springs.',component:'trailer-bogie',nodes:['Inboard axleboxes','Rubber primary spring and damper','Welded frame','Secondary air spring','Body interface'],sources:['N-SF7-TRAILER','N-SF7-OEM']}]};
+for(const id of ['trailer-bogie',...trailerParts]){
+ PART_VIEWS[id]='trailer-bogie';PART_VARIANTS[id]='trailer';
+ PART_CONTEXTS[id]=['trailer-bogie'];PART_VIEW_VARIANTS[id]={'trailer-bogie':['trailer']};
+ PART_RELATIONS[id]=id==='trailer-bogie'?[...trailerParts,'bogie']:['trailer-bogie','bogie'];
+}
+PART_RELATIONS.bogie=[...new Set([...(PART_RELATIONS.bogie||[]),'trailer-bogie'])];
+
+const transformerParts=['cast-coil-transformer','cast-resin-columns','transformer-clamp-frame','transformer-external-links','transformer-feed-return'];
+rectifierDomain.views.splice(rectifierDomain.views.indexOf('power-transformer')+1,0,'cast-coil-transformer');
+rectifierDomain.parts.push(...transformerParts);
+NEW_VIEWS['cast-coil-transformer']={label:'Hi-T Plus cast-coil transformer',title:'Three coils, one clamped frame',component:'cast-coil-transformer',domain:'power',parent:'power-transformer',note:'The named product is a dry transformer. The separate power-path view shows how a generic substation supplies and returns current.',variants:[
+ {id:'case',label:'Cast-coil equipment',title:'Three coils, one clamped frame',description:'Read the resin castings, steel clamps, mounting feet and visible terminal hardware as distinct parts of the same assembly.',component:'cast-coil-transformer',nodes:['Cast columns','Steel clamps','External connection hardware'],sources:['N-ABB-HITPLUS']},
+ {id:'district',label:'Generic feed & return',title:'Where the rail return goes',description:'Follow AC supply and transformer coupling before tracing DC feeder, train load and return. This is not the photographed assembly’s installation.',component:'transformer-feed-return',nodes:['AC supply','Separate transformer circuits','Rectifier','Train load','Running-rail return'],sources:['N-ABB-DC-TPS','N-ABB-DC-RETURN']}
+]};
+for(const id of transformerParts){
+ const variant=id==='transformer-feed-return'?'district':'case';
+ PART_VIEWS[id]='cast-coil-transformer';PART_VARIANTS[id]=variant;
+ PART_CONTEXTS[id]=['cast-coil-transformer'];PART_VIEW_VARIANTS[id]={'cast-coil-transformer':[variant]};
+ PART_RELATIONS[id]=transformerParts.filter(other=>id!==other).concat('transformer','rectifier-cabinet');
+}
+for(const id of ['transformer','rectifier-cabinet'])PART_RELATIONS[id]=[...new Set([...(PART_RELATIONS[id]||[]),'cast-coil-transformer','transformer-feed-return'])];
+
+const stationLiftParts=['station-lift-reference','station-lift-adjacent-stair','station-lift-shaft','metrotown-lift-car','station-lift-route'];
+stationDomain.views.splice(stationDomain.views.indexOf('accessible-journey'),0,'station-lift-reference');
+stationDomain.parts.push(...stationLiftParts);
+NEW_VIEWS['station-lift-reference']={label:'Metrotown · glass lift landing',title:'A step-free route to the platform',component:'station-lift-reference',domain:'station',parent:'station',note:'The landing is interpreted from TransLink’s 2017 photograph. The separate motion section uses illustrative proportions and timing.',variants:[
+ {id:'landing',label:'Photo-led landing',title:'Lift beside the stair',description:'Look from the tiled concourse toward the glazed lift, metal surrounds, and yellow stair nosings.',component:'station-lift-reference',nodes:['Tiled approach','Glazed lift','Adjacent stair'],sources:['N-METRO-LIFT-PHOTO','N-METRO-LIFT-OPEN']},
+ {id:'section',label:'Travel section',title:'Street to platform',description:'Follow one passenger position from the lower landing to the upper one.',component:'station-lift-route',nodes:['Street landing','Moving car','Platform landing'],sources:['N-METRO-LIFT-OPEN','N-METRO-LIFT-COMPLETE']}
+]};
+for(const [i,id] of stationLiftParts.entries()){
+ const variant=i<2?'landing':'section';
+ PART_VIEWS[id]='station-lift-reference';PART_VARIANTS[id]=variant;
+ PART_CONTEXTS[id]=['station-lift-reference'];PART_VIEW_VARIANTS[id]={'station-lift-reference':[variant]};
+ PART_RELATIONS[id]=stationLiftParts.filter(other=>other!==id).concat('station-lift');
+}
+PART_RELATIONS['station-lift']=[...new Set([...(PART_RELATIONS['station-lift']||[]),'station-lift-reference'])];
+
+const damperParts=['ek-eu-damper','ek-eu-casing','ek-eu-blade','ek-eu-cover','ek-eu-air-path'];
+stationDomain.views.splice(stationDomain.views.indexOf('jm-axial-fan')+1,0,'ek-eu-damper');
+stationDomain.parts.push(...damperParts);
+NEW_VIEWS['ek-eu-damper']={label:'EK-EU · smoke-control damper',title:'A single blade in a fixed case',component:'ek-eu-damper',domain:'station',parent:'ventilation-unit',note:'The named exhibit follows the TROX EK-EU exterior and parts figure. The generic duct section is separate from the product and not an installed railway configuration.',variants:[
+ {id:'equipment',label:'EK-EU equipment',title:'A single blade in a fixed case',description:'Distinguish the pale casing, one broad pivoting blade and the separate actuator cover.',component:'ek-eu-damper',nodes:['Calcium-silicate case','One horizontal pivot','Covered actuator'],sources:['N-TROX-EKEU-COVER','N-TROX-EKEU-FIG','N-TROX-EKEU-MAT']},
+ {id:'air-path',label:'Duct section',title:'What happens to the open passage?',description:'Compare the blade along and across a generic duct. The blue marks indicate open passage, not a measured flow.',component:'ek-eu-air-path',nodes:['Fixed duct','Rotating blade','Open route or closed main path'],sources:['N-ASHRAE-DAMPER']}
+]};
+for(const id of damperParts){
+ const v=id==='ek-eu-air-path'?'air-path':'equipment';
+ PART_VIEWS[id]='ek-eu-damper';PART_VARIANTS[id]=v;
+ PART_CONTEXTS[id]=['ek-eu-damper'];PART_VIEW_VARIANTS[id]={'ek-eu-damper':[v]};
+ PART_RELATIONS[id]=damperParts.filter(other=>other!==id).concat('tunnel-damper','jm-axial-fan');
+}
+for(const id of ['tunnel-damper','jm-axial-fan'])PART_RELATIONS[id]=[...new Set([...(PART_RELATIONS[id]||[]),'ek-eu-damper'])];
+
+const substationDomain=SYSTEMS.find(d=>d.id==='power');
+substationDomain.views.splice(substationDomain.views.indexOf('substation'),0,'substation-building');
+substationDomain.parts.push('substation-envelope','substation-gallery');
+NEW_VIEWS['substation-building']={label:'Traction substation · building and gallery',title:'A building that houses power conversion',component:'substation-envelope',domain:'power',note:'Compare a modular exterior and a generic cabinet gallery. The Power path explains the electrical relationships separately.',variants:[
+ {id:'exterior',label:'Modular exterior',title:'A shell around traction equipment',description:'Raised base rails, low roof and blue-framed wall modules identify a prefabricated enclosure.',component:'substation-envelope',nodes:['Modular enclosure','Weather roof','Ventilation panels'],sources:['N-PLUTON-HALL','N-SIEMENS-ION-PREFAB']},
+ {id:'gallery',label:'Cabinet gallery',title:'Inside an equipment gallery',description:'Two rows of pale, closed equipment bays flank an open aisle. The geometry is representative, not a site layout.',component:'substation-gallery',nodes:['Equipment cabinet rows','Clear aisle','Overhead lighting'],sources:['N-PLUTON-HALL']}
+]};
+for(const [i,id] of ['substation-envelope','substation-gallery'].entries()){
+ const variant=i?'gallery':'exterior';
+ PART_VIEWS[id]='substation-building';PART_VARIANTS[id]=variant;
+ PART_CONTEXTS[id]=['substation-building'];PART_VIEW_VARIANTS[id]={'substation-building':[variant]};
+ PART_RELATIONS[id]=[i?'substation-envelope':'substation-gallery','transformer','rectifier','dc-switchgear'];
+}
+
+NEW_VIEWS['elevated-guideway']={
+ label:'Elevated guideway',title:'Elevated guideway · concrete span',component:'guideway-span',domain:'track',parent:'track-support',motion:false,
+ note:'Inspect the concrete structure from below and from the deck. The deck is shown before the railway equipment is fitted.',
+ variants:[
+ {id:'span',label:'From below',title:'Elevated guideway · concrete span',description:'A wide deck narrows beneath the sides. The pier heads carry the span above the ground.',component:'guideway-span',nodes:['Precast segments','Column heads','Columns'],sources:['N-SLS-SPAN','N-SLS-BUILD']},
+ {id:'deck',label:'From the deck',title:'Elevated guideway · deck and walkway',description:'A central precast walkway separates the two future track areas. Track and fastening systems are shown in the separate Track support and Rail fastening views.',component:'guideway-walkway',nodes:['Track area','Central walkway','Track area'],sources:['N-SLS-DECK','N-SLS-SPAN']}
+ ]};
+const elevatedTrack=SYSTEMS.find(d=>d.id==='track');
+elevatedTrack.views.unshift('elevated-guideway');
+for(const id of ['guideway-span','guideway-columns','guideway-walkway']){
+ elevatedTrack.parts.push(id);PART_VIEWS[id]='elevated-guideway';PART_VARIANTS[id]=id==='guideway-walkway'?'deck':'span';
+ PART_CONTEXTS[id]=['elevated-guideway'];PART_VIEW_VARIANTS[id]={'elevated-guideway':['span','deck']};
+}
+PART_RELATIONS['guideway-span']=['guideway-columns','guideway-walkway','track-ballasted','track-direct-fixation','network-route'];
+PART_RELATIONS['guideway-columns']=['guideway-span','route-bridge'];
+PART_RELATIONS['guideway-walkway']=['guideway-span','running-rail','track-direct-fixation','track-rail-clip'];

@@ -854,7 +854,7 @@ export const ELECTRIFICATION_VIEW_DATA = {
         "id": "ac",
         "label": "Three-phase AC",
         "title": "Inspect three-phase supply-side switchgear",
-        "description": "Three interrupter poles share an operating drive, one pole for each phase. This supply-side close-up differs from the single-phase traction feeder shown in the AC substation.",
+        "description": "The front separates low-voltage controls, switching apparatus and cable access. Open it to inspect the generic three-phase current path and its separate operating drive. This supply-side example is not the single-phase traction feeder.",
         "nodes": [
           "Three-phase busbars",
           "Three AC poles",
@@ -862,8 +862,17 @@ export const ELECTRIFICATION_VIEW_DATA = {
           "Operating mechanism"
         ],
         "sources": [
-          "E01"
+          "E01", "S-ZS1-ZONES"
         ],
+        "component": "ac-switchgear"
+      },
+      {
+        "id": "zs1",
+        "label": "ZS1 cabinet section",
+        "title": "Compare four segregated bays",
+        "description": "The ABB UniGear ZS1 reference has low-voltage controls at upper front, busbars behind, a withdrawable three-pole breaker in front and outgoing cable terminations below and behind it. Open the section to inspect these separate volumes.",
+        "nodes": ["Controls", "Busbar bay", "Breaker truck", "Cable bay"],
+        "sources": ["S-ZS1-ZONES"],
         "component": "ac-switchgear"
       }
     ]
@@ -999,7 +1008,7 @@ export function applyElectrificationConfig({SYSTEMS,NEW_VIEWS,PART_VIEWS,PART_VA
   for(const [id,view,variant]of [['transformer','power-transformer','default'],['rectifier','power-rectifier','default'],['dc-switchgear','power-switchgear','dc'],['ac-switchgear','power-switchgear','ac'],['breaker','power-switchgear','dc']]){
     PART_VIEWS[id]=view;PART_VARIANTS[id]=variant;
     PART_CONTEXTS[id]=[...new Set([view,'substation','system','electrification',...(PART_CONTEXTS[id]||[])])];
-    PART_VIEW_VARIANTS[id]={...(PART_VIEW_VARIANTS[id]||{}),[view]:[variant],electrification:['chain']};
+    PART_VIEW_VARIANTS[id]={...(PART_VIEW_VARIANTS[id]||{}),[view]:id==='ac-switchgear'?[variant,'zs1']:[variant],electrification:['chain']};
   }
 }
 

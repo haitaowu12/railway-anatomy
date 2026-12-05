@@ -30,3 +30,41 @@ select,input[type=search]{font-size:16px}
 .part-detail,.part-summary,.process-detail p,.process-limits p,.role-detail p{overflow-wrap:anywhere}
 @media(max-width:740px){.workspace-cards{grid-template-columns:1fr 1fr}.workspace-cards button{padding:12px!important}.workspace-cards span{font-size:14px}.topology-compact-node strong{font-size:15px}.topology-compact-node .node-state,.topology-compact-node small,.topology-status-legend{font-size:13px}.technology-choice select,.inspector-search input,#equipment-choice{font-size:16px}.stage-footer button{min-width:44px}.process-navigation{position:static;max-height:none}.location-bar{flex-wrap:wrap}.view-pagination{flex-wrap:wrap}}
 @media(max-width:380px){.workspace-cards,.topology-compact{grid-template-columns:1fr}.header-actions{gap:8px;flex-wrap:wrap}.stage-heading h1{font-size:25px}.stage-footer>div{max-width:100%}.view-pagination button{font-size:13px}}
+
+/* Railway exploration: destinations and model coverage are visible choices. */
+.browse-system-heading{margin:1.1rem 0 .55rem;font-size:13px;color:var(--ink)}
+#parts-key-title{font-size:17px;letter-spacing:-.02em;margin:0}
+.model-key-note{margin:.25rem 0 .65rem}
+.model-key-list{grid-template-columns:repeat(2,minmax(0,1fr));max-block-size:19rem;overflow:auto;padding:3px;gap:6px;scrollbar-gutter:stable}
+.model-key-list:has(.route-key-item){grid-template-columns:1fr}
+.part-key-item{border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:44px}
+.part-key-item[aria-pressed=true]{border-left:2px solid var(--accent)}
+.route-key-item{justify-content:space-between;gap:6px}
+.route-key-item strong,.route-key-item small{display:block;color:var(--ink)}
+.route-key-item small{font-size:12px;color:var(--muted);margin-top:2px}
+.reading-picks{margin-block:1.35rem;padding:1rem;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.reading-picks h3{font-size:1.02rem;margin:0 0 .5rem}
+.reading-picks ul{padding-left:1.1rem;margin:0}
+.reading-picks li+li{margin-top:.7rem}
+.reading-picks p{margin:0.2rem 0;font-size:14px}
+#component-detail .source-chips button{text-align:left;white-space:normal}
+.scene-toolbar .view-pagination{margin:0}
+@media(max-width:740px){
+  .model-key-list{grid-template-columns:repeat(2,minmax(0,1fr));max-block-size:14.5rem}
+  .model-key-list:has(.route-key-item){grid-template-columns:1fr}
+  .inspector-search label{display:block}
+  .workspace-cards span{display:block;font-size:12px;line-height:1.35}
+}
+.railway-destinations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:1rem 0 1.4rem}
+.railway-destinations .route-key-item{display:flex;align-items:flex-start;justify-content:space-between;text-align:left;gap:9px;min-height:78px;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+.railway-destinations .route-key-item:hover,.railway-destinations .route-key-item:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.railway-destinations .route-key-item>span:last-child{color:var(--accent);font-size:16px}
+@media(max-width:1100px){.railway-destinations{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.railway-destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.railway-destinations .route-key-item{min-height:74px}}
+
+#fleet-lanes:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 14px}
+#fleet-lanes button{text-align:left;min-height:52px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+#fleet-lanes button[aria-current],#fleet-lanes button:hover{border-color:var(--accent);background:var(--accent-soft)}
+#fleet-lanes strong,#fleet-lanes small{display:block}
+#fleet-lanes small{margin-top:3px;line-height:1.22}
+@media(max-width:540px){#fleet-lanes button{padding:6px;font-size:12px}#fleet-lanes small{display:none}}

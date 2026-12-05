@@ -1,6 +1,9 @@
 // Original public-source workplace equipment and retained interface explanations.
 // Deferred application/device-point studies remain in Git history (c292f20).
 export const OCC_SOURCES = [
+  {id:'N-JST-ROOM-CUES',title:'Workstation photograph: curved work edge and lighting',publisher:'Jungmann Systemtechnik',url:'https://www.jungmann.de/en/reference-projects/evb-eisenbahnen-und-verkehrsbetriebe-elbe-weser-bremervoerde',description:'The public gallery shows a timber work surface, a dark furniture base, a curved band of desk monitors and suspended task lighting.',scope:'Furniture and finish cues only. No actual room plan, screen content, system or access arrangement is reproduced.'},
+  {id:'N-NR-NOC',title:'National Operations Centre workplace photograph',publisher:'Network Rail',url:'https://www.networkrail.co.uk/stories/whats-the-national-operations-centre-and-how-does-it-help-passengers/',description:'Open the in-article NOC photo. Individual desk screens sit in front of a shared display wall.',scope:'Visible furniture and display relationships; not a surveyed room layout.'},
+  {id:'N-CR-RCC',title:'Human-factors integration of the Route Control Centre',publisher:'Crossrail Learning Legacy',url:'https://learninglegacy.crossrail.co.uk/documents/a-people-centred-design-human-factors-integration-of-the-crossrail-route-control-centre/',description:'Read the discussion of integrating the control room, its layout and the people using it.',scope:'Independent workplace design evidence, not the Network Rail NOC installation.'},
   {
     "id": "OC01",
     "title": "ROCC and Role: Implementation of operational control centres for resilience — ASPECT 2019 abstract",
@@ -137,7 +140,7 @@ export const OCC_CONCEPTS = [
     "label": "Operations control centre",
     "summary": "A control-room workplace connects people with applications whose equipment and field sources are distributed across the railway.",
     "details": [
-      "Inspect the installed consoles, displays, input devices, voice terminals, cable routes and adjacent technical equipment. One workstation can access several applications, while one application can span several hosts.",
+      "The room view compares local monitor banks with the higher shared display. The separate Equipment layout shows example consoles, voice terminals, cable routes and supporting hardware.",
       "Use Interfaces to compare functional responsibilities and permitted exchanges.",
       "People & processes explains incident coordination and duty handover. The room view shows the equipment those activities depend on."
     ],
@@ -146,7 +149,8 @@ export const OCC_CONCEPTS = [
       "OC02",
       "OC10",
       "OC15",
-      "OC16"
+      "OC16",
+      "N-JST-ROOM-CUES"
     ],
     "related": [
       "occ-console",
@@ -874,8 +878,18 @@ export const OCC_VIEW_DATA = {
     "note": "Inspect the workplace equipment here. Interfaces follows the information it exchanges; People & processes follows the work that uses it.",
     "variants": [
       {
+        "id": "room",
+        "label": "Room view",
+        "title": "The shared wall sits above local task monitors",
+        "description": "See how the curved pale desks, open floor and overhead lighting frame the shared display. Screen content is abstract.",
+        "nodes": ["Operator positions","Local monitor banks","Shared display wall","Task lighting"],
+        "sources": ["N-JST-ROOM-CUES","N-NR-NOC","N-CR-RCC"],
+        "component": "operations-centre",
+        "motion": false
+      },
+      {
         "id": "service",
-        "label": "Room layout",
+        "label": "Equipment layout",
         "title": "Locate the console, shared displays and technical room",
         "description": "Locate consoles, shared displays, cable routes and the adjacent technical equipment. Open an assembly to inspect physical connections; use Interfaces for functional responsibilities and information boundaries.",
         "nodes": [
@@ -949,8 +963,14 @@ export const OCC_VIEW_DATA = {
     "title": "Inspect installed workplace equipment and its connections",
     "component": "occ-console",
     "level": "Assembly",
-    "note": "Compare a computer at the console with a keyboard, video and mouse (KVM) connection to a computer elsewhere.",
+    "note": "Compare workplace layout, then inspect local or remote computing on the separate equipment examples.",
     "variants": [
+      ...['room','seat'].map(position=>({
+        id:position+'-reference', label:position==='room'?'Room overview':'Seated sightline',
+        title:position==='room'?'Task monitors and a shared display wall':'See the same desk from the seated position',
+        description:position==='room'?'Individual monitor banks face a common display above them. Compare the two levels and the clear area behind the desk.':'The desk screens and shared wall are different views within one workspace. The displayed information is fictional and has no controls.',
+        nodes:['Operator position','Task monitors','Shared display wall'], sources:['N-NR-NOC','N-CR-RCC'],component:'occ-console',motion:false
+      })),
       {
         "id": "task",
         "label": "Local computer",

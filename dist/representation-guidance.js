@@ -6,8 +6,8 @@ const set = (views, kind, label, reason, equipmentContext = true, motionKind = '
   for (const view of views.split(' ')) entries[view] = {kind,label,reason,equipmentContext,motionKind};
 };
 
-set('system substation guideway vehicle track-support rail-fastening depot-overview depot-maintenance depot-workshop depot-utilities depot-support railway station station-plant fire-systems power-switchgear communications-network', 'equipment', 'Equipment and spatial context', 'Inspect the enclosure, supports, working parts and connections. Open sections and follow paths to see how fixed components fit together.');
-set('bogie lim turnout switch-drive crossing train-detection ventilation-unit platform-interface adhesion depot-wash depot-components services', 'equipment', 'Mechanical or physical illustration', 'Follow the moving parts and compare their motion with the parts that stay fixed. Timing and proportions are simplified for inspection.', true, 'mechanism');
+set('system substation guideway elevated-guideway vehicle track-support rail-fastening depot-overview depot-maintenance depot-workshop depot-utilities depot-support railway station station-plant fire-systems power-switchgear communications-network', 'equipment', 'Equipment and spatial context', 'Inspect the enclosure, supports, working parts and connections. Open sections and follow paths to see how fixed components fit together.');
+set('edge-screen-study air-handler-section bogie trailer-bogie rectifier-cabinet jm-axial-fan secondary-suspension axle-disc-brake lim turnout switch-drive crossing train-detection depot-train-fit ventilation-unit platform-interface adhesion depot-wash depot-components services', 'equipment', 'Mechanical or physical illustration', 'Follow the moving parts and compare their motion with the parts that stay fixed. Timing and proportions are simplified for inspection.', true, 'mechanism');
 set('control communications signalling cbtc-network etcs seltrac interlocking station-networks communications-overview occ-supervision communications-scada', 'connections', 'Responsibilities and interfaces', 'Follow information from its source through the communication path to the function that uses it. Returned feedback shows what the receiving system reports.', true, 'information');
 set('communications-telephony communications-passenger communications-security operations-centre occ-workplace occ-equipment', 'equipment', 'Hardware and its information interfaces', 'Inspect the hardware, then follow its information paths to see how messages, status and records reach the people or systems that use them.', true, 'information');
 set('tunnel-ventilation', 'equipment', 'Ventilation equipment and air paths', 'Inspect the fan, damper and duct. The control view explains who requests ventilation and which system carries it out.');
@@ -17,6 +17,10 @@ set('depot-testing', 'evidence', 'Test conditions and evidence', 'Connect the te
 set('depot-protection infrastructure-care occ-incident', 'process', 'People, conditions and decisions', 'Follow the responsible people, the information they need, and the records and decisions they pass on.', true);
 set('change-evidence', 'evidence', 'Configuration and evidence', 'Compare the installed item with its configuration record, matching test evidence and release decision.', false);
 set('dependencies', 'dependencies', 'Service dependencies', 'Follow the connections to see which functions depend on a supply, network, application or record.', false);
+set('ek-eu-damper','equipment','Named equipment and generic duct section','Compare the exterior and one moving blade; the separate duct section illustrates open passage, not a station installation or airflow calculation.');
+set('substation-building','equipment','Building and cabinet gallery','Compare stationary spaces drawn from different public photographs; switch to Power path to study the corresponding equipment roles.');
+set('station-lift-reference', 'equipment', 'Photo-led landing and separate travel section', 'Use the landing to study what passengers see; use Travel section to follow the level thresholds and moving car. No drive type or station measurements are established.');
+set('cast-coil-transformer', 'equipment', 'Transformer assembly and separate power path', 'Inspect the named cast-coil equipment, then switch to the generic AC supply and DC return. The circuit is not a wiring overlay on the product.', false);
 set('accessible-journey', 'journey', 'Passenger journey and assistance', 'Follow a passenger journey through route availability, boarding and assistance. The station view shows where each part of the journey takes place.', true);
 set('electrification', 'connections', 'Supply and return architecture', 'Follow the complete supply, collection, conversion and return paths in a diagram; compare physical arrangements only within the selected architecture.', true);
 set('power-transformer power-rectifier', 'connections', 'Electrical principle', 'The time-varying electrical relationship belongs in the circuit diagram. The core, windings and semiconductor hardware remain physically stationary.', true, 'electrical');
@@ -25,6 +29,9 @@ entries['occ-equipment']={kind:'equipment',label:'Technical equipment anatomy',r
 for(const id of ['control','communications','signalling','cbtc-network','etcs','seltrac','occ-supervision','station-networks','communications-scada'])entries[id].equipmentContext=false;
 
 const overrides = {
+  'railway/movement':{motionKind:'mechanism'},
+  'depot-yard/hall-arrival':{motionKind:'mechanism'},
+  'depot-yard/reception':{motionKind:'mechanism'},
   'crossing/diamond':{label:'Diamond crossing layout',motionKind:'static'},
   'station/passenger':{motionKind:'mechanism'},
   'station-plant/air':{motionKind:'mechanism'},
@@ -39,6 +46,7 @@ const overrides = {
   'occ-workplace/handover':{kind:'process',label:'Workplace handover'},
   'occ-equipment/display-loss':{kind:'connections',label:'Display dependency'},
   'occ-equipment/alternate':{kind:'connections',label:'Alternative workplace dependency'},
+  'depot-workshop/u2000':{motionKind:'mechanism'},
   'depot-workshop/lathe':{motionKind:'mechanism'},
   'depot-workshop/ndt':{motionKind:'mechanism'},
   'depot-condition/roll-by':{motionKind:'mechanism'},

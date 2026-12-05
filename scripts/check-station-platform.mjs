@@ -10,6 +10,7 @@ import {explorationCapabilities,applySeparation,restoreSeparation} from '../dist
 // meshes, transforms and visibility, not a digest or a parallel mock model.
 const h=await studyHarness();
 buildPlatformView('platform-interface',h.api);buildStationView('station',h.api);buildStationView('ventilation-unit',h.api);
+buildStationView('edge-screen-study',h.api);buildStationView('air-handler-section',h.api);buildStationView('jm-axial-fan',h.api);
 const set=(view,variant,phase=0,options={})=>{
   const record=h.models.get(view);
   restoreSeparation(record);
@@ -43,6 +44,26 @@ check('Legacy migration preserves explicit infrastructure and primary component 
   assert.equal(platformForComponent('platform-radar',{}).platformSensor,'radar');
   assert.equal(platformForComponent('platform-gap-detector',{platformEdge:'open'}).platformEdge,'full-height');
   assert.notDeepEqual(platformAnimationFor({variant:'platform-doors',platformEdge:'open'}),platformAnimationFor({variant:'platform-doors',platformEdge:'full-height'}));
+});
+
+check('Public station shell stays out of passenger and vehicle space',()=>{
+  const r=set('station','all',0,{cutaway:false}), envelope=names(r,'station-loop-bay');
+  assert.equal(envelope.length,5);
+  assert.equal(names(r,'station-frame-footing').length,10);
+  assert.equal(names(r,'station-canopy-daylight').length,2);
+  const space=[new THREE.Box3(new THREE.Vector3(-16.2,0,-7),new THREE.Vector3(16.2,4.5,7)),new THREE.Box3(new THREE.Vector3(-16.2,S.platform,-3.7),new THREE.Vector3(16.2,S.concourse+2.35,3.7))];
+  for(const n of envelope)n.traverse(o=>{if(o.isMesh)for(const clear of space)assert(!bounds(o).intersectsBox(clear),o.name);});
+  const deck=bounds(node(r,'station-platform-surface'));
+  close(deck.max.y,S.platform,'Platform datum with shell');
+  set('station','all',0,{cutaway:true});
+  assert.equal(names(r,'station-canopy-daylight').length,0);
+  assert.equal(names(r,'station-canopy-panel').length,3,'Section retains far roof profile');
+  assert.equal(names(r,'station-loop-bay').length,5,'Cutaway retains support frame');
+  for(const v of ['passenger','equipment']){
+    set('station',v,0,{cutaway:false});
+    assert.equal(names(r,'station-public-architecture').length,0);
+    close(bounds(node(r,'station-platform-surface')).max.y,S.platform,'Unchanged focus datum');
+  }
 });
 
 check('Physical edge is independent of lesson; sensors replace rather than accumulate',()=>{
@@ -271,5 +292,68 @@ check('Focused fan and AHU rotations loop without an orientation jump',()=>{
     r=set('ventilation-unit',variant,.6);assert(start.angleTo(node(r,name).quaternion)>.5,'Rotor does not physically turn');
     r=set('ventilation-unit',variant,5);assert(start.angleTo(node(r,name).quaternion)<1e-7,'Loop resets to a different rotor orientation');
   }
+});
+check('Elizabeth screen separates the moving leaves, fixed infill, upper services and over-track duct',()=>{
+ const r=set('edge-screen-study','platform',0);
+ const leaves=names(r,'crossrail-moving-leaf');
+ const ref=leaves.map(n=>n.position.x);
+ const fixed=node(r,'crossrail-fixed-glazing'), duct=node(r,'crossrail-track-extraction');
+ const track=node(r,'crossrail-track-strip'), canopy=node(r,'crossrail-passenger-curved-liner');
+ close(bounds(duct).getCenter(new THREE.Vector3()).z,bounds(track).getCenter(new THREE.Vector3()).z,'Duct stays over track',.04);
+ assert(bounds(duct).min.z < bounds(node(r,'crossrail-services-wall')).min.z-.40);
+ assert(visible(canopy));
+ for(let i=0;i<=100;i++){
+   set('edge-screen-study','section',i/20);
+   for(const leaf of leaves)assert(!bounds(leaf).intersectsBox(bounds(fixed)),'Leaf crossed into fixed glazing');
+   assert(!visible(canopy));
+ }
+ set('edge-screen-study','section',2.25);
+ assert(leaves.every((n,i)=>Math.abs(n.position.x-ref[i])>.95),'Open leaves do not clear boarding aperture');
+ set('edge-screen-study','section',5);
+ assert.deepEqual(leaves.map(n=>n.position.x),ref);
+ set('edge-screen-study','platform',2.25);
+ assert(visible(canopy));assert(leaves.every((n,i)=>Math.abs(n.position.x-ref[i])>.95));
+});
+check('AHU layout and guided tracer preserve filter, coil, fan and liquid boundaries',()=>{
+ const r=set('air-handler-section','section',0);
+ const x=id=>bounds(node(r,id)).getCenter(new THREE.Vector3()).x;
+ const ordered=['ahu-mixing','ahu-heating','ahu-cooling','ahu-supply-fan','ahu-supply-outlet'].map(x);
+ assert(ordered.every((v,i)=>i===0||v>ordered[i-1]));
+ assert(bounds(node(r,'ahu-condensate-tray')).max.y<bounds(node(r,'ahu-cooling')).min.y);
+ assert(!visible(r.root.getObjectByName('ahu-access-skin')));
+ let last=-Infinity;
+ for(let i=0;i<=60;i++){
+   set('air-handler-section','section',i/12);
+   const m=node(r,'ahu-air-marker');
+   assert(m.position.x>=last);last=m.position.x;
+   assert(Math.abs(m.position.z)<1.12,'Air marker leaves cabinet envelope laterally');
+ }
+ set('air-handler-section','section',2.5,{cutaway:false,signals:false});
+ assert(visible(r.root.getObjectByName('ahu-access-skin')));
+ assert(!visible(r.root.getObjectByName('ahu-air-marker')));
+});
+check('JM axial assembly separates rotation, stationary support and through-flow',()=>{
+ const r=set('jm-axial-fan','long-case');
+ const assembly=r.root.getObjectByName('jm-reference'), cover=assembly.getObjectByName('jm-casing-reveal');
+ const rotor=assembly.getObjectByName('jm-rotor'), motor=assembly.getObjectByName('jm-motor');
+ const fixed=['jm-supports','jm-flanges','jm-terminal','jm-casing','jm-motor'].map(n=>assembly.getObjectByName(n));
+ assert(visible(cover));assert.equal(names(r,'jm-blade').length,9);
+ assert.equal(names(r,'jm-support-arm').length,4);
+ const matrices=fixed.map(n=>n.matrixWorld.elements.slice());
+ close(world(rotor).y,world(motor).y,'Hub and motor share the axis');close(world(rotor).z,world(motor).z,'Hub and motor share the axis');
+ set('jm-axial-fan','long-case',1.2);assert(!visible(cover));close(rotor.rotation.x,0,'Rotor at rest during reveal');
+ for(const p of [2.1,2.6,3.0,3.5,4.1]){
+    set('jm-axial-fan','long-case',p);
+    assert(rotor.rotation.x>0);assert.deepEqual(fixed.map(n=>n.matrixWorld.elements.slice()),matrices);
+    rotor.traverse(n=>{if(n.name!=='jm-blade')return; const v=new THREE.Vector3();
+      for(let i=0;i<n.geometry.attributes.position.count;i++){v.fromBufferAttribute(n.geometry.attributes.position,i).applyMatrix4(n.matrixWorld);
+        assert(Math.hypot(v.y-world(rotor).y,v.z-world(rotor).z)<1.11,'Rotor geometry breaches casing bore');
+      }});
+ }
+ set('jm-axial-fan','long-case',3.15);const flow=node(r,'jm-flow');const x=flow.children[0].position.x;
+ set('jm-axial-fan','long-case',3.2);assert(flow.children[0].position.x<x);
+ assert(flow.children.every(n=>Math.hypot(n.position.y,n.position.z)<1.11));
+ set('jm-axial-fan','long-case',3.2,{cutaway:false,signals:false});assert(!visible(flow));assert(!visible(cover));
+ set('jm-axial-fan','long-case',5);assert(visible(cover));assert(!visible(flow));
 });
 console.log('PASS station/platform geometry: '+passed+' physical, configuration and mechanism contracts');

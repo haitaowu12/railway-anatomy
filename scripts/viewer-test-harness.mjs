@@ -3,7 +3,7 @@ import * as THREE from '../dist/vendor/three.module.js';
 
 // Only DOM/GPU boundaries are substituted. Model construction, selection,
 // animation, camera math and public APIs execute the shipping implementation.
-export async function viewerHarness(callbacks = {}, {width=1100,height=700,footerHeight=0,footerPosition='static'} = {}) {
+export async function viewerHarness(callbacks = {}, {width=1100,height=700,footerHeight=0,footerPosition='static',reducedMotion=false} = {}) {
   const source=await readFile(new URL('../dist/viewer.js',import.meta.url),'utf8');
   const dependencies={THREE:{...THREE}};
   for(const [,exports,file]of source.matchAll(/^import\s+\{([^}]+)\}\s+from\s+'([^']+)';/gm)){
@@ -18,7 +18,7 @@ export async function viewerHarness(callbacks = {}, {width=1100,height=700,foote
     setClearColor(){}setPixelRatio(){}setSize(){}dispose(){}render(scene,camera){this.scene=scene;this.camera=camera;}
   }
   class Controls{constructor(camera){this.camera=camera;this.target=new THREE.Vector3();}update(){this.camera.lookAt(this.target);this.camera.updateMatrixWorld(true);}addEventListener(){}dispose(){}}
-  Object.assign(dependencies,{ColorfiguresRenderer:GeometryRenderer,OrbitControls:Controls,SVGRenderer:GeometryRenderer,window:{devicePixelRatio:1,matchMedia:()=>({matches:false,addEventListener(){},removeEventListener(){}})},document:{hidden:false,addEventListener(){},removeEventListener(){}},getComputedStyle:node=>({position:node.position}),ResizeObserver:class{observe(){}disconnect(){}},requestAnimationFrame:fn=>{nextFrame=fn;return 1;},cancelAnimationFrame:()=>{}});
+  Object.assign(dependencies,{ColorfiguresRenderer:GeometryRenderer,OrbitControls:Controls,SVGRenderer:GeometryRenderer,window:{devicePixelRatio:1,matchMedia:()=>({matches:reducedMotion,addEventListener(){},removeEventListener(){}})},document:{hidden:false,addEventListener(){},removeEventListener(){}},getComputedStyle:node=>({position:node.position}),ResizeObserver:class{observe(){}disconnect(){}},requestAnimationFrame:fn=>{nextFrame=fn;return 1;},cancelAnimationFrame:()=>{}});
   dependencies.THREE.WebGLRenderer=GeometryRenderer;
   const code=source.replace(/^import\s+[\s\S]*?;\n/gm,'').replace('export function createViewer','function createViewer');
   const create=new Function(...Object.keys(dependencies),code+'\nreturn createViewer;')(...Object.values(dependencies));

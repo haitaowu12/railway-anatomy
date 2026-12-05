@@ -1,6 +1,8 @@
 /* Original, generic teaching geometry. Positions, proportions and service routes
  * are illustrative. These scenes are neither a station design nor an operating
  * sequence, fire simulation, hydraulic calculation or electrical single-line. */
+import {buildJmFan} from './jm-fan-reference.js';
+import {buildElizabethScreen,buildAirHandlerSection} from './station-reference-models.js';
 import { createEquipmentDetails } from './equipment-details.js';
 import { createCommunicationsAssemblies } from './communications-models.js';
 import { createPlatformAssemblies, PLATFORM_GEOMETRY } from './platform-models.js';
@@ -8,8 +10,11 @@ import { normalizePlatformEdge, platformDoorPose, stationLiftPose } from './plat
 
 export const STATION_VIEWS = {
   station: { camera: [32, 24, 34], target: [0, 3.2, -.5], distance: 59 },
+  'edge-screen-study': {camera:[5.5,4.3,15],target:[0,2.05,.6],distance:16},
+  'air-handler-section': {camera:[7,5,12],target:[0,1.3,0],distance:14},
   'station-plant': { camera: [18, 13, 21], target: [0, 1.4, 0], distance: 36 },
   'tunnel-ventilation': { camera: [15, 12, 18], target: [0, 2.1, 0], distance: 34 },
+  'jm-axial-fan': {camera:[5.1,2.4,5.3],target:[0,1.43,0],distance:9.0},
   'ventilation-unit': { camera: [8, 6, 9], target: [0, 1.65, 0], distance: 18 },
   'station-networks': { camera: [18, 13, 22], target: [0, 1.3, .7], distance: 38 },
   'fire-systems': { camera: [17, 11, 20], target: [0, 1.3, 0], distance: 34 },
@@ -37,6 +42,13 @@ const VARIANTS = {
 
 export function buildStationView(id, api) {
   if (!STATION_VIEWS[id]) return null;
+  if(id==='jm-axial-fan'){const root=api.startModel(id);const update=buildJmFan(root,api,createEquipmentDetails(api));api.registerAnimator(update);update();return root;}
+  if(id==='edge-screen-study'||id==='air-handler-section'){
+    const root=api.startModel(id), E=createEquipmentDetails(api);
+    const update=id==='edge-screen-study'?buildElizabethScreen(root,api,E):buildAirHandlerSection(root,api,E);
+    api.registerAnimator(update); update({phase:0,variant:id==='edge-screen-study'?'platform':'section',signals:true});
+    return root;
+  }
   const { THREE, C, M, mat, startModel, group, part, mesh, box,
     cylinder, torus, tube, roundedPanel, explode:rawExplode, shell, makeTrack,
     registerAnimator } = api;
@@ -344,19 +356,37 @@ export function buildStationView(id, api) {
     const g = part(parent, 'tunnel-fan', at); g.scale.setScalar(scale); g.rotation.set(...rotation);
     g.userData.explorationAssembly = 'tunnel-fan';
     const radius = .95, depth = 1.2;
-    for (const z of [-depth / 2, depth / 2]) mesh(g, torus(radius, .075, 5, 20), M.steel, [0, 0, z]);
+    for (const z of [-depth / 2, depth / 2]) mesh(g, torus(radius, .075, 10, 48), M.steel, [0, 0, z]);
     const housing = group(g, 'fan-casing');
-    mesh(housing, new THREE.CylinderGeometry(radius, radius, depth, 20, 1, true), metalInside, [0, 0, 0], [Math.PI / 2, 0, 0]);
+    mesh(housing, new THREE.CylinderGeometry(radius, radius, depth, 56, 1, true), metalInside, [0, 0, 0], [Math.PI / 2, 0, 0]);
     shell(housing); E.separate(housing,'Axial fan casing',[0,1.1,.25],{stage:'Open enclosure',range:[0,.3],sources:['DP02']});
     for (const x of [-.73, .73]) box(g, [.12, 1.16, .13], M.core, [x, -.59, -.25]);
     box(g, [2.1, .14, 1.8], M.steel, [0, -1.13, -.3]);
     cylinder(g, .08, 1.9, M.steel, [0, 0, -.52], [Math.PI / 2, 0, 0], 10);
     const rotor = group(g, 'axial-impeller', [0, 0, .25]);
     cylinder(rotor, .24, .29, M.steel, [0, 0, 0], [Math.PI / 2, 0, 0], 16);
-    const shape = new THREE.Shape();
-    shape.moveTo(.18, -.07); shape.lineTo(.8, -.14); shape.lineTo(.86, .16); shape.lineTo(.27, .14); shape.closePath();
-    const bladeGeometry = new THREE.ExtrudeGeometry(shape, { depth: .045, bevelEnabled: false });
-    for (let i = 0; i < 7; i++) mesh(rotor, bladeGeometry, paint.air, [0, 0, 0], [.18, 0, i * Math.PI * 2 / 7]);
+    // Spanwise loft of an illustrative pitched blade. Radius preserves visible
+    // tip clearance; the profile is not an aerodynamic or supplier definition.
+    const vertices=[],indices=[],stations=14,samples=20;
+    for(let i=0;i<=stations;i++){
+      const p=i/stations,r=.205+.66*p,chord=.16+.27*Math.sin(Math.PI*p*.84),pitch=.60-.29*p;
+      for(let j=0;j<samples;j++){
+        const a=2*Math.PI*j/samples,u=.5*(1-Math.cos(a));
+        const c=chord*(u-.44),thickness=.037*(1-.52*p)*Math.sin(a)+.055*chord*Math.sin(Math.PI*u);
+        vertices.push(r,-.08*p*p+c*Math.cos(pitch)-thickness*Math.sin(pitch),c*Math.sin(pitch)+thickness*Math.cos(pitch));
+      }
+    }
+    for(let i=0;i<stations;i++)for(let j=0;j<samples;j++){
+      const a=i*samples+j,b=i*samples+(j+1)%samples,c=a+samples,d=b+samples;
+      indices.push(a,c,b,b,c,d);
+    }
+    for(let j=1;j<samples-1;j++){indices.push(0,j,j+1);const tip=stations*samples;indices.push(tip,tip+j+1,tip+j);}
+    const bladeGeometry=new THREE.BufferGeometry();
+    bladeGeometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    bladeGeometry.setIndex(indices);bladeGeometry.computeVertexNormals();
+    for (let i=0;i<7;i++) {
+      const blade=mesh(rotor,bladeGeometry,M.aluminum,[0,0,0],[0,0,i*Math.PI*2/7]);blade.name='pitched-impeller-blade';
+    }
     E.separate(rotor,'Axial impeller',[0,0,1],{stage:'Working section',range:[.4,.8],sources:['DP02']});
     animations.push(state => { rotor.rotation.z = id==='ventilation-unit' ? Math.PI*4*Math.max(0,Math.min(1,state.phase/5)) : state.phase*.85; });
     const motor = group(g, 'fan-drive-motor', [0, 0, -1.22]);
@@ -650,6 +680,59 @@ export function buildStationView(id, api) {
       box(passenger,[32,.018,.30],M.yellow,[0,S.platform+.009,side*(S.halfWidth-.27)]);
       box(passenger,[32,.014,.035],paint.pale,[0,S.platform+.01,side*(S.halfWidth-.63)]);
     }
+    // Architectural context based on public station photographs and the
+    // designer's loop-truss account. The concourse and train are generic.
+    const exterior=group(spatial,'station-public-architecture');
+    const roof=group(exterior,'station-canopy-skin');
+    const frame=group(exterior,'station-loop-frames');
+    const frameMetal=mat(0xe8eced,.57,.23), lightRoof=mat(0xb9c6d0,.56,.19);
+    const flashing=mat(0x6c7e90,.62,.19), grout=mat(0x899298,.90,.05);
+    const screenGlass=new THREE.MeshStandardMaterial({color:0x9bbfd1,transparent:true,opacity:.20,roughness:.16,metalness:.1,depthWrite:false,side:THREE.DoubleSide});
+    const arc=(x,z)=>[x,8.55+.84*Math.cos(z/8.29*Math.PI/2),z];
+    const lanes=[-8.29,-6.22,-4.145,-2.072,0,2.072,4.145,6.22,8.29];
+    const x0=-13.87,x1=12.36;
+    function rib(parent,a,b,r,material){
+      const bar=box(parent,[r,Math.hypot(b[1]-a[1],b[2]-a[2]),r],material,a.map((v,i)=>(v+b[i])/2));
+      bar.rotation.x=Math.atan2(b[2]-a[2],b[1]-a[1]);return bar;
+    }
+    for(const x of [-13.15,-7.3,-1.2,5.0,11.65]){
+      const bay=group(frame,'station-loop-bay',[x,0,0]);
+      for(const z of [-8.29,8.29]){
+        box(bay,[.53,.25,.58],paint.concrete,[0,.125,z]).name='station-frame-footing';
+        box(bay,[.17,8.48,.22],frameMetal,[0,4.49,z]).name='station-frame-upright';
+        const shoulder=[0,6.82,z],crown=arc(0,z*.69);
+        rib(bay,shoulder,crown,.13,frameMetal).name='station-frame-knee';
+      }
+      for(let j=0;j<lanes.length-1;j++)rib(bay,arc(0,lanes[j]),arc(0,lanes[j+1]),.135,frameMetal).name='station-loop-chord';
+    }
+    for(const [i,z] of lanes.entries()){
+      const span=x1-x0,cx=(x1+x0)/2,edgeY=arc(0,z)[1];
+      const roofLayer=i<3?frame:roof;
+      box(roofLayer,[span,.10,.075],flashing,[cx,edgeY+.018,z]);
+      if(i===lanes.length-1)continue;
+      const nz=lanes[i+1], y=(edgeY+arc(0,nz)[1])/2, dz=nz-z, dy=arc(0,nz)[1]-edgeY;
+      const slope=-Math.atan2(dy,dz), slant=Math.hypot(dz,dy);
+      // Pale metal sides, a translucent central daylight strip and a short
+      // open band on the viewing side leave the upper circulation leg legible.
+      const glass=i===3||i===4;
+      if(i<=5)box(roofLayer,[span,.042,slant],glass?screenGlass:lightRoof,[cx,y+.042,(z+nz)/2],[slope,0,0]).name=glass?'station-canopy-daylight':'station-canopy-panel';
+      for(let x=x0+.8;x<=x1;x+=2.6)box(roofLayer,[.045,.035,slant],frameMetal,[x,y+.087,(z+nz)/2],[slope,0,0]);
+    }
+    for(const z of [-8.29,8.29])box(frame,[x1-x0,.11,.15],frameMetal,[(x0+x1)/2,8.50,z]);
+    for(const x of [-12.5,-8.3,-4,.4,4.8,9.15]){
+      const glazing=group(exterior,'station-glazed-windbreak',[x,0,-8.12]);
+      box(glazing,[3.73,2.6,.045],screenGlass,[0,6.18,0]);
+      for(const dx of [-1.87,0,1.87]) {
+        box(glazing,[.055,2.68,.11],flashing,[dx,6.18,0]);
+        box(glazing,[.08,4.74,.13],frameMetal,[dx,2.52,0]);
+        box(glazing,[.23,.14,.28],paint.concrete,[dx,.10,0]);
+      }
+      for(const y of [4.86,6.15,7.50])box(glazing,[3.78,.045,.10],flashing,[0,y,0]);
+    }
+    for(let x=-15.6;x<16;x+=1.8)box(passenger,[.017,.007,6.4],grout,[x,S.platform+.005,0]);
+    for(const z of [-2.1,-.7,.7,2.1])box(passenger,[31.95,.007,.017],grout,[0,S.platform+.005,z]);
+    shell(roof);
+    animations.push(state=>{exterior.visible=variant(state)==='all';});
     const facades=[];
     for(const edge of ['half-height','full-height'])for(const side of [-1,1]){
       const f=A.barrier(spatial,{edge,at:[0,0,side*5.55],side:-side,length:31.9,doorCenters:[-9,-1.8,5.4,12.6],detailed:false});

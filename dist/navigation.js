@@ -5,28 +5,29 @@ export const NAVIGATION_GROUPS = [
 ];
 
 export const VIEW_GROUPS = {
+  vehicle:[{label:'Vehicle systems',views:['vehicle','bogie','trailer-bogie','lim','doors','services','secondary-suspension','axle-disc-brake','adhesion','energy']}],
   control:[{label:'Functions & architecture',views:['control','cbtc-network','signalling','etcs']},{label:'Shared detection & routes',views:['interlocking','train-detection']},{label:'Supplier example',views:['seltrac']}],
-  power:[{label:'Supply & collection',views:['system','electrification','guideway']},{label:'Substation assemblies',views:['substation','power-transformer','power-rectifier','power-switchgear']}],
+  power:[{label:'Supply & collection',views:['system','electrification','guideway']},{label:'Substation assemblies',views:['substation-building','substation','power-transformer','cast-coil-transformer','power-rectifier','rectifier-cabinet','power-switchgear']}],
   communications:[{label:'Architecture',views:['communications-network']},{label:'Services & equipment',views:['communications-scada','communications-telephony','communications-passenger','communications-security']},{label:'Vehicle interface',views:['communications']}],
   operations:[{label:'Equipment & locations',views:['operations-centre','occ-workplace','occ-equipment']},{label:'Applications & dependencies',views:['dependencies']}],
-  depot:[{label:'Site & servicing',views:['depot-overview','depot-yard','depot-wash','depot-utilities']},{label:'Workshops & equipment',views:['depot-maintenance','depot-workshop','depot-components','depot-support']},{label:'Protection & assessment',views:['depot-protection','depot-condition','depot-testing']}],
-  station:[{label:'Passenger areas',views:['station','platform-interface','accessible-journey']},{label:'Station plant & services',views:['station-plant','ventilation-unit','tunnel-ventilation','station-networks','fire-systems']}],
+  depot:[{label:'Site & servicing',views:['depot-overview','depot-yard','depot-train-fit','depot-wash','depot-utilities']},{label:'Workshops & equipment',views:['depot-maintenance','depot-workshop','depot-components','depot-support']},{label:'Protection & assessment',views:['depot-protection','depot-condition','depot-testing']}],
+  station:[{label:'Passenger areas',views:['station','platform-interface','edge-screen-study','station-lift-reference','accessible-journey']},{label:'Station plant & services',views:['station-plant','air-handler-section','ventilation-unit','jm-axial-fan','ek-eu-damper','tunnel-ventilation','station-networks','fire-systems']}],
 };
 
 export const VIEW_PARENTS = {
   'infrastructure-assets':'track-support',electrification:'system',adhesion:'bogie','infrastructure-care':'track-support',dependencies:'occ-equipment','accessible-journey':'station','change-evidence':'depot-testing',
-  'platform-interface':'station','station-plant':'station','tunnel-ventilation':'station',
-  'ventilation-unit':'station-plant','station-networks':'station','fire-systems':'station',
+  'station-lift-reference':'station','edge-screen-study':'platform-interface','air-handler-section':'station-plant','platform-interface':'station','station-plant':'station','tunnel-ventilation':'station',
+  'ek-eu-damper':'ventilation-unit','jm-axial-fan':'ventilation-unit','ventilation-unit':'station-plant','station-networks':'station','fire-systems':'station',
   bogie:'vehicle',lim:'bogie',services:'vehicle',
-  'depot-yard':'depot-overview','depot-maintenance':'depot-overview',
+  'depot-yard':'depot-overview','depot-train-fit':'depot-maintenance','depot-maintenance':'depot-overview',
   'depot-workshop':'depot-maintenance','depot-wash':'depot-overview',
   'depot-protection':'depot-maintenance','depot-utilities':'depot-overview','depot-support':'depot-overview',
   'depot-condition':'depot-overview','depot-components':'depot-maintenance','depot-testing':'depot-maintenance',
   'occ-supervision':'operations-centre','occ-incident':'operations-centre','occ-equipment':'operations-centre','occ-workplace':'operations-centre',
   'rail-fastening':'track-support','switch-drive':'turnout',crossing:'turnout',
-  substation:'system',interlocking:'control','train-detection':'control'
+  'substation-building':'system',substation:'substation-building',interlocking:'control','train-detection':'control'
 };
-Object.assign(VIEW_PARENTS,{'power-transformer':'substation','power-rectifier':'substation','power-switchgear':'substation','communications-scada':'communications-network','communications-telephony':'communications-network','communications-passenger':'communications-network','communications-security':'communications-network'});
+Object.assign(VIEW_PARENTS,{'power-transformer':'substation','cast-coil-transformer':'power-transformer','power-rectifier':'substation','rectifier-cabinet':'power-rectifier','power-switchgear':'substation','communications-scada':'communications-network','communications-telephony':'communications-network','communications-passenger':'communications-network','communications-security':'communications-network'});
 
 export function domainForView(view, domains, preferred) {
   return domains.find(d=>d.id===preferred&&d.views.includes(view)) || domains.find(d=>d.views.includes(view));

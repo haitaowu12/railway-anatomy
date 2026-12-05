@@ -1,12 +1,21 @@
 const clamp = n => Math.max(0, Math.min(1, Number(n) || 0));
-export const TURNOUT = {halfGauge:.9, toe:-4.4, heel:-.8, end:6.8, offset:3.1, start:-5.7, finish:5.7};
-export function branchCentre(x) {
+export const TURNOUT = {halfGauge:.9, toe:-4.4, heel:-.8, end:6.8, offset:3.1, start:-7.9, finish:9.65, approach:-8.65, departure:10.35, tangentAt:4.8};
+export function crossoverBranchCentre(x) {
   const t=clamp((x-TURNOUT.toe)/(TURNOUT.end-TURNOUT.toe));
   return TURNOUT.offset*t*t*(3-2*t);
 }
-export function branchSlope(x) {
+function closureSlope(x) {
   const t=clamp((x-TURNOUT.toe)/(TURNOUT.end-TURNOUT.toe));
   return TURNOUT.offset*6*t*(1-t)/(TURNOUT.end-TURNOUT.toe);
+}
+// The single turnout opens into its own departure tangent, not the reverse
+// curve of a crossover. Preserve the closure profile up to this join.
+export function branchCentre(x) {
+  const join=TURNOUT.tangentAt;
+  return x<=join?crossoverBranchCentre(x):crossoverBranchCentre(join)+(x-join)*closureSlope(join);
+}
+export function branchSlope(x) {
+  return closureSlope(Math.min(x,TURNOUT.tangentAt));
 }
 export function branchOffset(x,offset) {
   const slope=branchSlope(x),normal=Math.hypot(1,slope);
@@ -42,13 +51,14 @@ export function turnoutGuide(route='straight',detail=false) {
     {at:at(cross+.75),label:'Continue onto the nose',description:'Watch the tread transfer from the wing rail to the nose. Both surfaces can support it briefly as the wheel crosses the visible flange gap.'},
     {at:1,label:'Beyond the crossing',description:'Both wheels continue on the selected rail pair. This fixed, tread-bearing crossing stays still for either route.'},
   ];
-  return {label:detail?'Wheel support and guidance at a fixed crossing':'From selected blades to the crossing',duration:detail?13:18,loop:false,steps:detail?support:[
+  return {label:detail?'Wheel support and guidance at a fixed crossing':'From approach to departure',duration:detail?13:18,loop:false,steps:detail?support:[
     {at:0,label:'Route set and locked',description:`${branch?'B: the near blade is closed and the far blade open.':'A: the near blade is open and the far blade closed.'} The blades remain locked throughout this illustrated passage.`},
     {at:at(TURNOUT.toe+.35),label:'Through the switch',description:branch?'The closed near blade leads one wheel onto the curved inner rail. The other follows the curved stock rail.':'The closed far blade leads one wheel onto the straight inner rail. The other stays on the straight stock rail.'},
     {at:at(TURNOUT.heel+.25),label:'Along the closure rails',description:'Follow the pair of running rails from the switch towards the crossing. The axle connects the two wheel paths.'},
     {at:at(cross-.65),label:'Approach the crossing',description:`The ${branch?'near':'far'} wheel approaches the fixed crossing; the opposite wheel approaches the check rail for this route.`},
     {at:at(cross+.16),label:'Across the crossing',description:'The wing rail and nose carry the crossing wheel tread. The opposite check rail limits lateral movement through the back of the other wheel flange.'},
-    {at:1,label:'Continue on the selected route',description:branch?'Both wheels have followed the diverging route. The fixed crossing has not moved.':'Both wheels have followed the straight route. The fixed crossing has not moved.'},
+    {at:at(TURNOUT.end+.6),label:'Two tracks separate',description:branch?'The curve leaves the crossing on a tangent. The branch has two rails of its own.':'The straight route continues on its own rail pair while the branch draws away.'},
+    {at:1,label:'Continue on the selected route',description:branch?'Both wheels are on the diverging departure track. The fixed crossing has not moved.':'Both wheels are on the straight departure track. The fixed crossing has not moved.'},
   ]};
 }
 export function turnoutState(phase=0,route='straight',detail=false) {

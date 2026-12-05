@@ -64,8 +64,9 @@ check('Every new concept and advertised scene context has visible selectable geo
 });
 check('Every alternative changes physical geometry and all vertices remain finite',()=>{
  for(const [view,config]of Object.entries(data.COMMUNICATIONS_VIEW_DATA)){
-  const hashes=[];for(const v of config.variants){const r=set(view,v.id);hashes.push(digest(r.root));r.root.traverse(n=>{for(const f of [...n.position.toArray(),...n.scale.toArray()])assert(Number.isFinite(f));if(n.geometry?.attributes.position)for(const f of n.geometry.attributes.position.array)assert(Number.isFinite(f));});}
-  assert.equal(new Set(hashes).size,config.variants.length,`${view}: unchanged alternative`);
+  const hashes=new Map();for(const v of config.variants){const r=set(view,v.id,{cutaway:false});hashes.set(v.id,digest(r.root));r.root.traverse(n=>{for(const f of [...n.position.toArray(),...n.scale.toArray()])assert(Number.isFinite(f));if(n.geometry?.attributes.position)for(const f of n.geometry.attributes.position.array)assert(Number.isFinite(f));});}
+  if(hashes.has('rack-rear')){assert.equal(hashes.get('rack-rear'),hashes.get('rack-front'),'Closed rack must have identical geometry from both angles');hashes.delete('rack-rear');}
+  assert.equal(new Set(hashes.values()).size,hashes.size,`${view}: unchanged alternative`);
  }
 });
 check('Static alternatives stay static and motion examples change the visible result',()=>{
@@ -73,6 +74,33 @@ check('Static alternatives stay static and motion examples change the visible re
   const hashes=[0,1.1,2.6,4.2,5].map(phase=>digest(set(view,v.id,{phase,cutaway:false}).root));
   if(v.motion)assert(new Set(hashes).size>1,`${view}/${v.id}: decorative or absent motion`);else assert.equal(new Set(hashes).size,1,`${view}/${v.id}: unadvertised motion`);
  }
+});
+check('VX IT front and rear use one cabinet with correct mounting span, independent hinges and fixed payload',()=>{
+ const r=set('communications-network','rack-front',{cutaway:false}),rack=one(r,'vx-reference-rack');
+ const front=one(r,'vx-front-door'),left=one(r,'vx-rear-left'),right=one(r,'vx-rear-right');
+ const rails=one(r,'vx-mounting-levels').children.filter(n=>n.geometry?.parameters?.height>1.8);
+ assert.equal(rails.length,4);
+ assert(Math.abs(rails[3].position.x-rails[0].position.x-.465)<1e-9);
+ assert(Math.abs(rails[3].position.z-rails[0].position.z-.720)<1e-9);
+ const payload=geometryNode('vx-teaching-payload'),baseline=digest(payload),fps=front.position.clone();
+ function geometryNode(id){return one(r,id);}
+ for(const phase of [.1,.9,2.1,4.9,5,2,0,5]){
+   set('communications-network','rack-front',{phase,cutaway:false});
+   assert(front.rotation.y<=0&&front.rotation.y>=-1.56);
+   front.updateWorldMatrix(true,true);
+   assert(front.localToWorld(new THREE.Vector3(.56,0,0)).z>=world(front).z-1e-8);
+   assert.equal(Math.abs(left.rotation.y),0);assert.equal(Math.abs(right.rotation.y),0);
+   assert.equal(digest(payload),baseline);assert(front.position.equals(fps));
+ }
+ assert(front.rotation.y<-1.5);
+ set('communications-network','rack-rear',{phase:5,cutaway:true});
+ assert.equal(one(r,'vx-reference-rack'),rack);
+ assert.equal(Math.abs(front.rotation.y),0);assert(left.rotation.y>1.5&&right.rotation.y<-1.5);
+ assert(left.localToWorld(new THREE.Vector3(.279,0,0)).z<world(left).z);
+ assert(right.localToWorld(new THREE.Vector3(-.279,0,0)).z<world(right).z);
+ assert.equal(nodes(r,'vx-side-0').length,0);assert.equal(nodes(r,'vx-side-1').length,1);
+ assert.equal(digest(payload),baseline);
+ for(const id of ['fiber-patch-panel','network-switch','communications-power'])assert(r.picks.some(n=>n.userData.component===id&&visible(n)),id);
 });
 check('Station rack separates passive fibre, optical module, active board and supply internals',()=>{
  const r=set('communications-network','station');

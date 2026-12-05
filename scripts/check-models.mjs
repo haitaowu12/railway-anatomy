@@ -28,6 +28,8 @@ const [THREE, track, signalling, station, operations, platform, network, network
 ]);
 const source = await readFile(path.join(dist, 'viewer.js'), 'utf8');
 const appSource = await readFile(path.join(dist, 'app.js'), 'utf8');
+const suspension=await load('suspension-reference.js');
+const axleBrake=await load('axle-brake-reference.js');
 const studies = await load('studies-models.js');
 const power=await load('electrification-models.js'),comms=await load('communications-models.js');
 function between(start, end) {
@@ -84,6 +86,8 @@ const visibleParts = record => [...record.parts].filter(([, nodes]) => nodes.som
 
 check('Expanded scenes construct one requested view at a time', () => {
   const registry = [
+    [axleBrake.AXLE_BRAKE_VIEWS,axleBrake.buildAxleBrakeView],
+    [suspension.SUSPENSION_VIEWS,suspension.buildSuspensionView],
     [track.TRACK_VIEWS, track.buildTrackView],
     [signalling.SIGNALLING_VIEWS, signalling.buildSignallingView],
     [station.STATION_VIEWS, station.buildStationView],
@@ -174,6 +178,198 @@ check('Every concept has a reachable physical anchor or an explicit functional i
 check('Every view opens with a reachable default selection', () => {
   const missing = Object.entries(model.VIEWS).filter(([view, config]) => !available(view, model.defaultVariant(view), config.component));
   assert.equal(missing.length, 0, missing.map(([view, config]) => `${view}/${model.defaultVariant(view)} → ${config.component}`).join('; '));
+});
+check('REC-D exhibit doors move independently of fixed electrical and cooling parts',()=>{
+  const scene=phase=>setScene('rectifier-cabinet','integrated',{phase});
+  const r=scene(0),n=name=>r.root.getObjectByName(name);
+  const box=n=>new THREE.Box3().setFromObject(n);
+  const watch=['rec-door-axis--1','rec-door-axis-1','rec-lower-compartment','rec-upper-bay','rec-upper-interfaces'];
+  const positions=watch.map(k=>n(k).getWorldPosition(new THREE.Vector3()));
+  const leaves=['rec-door--1','rec-door-1'].map(n);
+  for(const phase of [0,1.2,1.7,3,4,5,1.2,0]){
+    scene(phase);
+    watch.forEach((k,i)=>assert(n(k).getWorldPosition(new THREE.Vector3()).distanceTo(positions[i])<1e-8));
+    assert.equal(visible(n('rec-fins-convection-cues')),phase===3);
+    assert(Math.abs(leaves[0].rotation.y+leaves[1].rotation.y)<1e-8);
+    assert(leaves[0].rotation.y<=0&&leaves[1].rotation.y>=0);
+    assert(box(n('rec-upper-bay')).min.y>box(n('rec-lower-compartment')).max.y);
+    if(phase===0||phase===5)assert(Math.abs(leaves[0].rotation.y)<1e-8);
+    if(phase===3)assert(box(leaves[0]).max.x<-1.26&&box(leaves[1]).min.x>1.26);
+  }
+  const front=new THREE.Raycaster(new THREE.Vector3(.69,2.58,4),new THREE.Vector3(0,0,-1));
+  const internals=[n('rec-upper-bay'),n('rec-upper-interfaces')];
+  assert(front.intersectObjects([...leaves,...internals],true)[0]?.object.parent===leaves[1]);
+  scene(3);
+  assert(internals.includes(front.intersectObjects([...leaves,...internals],true)[0]?.object.parent));
+});
+
+check('Axle-disc caliper opposed pad gaps close without rotor penetration',()=>{
+  const scene=phase=>setScene('axle-disc-brake','wzt',{phase});
+  const r=scene(0),n=name=>r.root.getObjectByName(name);
+  const bb=x=>new THREE.Box3().setFromObject(x);
+  const rotor=bb(n('wzt-disc-running-band'));
+  const base=bb(n('wzt-frame-reaction')).min.clone();
+  const rotorCenter=rotor.getCenter(new THREE.Vector3());
+  const axleCenter=bb(n('wzt-wheelset')).getCenter(new THREE.Vector3());
+  assert(rotorCenter.distanceTo(axleCenter)<1e-7);
+  const plane=rotor.max.z;
+  const checkRay=(side,radius,wanted)=>{
+    const ray=new THREE.Raycaster(new THREE.Vector3(0,rotorCenter.y+radius,side*.2),new THREE.Vector3(0,0,-side),0,.4);
+    assert.equal(ray.intersectObject(n('wzt-disc-running-band'),true).length>0,wanted);
+  };
+  checkRay(1,.1,false);checkRay(1,.64,true);checkRay(-1,.64,true);
+  for(const f of [0,.12,.32,.4,.71,.75,.86,1,.4,0]){
+    scene(f*5);
+    const positive=bb(n('wzt-pad-1').children[0]).min.z-plane;
+    const negative=-plane-bb(n('wzt-pad--1').children[0]).max.z;
+    assert(positive>=-1e-7 && negative>=-1e-7);
+    assert(Math.abs(positive-negative)<1e-7);
+    assert.equal(visible(n('wzt-contact-witnesses')),f>=.32&&f<=.75);
+    if(f>=.32&&f<=.75)assert(Math.abs(positive)<1e-7);
+    if(f===0||f===1)assert(positive>.06);
+    assert(bb(n('wzt-frame-reaction')).min.distanceTo(base)<1e-8);
+    assert(bb(n('wzt-disc-running-band')).getCenter(new THREE.Vector3()).distanceTo(rotorCenter)<1e-8);
+    assert(bb(n('wzt-pad-support-1')).min.z>plane);
+    assert(bb(n('wzt-pad-support--1')).max.z<-plane);
+  }
+});
+
+check('Secondary suspension alternates load only at physical bump-stop contact',()=>{
+  const scene=phase=>setScene('secondary-suspension','section',{phase});
+  const r=scene(0),node=n=>r.root.getObjectByName(n);
+  const bounds=n=>new THREE.Box3().setFromObject(node(n));
+  const y=n=>bounds(n).min.y;
+  const rimSeat=.55; // centre seat, not the raised outer bead lip
+  const start=y('spring-emergency-bumper'), fixed=y('spring-series-elastomer');
+  assert(start>rimSeat+.21);
+  for(const phase of [3.91,0,2,5,4,1,3,5,0]){
+    scene(phase);
+    const gap=y('spring-emergency-bumper')-rimSeat;
+    assert(gap>=-1e-7);
+    assert.equal(visible(node('spring-stop-load-cue')),phase>=4);
+    assert.equal(visible(node('spring-air-load-cue')),phase<4);
+    assert(visible(node('spring-common-load-cue')));
+    assert.equal(y('spring-series-elastomer'),fixed);
+    assert(Math.abs(bounds('spring-series-elastomer').max.y-y('spring-lower-rim'))<1e-7);
+    if(phase>=4)assert(Math.abs(gap)<1e-7);
+  }
+  assert.equal(y('spring-emergency-bumper'),start);
+});
+
+check('Named 60E1 seat retains the section, layered physical contact and static support on separation',()=>{
+  const r=setScene('rail-fastening','60e1-most',{signals:true});
+  const root=r.root.getObjectByName('most-reference-seat'),named=id=>{const n=root.getObjectByName(id);assert(n,id);return n;};
+  assert(root&&visible(root));assert(!visible(r.root.getObjectByName('sleeper-rail-seat')));
+  const rail=named('rail60e1-profile'),p=rail.children.find(n=>n.isMesh),g=p.geometry;
+  g.computeBoundingBox();
+  assert(Math.abs(g.boundingBox.max.x-g.boundingBox.min.x-.15)<1e-6);
+  assert(Math.abs(g.boundingBox.max.y-.172)<1e-6);
+  assert.equal(g.groups.reduce((n,a)=>n+a.count,0),g.attributes.position.count);
+  assert(g.groups.some(a=>a.materialIndex===1));
+  const bounds=(node,axis)=>{node.geometry.computeBoundingBox();return ['min','max'].map(key=>node.geometry.boundingBox[key][axis]+node.position[axis]);};
+  const m=id=>named(id).children.find(n=>n.isMesh);
+  const [plateBottom,plateTop]=bounds(m('most-baseplate'),'y'),[padBottom,padTop]=bounds(m('most-bearing-pad'),'y'),[,underTop]=bounds(m('most-underplate-pad'),'y');
+  assert(Math.abs(plateBottom-underTop)<1e-7);
+  assert(Math.abs(plateTop-padBottom)<1e-7);
+  assert(Math.abs(padTop-p.position.y)<1e-7);
+  r.root.updateWorldMatrix(true,true);
+  const localRay=new THREE.Raycaster(rail.localToWorld(new THREE.Vector3(0,.35,0)),new THREE.Vector3(0,-1,0).transformDirection(rail.matrixWorld));
+  const hit=localRay.intersectObject(p,false)[0];
+  assert(hit&&Math.abs(rail.worldToLocal(hit.point.clone()).y-(.172+.042))<.0001);
+  for(const name of ['rail60e1-profile','most-bearing-pad','most-restraint-1','most-restraint--1'])assert(r.exploded.some(e=>e.node===named(name)));
+  for(const name of ['most-baseplate','most-support-seat','most-anchor-1'])assert(!r.exploded.some(e=>e.node===named(name)));
+  const range=id=>named(id).userData.inspectionRange;
+  assert(range('most-restraint-1')[1]<range('rail60e1-profile')[0]);
+  assert(range('rail60e1-profile')[1]<range('most-bearing-pad')[0]);
+  const cue=r.root.getObjectByName('fastening-force-path');assert(!visible(cue));
+});
+check('Fixed crossing transfers support on one axle without treating the check rail as vertical support',()=>{
+  const get=(fraction,signals=true)=>{
+    const r=setScene('crossing','frog',{phase:fraction*5,signals});
+    const node=id=>r.root.getObjectByName(id);
+    return {r,node,wheel:node('crossing-running-wheelset'),marks:['wing-tread-witness','nose-tread-witness','opposite-tread-witness','flange-back-witness'].map(node)};
+  };
+  const phase=frac=>get(frac).marks.map(visible);
+  assert.deepEqual(phase(.41),[true,false,true,true]);
+  assert.deepEqual(phase(.52),[true,true,true,true]);
+  assert.deepEqual(phase(.64),[false,true,true,true]);
+  assert.deepEqual(phase(.52),[true,true,true,true]);
+  assert.deepEqual(phase(1),[false,true,true,false]);
+  assert(get(.52,false).marks.every(n=>!visible(n)));
+  const up=1.163;
+  for(let i=0;i<=160;i++){
+    const {node,wheel,marks}=get(i/160);
+    const x=wheel.position.x;
+    assert(marks[0].visible||marks[1].visible,'missing crossing tread support at x='+x);
+    assert(marks[2].visible,'missing opposite tread support at x='+x);
+    for(const marker of marks.slice(0,3).filter(visible)){
+      assert(Math.abs(marker.position.x-x)<1e-6);
+      assert(Math.abs(marker.position.y-up)<.005);
+    }
+    if(marks[3].visible){
+      assert(Math.abs(marks[3].position.z+.797)<.004);
+      assert(marks[3].position.y<up-.02);
+      assert(Math.abs(marks[3].position.x-x)<1e-6);
+    }
+    const selectedFlange = new THREE.Raycaster(new THREE.Vector3(x,up+.1,.81),new THREE.Vector3(0,-1,0));
+    const main=[node('crossing-shaped-wing-rails'),node('crossing-tapered-nose'),node('crossing-straight-approach'),node('crossing-straight-departure')];
+    assert(!selectedFlange.intersectObjects(main,true).some(hit=>hit.point.y>up-.044),
+      'selected crossing flange swept into a running rail at x='+x);
+  }
+  const record=setScene('crossing','diamond',{phase:2.6});
+  assert(!visible(record.root.getObjectByName('paired-wheel-contact-markers')));
+});
+check('Overview trains dwell, depart on separate tracks, and stop at the three platforms',()=>{
+  const read=phase=>{
+    const scene=setScene('railway','movement',{cutaway:false,phase});
+    const positions=[];
+    scene.root.traverse(n=>{if(n.name==='overview-train-silhouette'&&n.parent?.userData.component==='network-train')positions.push(n.position.toArray());});
+    return positions;
+  };
+  assert.deepEqual(read(0),[[-18,.03,-5],[18,.03,-2]]);
+  assert.deepEqual(read(.25),read(0));
+  assert(read(1)[0][0]>-18&&read(1)[0][0]<0);
+  assert.deepEqual(read(2.5),[[0,.03,-5],[0,.03,-2]]);
+  assert.deepEqual(read(5),[[18,.03,-5],[-18,.03,-2]]);
+  assert.deepEqual(read(.25),read(0));
+});
+check('Station bridge and opposed platform decks clear the moving two-car trains',()=>{
+  for(const phase of [0,.9,1.5,2.5,3.9,5]){
+    const record=setScene('railway','movement',{cutaway:false,phase});
+    const frames=[], trainCars=[], platformDecks=[];
+    record.root.traverse(n=>{
+      if(n.name==='transverse-footbridge')frames.push(new THREE.Box3().setFromObject(n));
+      if(n.name==='coupled-passenger-car'&&n.parent?.parent?.userData.component==='network-train')trainCars.push(new THREE.Box3().setFromObject(n));
+      if(n.name==='outside-side-platform')platformDecks.push(n);
+    });
+    assert.equal(frames.length,3);
+    assert.equal(trainCars.length,4);
+    assert.equal(platformDecks.length,6);
+    for(const car of trainCars){
+      for(const bridge of frames)assert(!bridge.intersectsBox(car),'Bridge clips a train');
+      for(const deck of platformDecks)deck.traverse(piece=>{if(piece.isMesh)assert(!new THREE.Box3().setFromObject(piece).intersectsBox(car),'Station platform clips a train at '+piece.parent.name);});
+    }
+  }
+});
+check('Modular traction substation keeps exterior, gallery and electrical topology separate',()=>{
+ const r=setScene('substation-building','exterior',{cutaway:false});
+ const external=r.root.getObjectByName('substation-envelope');
+ const internal=r.root.getObjectByName('substation-gallery');
+ assert(external&&internal);
+ assert(visible(external)&&!visible(internal));
+ assert(!r.root.getObjectByName('rectifier'));
+ setScene('substation-building','gallery',{cutaway:false});
+ assert(visible(internal)&&!visible(external));
+ const power=setScene('substation','default',{cutaway:false});
+ assert(power.root.getObjectByName('rectifier'));
+ assert.equal(networkData.NETWORK_DESTINATIONS['network-substation'].view,'substation-building');
+});
+check('Train entry and equipment use the generic model',()=>{
+ assert.deepEqual(networkData.NETWORK_DESTINATIONS['network-train'],{domain:'vehicle',view:'vehicle',component:'carbody'});
+ assert.equal(model.DOMAINS.find(d=>d.id==='vehicle').view,'vehicle');
+ const train=setScene('vehicle',model.defaultVariant('vehicle'),{cutaway:false});
+ assert(visibleParts(train).includes('carbody'));
+ assert(!Object.keys(model.VIEWS).some(view=>view.startsWith('mark-v-')));
 });
 check('Railway overlays change visible paths while preserving their physical context', () => {
   const expectedParts = networkData.NETWORK_CONCEPTS.map(c => c.id).sort();

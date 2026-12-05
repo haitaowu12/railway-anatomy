@@ -1,0 +1,24 @@
+{
+  "axis":"X along track; Y height; Z across track, toward gauge",
+  "railBaseY":0.282,
+  "railOriginY":0.346,
+  "railHeadY":0.416,
+  "railCentersZ":[0.72,1.61],
+  "stockFootHalfWidth":0.071,
+  "sleeperCentersX":[-1.89,-1.46,-1.03,-0.60,-0.18,0.166,0.46,0.89,1.32,1.75],
+  "sleeperWidth":0.156,
+  "sleeperCenterZ":1.16,
+  "sleeperLength":1.70,
+  "sleeperTopY":0.277,
+  "bladeCentersZ":[0.785,1.41],
+  "strokeZ":0.135,
+  "attachmentOffsetZ":0.068,
+  "linkY":0.179,
+  "linkRadius":0.012,
+  "attachmentMaxY":0.345,
+  "rods":[
+    {"name":"throw_bar","x":-0.37,"y":0.18,"tipZ":0.682},
+    {"name":"lock_bar","x":0.02,"y":0.16,"tipZ":0.680},
+    {"name":"detector_bar","x":0.29,"y":0.205,"tipZ":0.675}
+  ]
+}

@@ -1,3 +1,5 @@
+import {buildRecD} from './rec-d-reference.js';
+import {buildZs1Section} from './zs1-model.js';
 import {createEquipmentDetails} from './equipment-details.js';
 import { normalizeElectrification } from './electrification.js';
 // Public-source architecture, original qualitative geometry. Supply ratings,
@@ -5,6 +7,7 @@ import { normalizeElectrification } from './electrification.js';
 export const POWER_CAMERAS={
   'power-transformer':{camera:[7.5,6.1,8],target:[0,1.9,0],distance:16},
   'power-rectifier':{camera:[7,5.4,8],target:[0,1.5,0],distance:15},
+  'rectifier-cabinet':{camera:[2.4,3.3,9],target:[0,1.83,.35],distance:13},
   'power-switchgear':{camera:[5.5,4.5,7],target:[0,1.6,0],distance:13},
 };
 
@@ -13,12 +16,16 @@ export function buildPowerView(id,api){
   const {M,startModel,group,box,makePowerTransformer,makePowerRectifier,makePowerSwitchgear,registerAnimator}=api;
   const root=startModel(id),E=createEquipmentDetails(api);box(root,[6.2,.18,5.0],M.deck,[0,-.12,0]);
   if(id==='power-transformer')E.powerInterfaces(makePowerTransformer(root,'transformer',[0,0,0],1.35),{kind:'transformer'});
+  if(id==='rectifier-cabinet')buildRecD(root,api,E);
   if(id==='power-rectifier')E.powerInterfaces(makePowerRectifier(root,'rectifier',[0,0,0],1.45),{kind:'rectifier'});
   if(id==='power-switchgear'){
     const ac=group(root,'ac-switchgear-detail'),dc=group(root,'dc-switchgear-detail');
-    E.powerInterfaces(makePowerSwitchgear(ac,'ac-switchgear',[0,0,0],{scale:1.5}),{kind:'switchgear'});
+    E.powerInterfaces(makePowerSwitchgear(ac,'ac-switchgear',[0,0,0],{scale:1.5,compartments:true}),{kind:'switchgear'});
     E.powerInterfaces(makePowerSwitchgear(dc,'dc-switchgear',[0,0,0],{dc:true,scale:1.5}),{kind:'switchgear',dc:true});
-    registerAnimator(s=>{ac.visible=s.variant==='ac';dc.visible=s.variant!=='ac';});ac.visible=false;
+    const zs1=group(root,'zs1-detail');
+    buildZs1Section(zs1,api,E);
+    registerAnimator(s=>{ac.visible=s.variant==='ac';zs1.visible=s.variant==='zs1';dc.visible=!ac.visible&&!zs1.visible;});
+    ac.visible=zs1.visible=false;
   }
   return root;
 }

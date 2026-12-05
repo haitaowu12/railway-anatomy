@@ -89,6 +89,33 @@ check('Room furniture stays fixed across legacy activity links',()=>{
  const r=set('operations-centre','service',{phase:0}),before=geometryDigest(r.root);
  for(const variant of ['incident','handover']){set('operations-centre',variant,{phase:0});assert.equal(geometryDigest(r.root),before);}
 });
+check('The default control room shows fictional shared and local display geometry, not installation details',()=>{
+ const r=set('operations-centre','room',{phase:0});
+ const exhibit=one(r,'occ-room-exhibit'),layout=r.root.getObjectByName('occ-equipment-layout');
+ assert(exhibit.visible&&!layout.visible);
+ const worktops=nodes(r,'occ-curved-work-edge');assert.equal(worktops.length,2);
+ const panels=nodes(r,'occ-abstract-panel');assert.equal(panels.length,12);
+ assert(panels.every(panel=>panel.userData.decorativeScreen&&!panel.userData.component));
+ set('operations-centre','service',{phase:0});
+ assert(!exhibit.visible&&layout.visible);
+});
+check('Reference room and seated views retain the same desk, workplace and display wall',()=>{
+ const r=set('occ-workplace','room-reference'),root=one(r,'noc-reference-console'),digest=geometryDigest(root);
+ const desk=one(r,'noc-task-desk'),wall=one(r,'noc-reference-wall'),eye=one(r,'noc-operator-position');
+ assert.equal(desk.getObjectByName('occ-task-display').children.filter(n=>n.name==='noc-display').length,3);
+ assert.equal(wall.children.filter(n=>n.name==='noc-display').length,6);
+ assert.equal(nodes(r,'physical-console').length,0);
+ assert(one(r,'noc-aisle').children.every(n=>n.position.z===1.83));
+ set('occ-workplace','seat-reference');
+ assert.equal(one(r,'noc-reference-console'),root);assert.equal(geometryDigest(root),digest);
+ assert(eye.children.find(n=>n.position.z===2.15),'Backrest behind the seated viewpoint');
+ const origin=new THREE.Vector3(0,1.46,1.83);
+ const upperWall=wall.children.filter(n=>n.name==='noc-display')[4];
+ const direction=upperWall.getWorldPosition(new THREE.Vector3()).sub(origin).normalize();
+ const ray=new THREE.Raycaster(origin,direction);
+ const visibleDesk=[];desk.traverseVisible(n=>{if(n.isMesh)visibleDesk.push(n);});
+ assert.equal(ray.intersectObjects(visibleDesk,false).length,0,'Upper shared screen remains visible above the desk');
+});
 check('Local and remote console arrangements change actual computing hardware',()=>{
  const r=set('occ-workplace','task');one(r,'client-computer-board');assert.equal(nodes(r,'kvm-interface-board').length,0);assert.equal(nodes(r,'shared-display-panel').length,0);
  set('occ-workplace','shared');assert.equal(nodes(r,'client-computer-board').length,0);assert(nodes(r,'kvm-interface-board').length>0);assert.equal(nodes(r,'shared-display-panel').length,2);

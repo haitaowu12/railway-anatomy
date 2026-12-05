@@ -1,3 +1,4 @@
+import { detectionPassage, DETECTION_BOUNDARIES } from './detection-passage.js';
 /*
  * Original public educational signalling geometry. These are functional
  * illustrations, not supplier cabinets, route plans, operating procedures,
@@ -26,7 +27,7 @@ export function buildSignallingView(id, api) {
   const onFrame = fn => animations.push(fn);
   const phase = s => Number(s.phase) || 0;
   const variant = (s, values) => values.includes(s.variant) ? s.variant : values[0];
-  const signals = s => s.signals !== false;
+  const signals = s => s.signals !== false && !s.wheelHeadInspection;
   const radioLost = s => s.scenario === 'radio-loss';
   const v3 = p => new THREE.Vector3(...p);
 
@@ -165,10 +166,20 @@ export function buildSignallingView(id, api) {
     onFrame(s => status.set(radioLost(s) ? tint.alert : tint.green));
     return p;
   }
-  function railbed(parent, length = 14, { z = 0, joints = [], sleepers = true } = {}) {
+  function railProfile(parent, a, b, z) {
+    // Compact rolled section. The crown is a separate worn surface; keeping
+    // the web and foot distinct makes the wheel head’s position legible.
+    const profile=[[-.080,.075],[.080,.075],[.072,.091],[.026,.114],[.023,.170],[.039,.183],[.048,.196],[.046,.216],[.037,.225],[-.037,.225],[-.046,.216],[-.048,.196],[-.039,.183],[-.023,.170],[-.026,.114],[-.072,.091]];
+    const outline=new THREE.Shape();
+    profile.forEach(([lateral,y],i)=>i?outline.lineTo(-lateral,y):outline.moveTo(-lateral,y));outline.closePath();
+    const geo=new THREE.ExtrudeGeometry(outline,{depth:b-a,steps:1,bevelEnabled:false,curveSegments:1});
+    geo.rotateY(Math.PI/2);mesh(parent,geo,mat(0x514a45),[a,0,z]);
+    box(parent,[b-a,.008,.071],M.aluminum,[(a+b)/2,.222,z]);
+  }
+  function railbed(parent, length = 14, { z = 0, joints = [], sleepers = true, sleeperOffset = .35, sleeperPitch = .65, detailed = false } = {}) {
     const p = part(parent, 'running-rail');
     box(parent, [length + .35, .2, 2.75], M.deck, [0, -.12, z]);
-    if (sleepers) for (let x = -length / 2 + .35; x < length / 2; x += .65) {
+    if (sleepers) for (let x = -length / 2 + sleeperOffset; x < length / 2; x += sleeperPitch) {
       box(p, [.19, .12, 2.08], M.core, [x, -.015, z]);
       for (const dz of [-.72, .72]) box(p, [.23, .027, .3], M.aluminum, [x, .065, z + dz]);
     }
@@ -176,6 +187,7 @@ export function buildSignallingView(id, api) {
     for (let j = 0; j < ends.length - 1; j++) {
       const a = ends[j] + .015, b = ends[j + 1] - .015;
       for (const dz of [-.72, .72]) {
+        if(detailed){railProfile(p,a,b,z+dz);continue;}
         box(p, [b - a, .04, .16], M.steel, [(a + b) / 2, .095, z + dz]);
         box(p, [b - a, .075, .05], M.core, [(a + b) / 2, .145, z + dz]);
         box(p, [b - a, .045, .1], M.aluminum, [(a + b) / 2, .205, z + dz]);
@@ -510,19 +522,38 @@ export function buildSignallingView(id, api) {
   }
 
   function axleHead(parent, x, z) {
-    const p = part(parent, 'axle-counter', [x, .16, z]);
-    box(p, [.47, .055, .42], M.core, [0, -.06, -.16]);
-    for (const dx of [-.12, .12]) {
-      roundedPanel(p, .13, .2, .18, M.signal, [dx, .08, -.17], .025);
-      box(p, [.06, .045, .12], M.dark, [dx, .19, -.17]);
+    const p = part(parent, 'axle-counter', [x, 0, z]);
+    p.name = 'rail-mounted-wheel-head';
+    const clamp = group(p, 'under-foot-rail-claw');
+    // Only the observable mounting arrangement is reproduced. The claw
+    // passes under the running rail foot and away from the wheel flange.
+    box(clamp, [.23, .028, .31], M.steel, [0, .058, .026]);
+    roundedPanel(clamp, .18, .071, .04, M.core, [0, .101, -.10], .015);
+    roundedPanel(clamp, .19, .055, .052, M.steel, [0, .105, .128], .014);
+    cylinder(clamp, .028, .046, M.aluminum, [0, .09, .163], [Math.PI / 2, 0, 0], 8);
+    const head = group(p, 'sealed-inductive-wheel-sensor');
+    const housing = mat(0x27676c);
+    roundedPanel(head, .355, .065, .107, M.core, [0, .145, .192], .024);
+    roundedPanel(head, .343, .074, .109, housing, [0, .185, .191], .028);
+    for (const dx of [-.119, .119]) {
+      cylinder(head, .048, .017, housing, [dx, .226, .192], null, 24);
+      cylinder(head, .013, .009, M.steel, [dx * 1.27, .173, .245], [Math.PI / 2, 0, 0], 8);
     }
-    tube(p, [[-.18, -.01, -.23], [-.3, -.01, -.5], [-.4, .02, -.75]], .018, M.dark, { segments: 8 });
-    const cue = mesh(p, torus(.3, .017, 5, 20), basic(tint.report), [0, .2, -.17]);
+    const cable = group(p, 'pluggable-sensor-lead');
+    cylinder(cable, .025, .076, M.core, [-.186, .15, .209], [0, 0, Math.PI / 2], 14);
+    cylinder(cable, .021, .038, M.steel, [-.227, .15, .209], [0, 0, Math.PI / 2], 12);
+    tube(cable, [[-.247, .15, .209], [-.29, .117, .21], [-.39, .076, .225], [-.66, .076, .22]], .012, M.dark, { segments: 18 });
+    const cue = mesh(p, torus(.18, .012, 5, 28), basic(tint.report), [0, .29, .176]);
+    cue.name = 'wheel-event-overlay';
     cue.rotation.x = Math.PI / 2;
     return { node: p, cue };
   }
   function trainDetection() {
-    railbed(root, 11, { joints: [-2.5, 2.5] });
+    const [entryBoundary, exitBoundary] = DETECTION_BOUNDARIES;
+    const circuitTrack = group(root, 'segmented-track-circuit-rails');
+    railbed(circuitTrack, 11, { joints: DETECTION_BOUNDARIES, sleeperOffset: .1875, sleeperPitch: .625, detailed: true });
+    const continuousTrack = group(root, 'continuous-axle-counter-and-balise-rails');
+    railbed(continuousTrack, 11, { sleeperOffset: .1875, sleeperPitch: .625, detailed: true });
     const wagon = wheels(root, [0, 0, 0]);
     wagon.node.name='train-detection-passage';
     const extent = part(wagon.node, 'train-integrity');
@@ -560,7 +591,7 @@ export function buildSignallingView(id, api) {
       tube(receiver, [[z < 0 ? -.3 : .3, .2, 0], [0, .04, -1], [-1.55, .12, z - 2.5]], .018, M.dark, { segments: 10 });
     }
     const counters = group(root, 'variant-axle-counter');
-    const entry = axleHead(counters, -2.5, -.72), exit = axleHead(counters, 2.5, -.72);
+    const entry = axleHead(counters, entryBoundary, -.72), exit = axleHead(counters, exitBoundary, -.72);
     rack(counters, 'axle-counter', [3.7, 0, 2.8], ['axle-counter', 'train-detection'], [1.2, 1.75, .8]);
     const countPanel = part(counters, 'train-detection', [-3.7, .1, 2.7]);
     box(countPanel, [1.9, .9, .18], M.core, [0, .55, 0]);
@@ -587,14 +618,16 @@ export function buildSignallingView(id, api) {
     const passRing = mesh(tags, torus(.32, .025, 5, 20), basic(tint.permit), [0, .58, 0], [Math.PI / 2, 0, 0]);
     passRing.name='localized-balise-coupling';
     onFrame(s => {
-      const selected = variant(s, ['track-circuit', 'axle-counter', 'balise']);
-      circuit.visible = selected === 'track-circuit'; counters.visible = selected === 'axle-counter'; tags.visible = selected === 'balise'; reader.visible = selected === 'balise';
-      const progress=Math.max(0,Math.min(1,phase(s)/5)),x=-4.65+9.3*progress;
+      const selected = variant(s, ['track-circuit', 'axle-counter', 'balise', 'axle-counter-stopped']);
+      const interrupted = selected === 'axle-counter-stopped';
+      circuit.visible = selected === 'track-circuit';
+      circuitTrack.visible = circuit.visible;
+      continuousTrack.visible = !circuit.visible;
+      counters.visible = selected === 'axle-counter' || interrupted;
+      tags.visible = selected === 'balise'; reader.visible = tags.visible;
+      const {position:x, axles, entered, exited, remaining, occupied:trainPresent} = detectionPassage(phase(s), interrupted);
       wagon.node.position.x = x;
-      const axles = [x - .65, x + .65];
-      const inside = axles.filter(axle => axle > -2.5 && axle < 2.5).length;
-      const trainPresent = inside > 0;
-      section.node.visible = selected !== 'balise'; section.set(trainPresent);
+      section.node.visible = selected !== 'balise' && !s.wheelHeadInspection; section.set(trainPresent);
       section.node.userData.occupied=trainPresent;
       for (const set of wagon.sets) set.rotation.z = -x / .415;
       armature.rotation.z = trainPresent ? -.12 : 0;
@@ -604,12 +637,12 @@ export function buildSignallingView(id, api) {
       shunt.position.x=axles[1]>-2.5&&axles[1]<2.5?.65:-.65;
       // A monotonic passage gives explicit cumulative entry/exit counts. This
       // is an assumed valid two-axle example, not a reset or fault-recovery rule.
-      const entered=axles.filter(axle=>axle>-2.5).length,exited=axles.filter(axle=>axle>2.5).length;
-      countRows.forEach((row,r)=>row.forEach((bar,i)=>{bar.visible=i<[entered,exited,entered-exited][r];}));
-      countPanel.userData.entryCount=entered;countPanel.userData.exitCount=exited;countPanel.userData.remainingCount=entered-exited;
+
+      countRows.forEach((row,r)=>row.forEach((bar,i)=>{bar.visible=i<[entered,exited,remaining][r];}));
+      countPanel.userData.entryCount=entered;countPanel.userData.exitCount=exited;countPanel.userData.remainingCount=remaining;
       valid.set(tint.green);
-      entry.cue.visible = signals(s) && axles.some(axle => Math.abs(axle + 2.5) < .18);
-      exit.cue.visible = signals(s) && axles.some(axle => Math.abs(axle - 2.5) < .18);
+      entry.cue.visible = signals(s) && axles.some(axle => Math.abs(axle - entryBoundary) < .18);
+      exit.cue.visible = signals(s) && axles.some(axle => Math.abs(axle - exitBoundary) < .18);
       passRing.visible = signals(s) && Math.abs(x) < .55;
       const read=x>=0,length=.2+.9*Math.max(0,x)/4.65;
       estimate.visible=read;estimate.scale.x=length/.8;estimate.position.x=-.6+length/2;

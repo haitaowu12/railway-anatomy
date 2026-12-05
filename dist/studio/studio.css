@@ -1,0 +1,36 @@
+:root{color-scheme:dark;--bg:#131922;--card:#1d2630;--ink:#f6eee4;--muted:#c2cbd6;--amber:#f1bf89;--line:#45515e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{width:min(1160px,100%);margin:auto;padding:34px 24px}
+a{color:var(--amber);text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #a9d5ff;outline-offset:4px}
+header{padding:4px 0 26px}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.04}
+h1{font-size:clamp(3rem,7vw,5.4rem);margin:12px 0;letter-spacing:-.058em}
+h2{font-size:1.95rem;margin:0 0 8px;letter-spacing:-.04em}
+p{margin:0;color:var(--muted)}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article{min-width:0;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--card);scroll-margin-top:14px}
+article img{display:block;width:100%;height:auto;aspect-ratio:1000/710;object-fit:cover;background:#5b6266}
+article div{padding:18px}
+.lead{grid-column:1/-1;display:grid;grid-template-columns:1.6fr 1fr;align-items:center}
+.lead img{aspect-ratio:16/9}
+.lead div{padding:26px}
+.action{display:inline-block;margin-top:13px;line-height:1.4;font-weight:650}
+footer{color:var(--muted);font-size:.86rem;margin-top:24px}
+@media(max-width:800px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){main{padding:20px 15px}section,.lead{grid-template-columns:1fr}.lead div{padding:18px}}
+
+#equipment-directory{border-top:1px solid var(--line);margin-top:36px;padding-top:25px}
+.directory-heading{grid-column:1/-1;margin-bottom:3px}
+.directory-area{padding:18px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.directory-area h3{font-size:1.1rem;margin:0 0 5px}
+.directory-area ul{list-style:none;margin:0;padding:0}
+.directory-area a{display:flex;align-items:center;min-height:44px;line-height:1.4;padding:7px 0;border-bottom:1px solid #ffffff15}
+.directory-area li:last-child a{border-bottom:0}
+
+.references{border-top:1px solid var(--line);margin:36px 0 26px;padding:20px 0 0;max-width:78ch;scroll-margin-top:14px}
+.references ul{padding-left:1.2rem;color:var(--muted)}
+.references li+li{margin-top:.7rem}
+.model-basis{display:block;color:var(--muted);font-size:.85rem;line-height:1.35;margin:.2rem 0 .45rem}
+.model-basis.has-reference{color:var(--amber)}

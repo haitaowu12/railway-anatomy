@@ -10,8 +10,11 @@ export function createEquipmentDetails(api){
   function separate(node,label,delta,options={}){inspect(node,label,options);explode(node,delta);return node;}
   function assembly(parent,component,at,scale,label,sources){const node=part(parent,component,at);node.scale.setScalar(scale);node.userData.explorationAssembly=component;inspect(node,label,{sources,description:'Inspect the parts and their connections. The exploded spacing makes each part easier to see.'});return node;}
   function annulus(parent,name,inner,outer,depth,material,at=[0,0,0]){
-    const profile=[[inner,-depth/2],[outer,-depth/2],[outer,depth/2],[inner,depth/2],[inner,-depth/2]].map(p=>new THREE.Vector2(...p));
-    const m=mesh(parent,new THREE.LatheGeometry(profile,40),material,at,[Math.PI/2,0,0]);m.name=name;return m;
+    const shape=new THREE.Shape(),hole=new THREE.Path();
+    shape.absarc(0,0,outer,0,2*Math.PI,false);hole.absarc(0,0,inner,0,2*Math.PI,true);shape.holes.push(hole);
+    const g=new THREE.ExtrudeGeometry(shape,{curveSegments:36,depth,bevelEnabled:false});
+    g.translate(0,0,-depth/2);g.rotateX(-Math.PI/2);
+    const m=mesh(parent,g,material,at,[Math.PI/2,0,0]);m.name=name;return m;
   }
   function port(parent,{name,label,at=[0,0,0],kind='data',pins=2,scale=1,description='',sources=[]}){
     const p=inspect(group(parent,name,at),label,{stage:'Interfaces',range:[.2,.55],sources,description,interfaces:[{kind,label}]});p.scale.setScalar(scale);p.userData.interfaceKind=kind;
@@ -90,7 +93,11 @@ export function createEquipmentDetails(api){
     box(g,[1.65,.10,.85],P.metal,[0,.05,0]);
     for(const x of [-.65,.65])for(const z of [-.3,.3])cylinder(g,.055,.09,P.rubber,[x,-.045,z],null,10);
     const motor=inspect(group(g,'compressor-drive-motor',[0,.30,-.36]),'Compressor motor',{sources,description:'The motor drives the crankshaft; its enclosure is stationary.'});
-    cylinder(motor,.20,.38,P.blue,[0,0,0],[Math.PI/2,0,0],18);
+    cylinder(motor,.183,.38,P.blue,[0,0,0],[Math.PI/2,0,0],40);
+    for(const z of [-.18,.18])cylinder(motor,.20,.038,P.blue,[0,0,z],[Math.PI/2,0,0],40);
+    for(let i=0;i<18;i++){
+      const a=i*Math.PI/9;box(motor,[.017,.048,.31],P.blue,[-Math.sin(a)*.184,Math.cos(a)*.184,0],[0,0,a]);
+    }
     cylinder(g,.055,.35,P.metal,[0,.30,-.15],[Math.PI/2,0,0],12);
     const crank=inspect(group(g,'compressor-crankshaft',[0,.30,.10]),'Crankshaft and offset crankpin',{sources,description:'The offset crankpin drives the connecting rod through one revolution.'});
     cylinder(crank,.185,.055,P.metal,[0,0,0],[Math.PI/2,0,0],20);
@@ -98,19 +105,21 @@ export function createEquipmentDetails(api){
     const crankCover=group(g,'compressor-crankcase-cover',[0,.30,.10]);
     box(crankCover,[.46,.46,.045],P.blue,[0,0,.15]);shell(crankCover);separate(crankCover,'Crankcase access cover',[0,0,.45],{stage:'Open enclosure',range:[0,.3],sources});
     const barrel=inspect(group(g,'compressor-cylinder-wall',[0,.83,.16]),'Cylinder bore section',{sources,description:'The piston translates within the fixed bore; the section exposes its travel.'});
-    mesh(barrel,new THREE.CylinderGeometry(.18,.18,.50,20,1,true,Math.PI*.20,Math.PI*1.4),P.metal);
+    mesh(barrel,new THREE.CylinderGeometry(.18,.18,.50,48,1,true,Math.PI*.20,Math.PI*1.4),P.metal);
     const barrelSection=group(barrel,'compressor-cylinder-section');mesh(barrelSection,new THREE.CylinderGeometry(.18,.18,.50,12,1,true,Math.PI*1.6,Math.PI*.6),P.blue);shell(barrelSection);separate(barrelSection,'Removable cylinder section',[.38,.1,.35],{stage:'Expose the working chamber',range:[.3,.6],sources});
     const head=inspect(group(g,'compressor-cylinder-head',[0,1.10,.16]),'Head with inlet and delivery interfaces',{sources,description:'The inlet valve admits air during intake; the delivery valve opens when cylinder pressure exceeds the downstream pressure. The animation shows piston motion.'});
     cylinder(head,.22,.08,P.metal,[0,0,0],null,20);for(const x of [-.12,.12])cylinder(head,.035,.04,P.dark,[x,.06,0],null,10);
     separate(head,'Cylinder head',[0,.4,0],{stage:'Expose the working chamber',range:[.45,.8],sources});
     const piston=inspect(group(g,'compressor-piston',[0,.76,.16]),'Piston and wrist pin',{sources,description:'The wrist pin follows the slider-crank relation, retaining a constant rod length throughout the cycle.'});
-    cylinder(piston,.167,.12,P.metal,[0,0,0],null,20);for(const y of [-.03,.03])mesh(piston,new THREE.TorusGeometry(.167,.006,4,20),P.dark,[0,y,0],[Math.PI/2,0,0]);
+    cylinder(piston,.167,.12,P.metal,[0,0,0],null,48);for(const y of [-.03,.03])mesh(piston,new THREE.TorusGeometry(.167,.006,4,20),P.dark,[0,y,0],[Math.PI/2,0,0]);
     cylinder(piston,.035,.15,P.copper,[0,0,0],[Math.PI/2,0,0],10);
     const rod=inspect(cylinder(g,.027,.46,P.metal,[0,.53,.16]),'Connecting rod',{sources,description:'A constant-length rod joins the crankpin to the piston pin.'});rod.name='compressor-connecting-rod';
-    const filter=inspect(group(g,'compressor-inlet-filter',[-.47,1.10,.16]),'Air inlet filter',{sources});cylinder(filter,.13,.24,P.pale,[0,0,0],[0,0,Math.PI/2],14);
+    const filter=inspect(group(g,'compressor-inlet-filter',[-.47,1.10,.16]),'Air inlet filter',{sources});cylinder(filter,.13,.24,P.pale,[0,0,0],[0,0,Math.PI/2],36);
     route(g,{name:'compressor-inlet-passage',label:'Ambient-air inlet',points:[[-.35,1.10,.16],[-.12,1.10,.16]],kind:'fluid',from:'Inlet filter',to:'Cylinder head inlet',sources,radius:.035});
     const dryer=inspect(group(g,'compressor-dryer',[.59,.77,.16]),'Separate air-drying section',{sources,description:'Air treatment and condensate management are separate from mechanical compression.'});cylinder(dryer,.13,.43,P.blue,[0,0,0],null,16);
-    const receiver=inspect(group(g,'compressor-receiver',[.55,.31,.10]),'Compressed-air receiver',{sources});cylinder(receiver,.19,.72,P.metal,[0,0,0],[Math.PI/2,0,0],18);
+    const receiver=inspect(group(g,'compressor-receiver',[.55,.31,.10]),'Compressed-air receiver',{sources});const tank=[[0,-.36],[.07,-.35],[.13,-.33],[.17,-.30],[.19,-.25],[.19,.25],[.17,.30],[.13,.33],[.07,.35],[0,.36]];
+    mesh(receiver,new THREE.LatheGeometry(tank.map(q=>new THREE.Vector2(...q)),56),P.metal,[0,0,0],[Math.PI/2,0,0]);
+    for(const z of [-.18,.18])box(receiver,[.23,.095,.11],P.dark,[0,-.165,z]);
     route(g,{name:'compressor-delivery-passage',label:'Compression to treatment and storage',points:[[.12,1.10,.16],[.59,1.10,.16],[.59,.97,.16]],kind:'fluid',from:'Cylinder head delivery',to:'Air treatment',sources,radius:.035});
     route(g,{name:'compressor-receiver-passage',label:'Treatment to receiver',points:[[.59,.55,.16],[.59,.40,.16]],kind:'fluid',from:'Air treatment',to:'Receiver',sources,radius:.035});
     port(g,{name:'compressor-supply-outlet',label:'Downstream pneumatic supply',at:[.55,.31,.50],kind:'fluid',sources});

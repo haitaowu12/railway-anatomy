@@ -1,0 +1,24 @@
+{
+ "source":"https://patents.google.com/patent/EP3412535A1/en",
+ "scope":"EP3412535A1 teaching reconstruction, not an as-built GM4000. Public patent Fig 1–9, especially plan/section/cutaway. Dimensions, finish, motor and unshown drive coupling interpreted; shown relations authoritative. No production adjustments, wiring or tolerances.",
+ "convention":"Y up; X machine length along track, Z bar stroke toward track (positive). Sizes XYZ m, pivots in world m. Model meshes in LOCAL coordinates about given pivot. Dimensions approximate; asset bounds may include fasteners. Hold outer envelope and rod orientation. Achieve realistic detailing, not toylike. Graphite grey cast base, graphite ribbed removable lid, machined steel rods, polished pins, bronze guide bushings, insulating black/red contacts.",
+ "parts":{
+  "frame":{"pivot":[0,0.14,0],"size":[1.20,0.28,0.62],"figure":"40 Fig 2–3","detail":"Open top cast tray, base, stepped bolting flange, cast corner fastening bosses. Support pins, rubber top gasket. Rod apertures through positive-Z side at X −.37,.02,.29; width .07, Y .13–.23 world. No solid closed roof."},
+  "lid":{"pivot":[0,0.31,-0.29],"size":[1.2,0.065,0.62],"figure":"illustrative cover, not in patent","detail":"Hinge pivot along X, cover extends in LOCAL +Z from 0 to .62. Bevelled ribbed graphite lid, fasteners; opening rotates about X."},
+  "motor":{"pivot":[-0.405,0.17,-0.145],"size":[0.33,0.15,0.16],"figure":"paragraph 296 illustrative motor","detail":"electric motor body along X, cast fins, cap and gearbox at X+ end; motor housing stationary"},
+  "drive_cam":{"pivot":[-0.25,0.175,-0.13],"size":[0.115,0.10,0.115],"figure":"kinematic drive not shown; shape illustrative","detail":"Local cam disc or output collar, with eccentric bolt, rotate around Y."},
+  "throw_bar":{"pivot":[-0.37,0.18,0.25],"size":[0.050,0.050,0.91],"figure":"22/28 Fig 1","detail":"Translate along Z; bar/rod with clevis and pins toward rail, brushed steel. Rod through corresponding slot."},
+  "lock_bar":{"pivot":[0.02,0.16,0.25],"size":[0.085,0.068,0.92],"figure":"24/32, groove 42 and slots 44, Fig 2–3","detail":"Translate along Z. Show one top-face correspondence groove and two bottom locking recesses in internal region local Z near −.20 and −.095, visibly real cut-outs where possible; outer connection lug/pin."},
+  "detector_bar":{"pivot":[0.29,0.205,0.22],"size":[0.060,0.060,0.95],"figure":"26/36, cylindrical surface 46 and notch 48","detail":"Translate independently along Z, cylindrical along Z, reduced diameter neck near internal region around LOCAL Z −.18, clevis outer tip. Use turned/silver finish."},
+  "cam_bar":{"pivot":[-0.005,0.105,-0.05],"size":[0.60,0.09,0.085],"figure":"50,52,54,56,58 Fig 3–6","detail":"Runs in X under other bars; translate along X. Lower body, raised tongue with bevel tip and distinct lock lug."},
+  "followers_a":{"pivot":[0.185,0.234,-0.126],"size":[0.22,0.06,0.105],"figure":"64A,71,75,76,80 Fig 2/3","detail":"Pivot about Y. Diamond/lever body, down pin, follower roller and raised switch arm. Shown mirrored by viewer only if you use symmetric orientation; author both IDs."},
+  "followers_b":{"pivot":[0.185,0.234,0.12],"size":[0.22,0.06,0.105],"figure":"64B,71,75,76,80 Fig 2/3","detail":"Mirror second follower, pivot Y."},
+  "inhibitor_a":{"pivot":[0.095,0.198,-0.115],"size":[0.19,0.041,0.07],"figure":"66, Fig 4–7","detail":"Pivot Y short plate/stop with pivot pin, terminal bevel. Position alongside cam tongue."},
+  "inhibitor_b":{"pivot":[0.095,0.198,0.113],"size":[0.19,0.041,0.07],"figure":"66, Fig 4–7","detail":"Mirror inhibitor with pivot pin."},
+  "contacts":{"pivot":[0.425,0.207,0.005],"size":[0.155,0.10,0.25],"figure":"62/70 Fig 2","detail":"Fixed carrier with two separate push-to-open switch housings, exposed terminals, wire tails if manageable. No voltage/wiring detail."},
+  "contact_a":{"pivot":[0.389,0.251,-0.078],"size":[0.075,0.028,0.040],"figure":"70A symbolic plunger","detail":"Press/release visibly, machine-state animation."},
+  "contact_b":{"pivot":[0.389,0.251,0.078],"size":[0.075,0.028,0.040],"figure":"70B symbolic plunger","detail":"Press/release visibly, machine-state animation."},
+  "guide_mounts":{"pivot":[0,0.16,0.27],"size":[0.79,0.15,0.10],"figure":"40 interpreted guide mounts","detail":"Three guide bushings or boots along X x −.37,.02,.29 with correct local height relative to three bars; fixed. Avoid full solid over moving rod if possible."}
+ },
+ "shared_scene":"Root authors stock rails/paired switch blades, ties, context and material/lighting rig. No engine-specific material fidelity claims. Animation portable authored by root once; both render same states. Normal -> unlock/indications off -> moving -> lock -> reverse proof; repeat reverse direction and out-of-correspondence where no indication is displayed. External rod attachments stylized, not contact-physics validation."
+}

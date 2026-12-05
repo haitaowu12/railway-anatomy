@@ -158,6 +158,23 @@ for(const [view,id,pieces]of [
 viewer.setView('power-switchgear');viewer.setVariant('ac');viewer.setCutaway(true);
 assert(!has('breaker-arc-chute')&&has('ac-switchgear')&&!has('dc-switchgear'),'AC detail retained the DC arc-chute assembly');
 
+const acFront=activeRoot().getObjectByName('switchgear-removable-front');
+assert.deepEqual(acFront.children.map(n=>n.name),['switchgear-cable-front','switchgear-apparatus-front','switchgear-low-voltage-front']);
+assert(activeRoot().getObjectByName('switchgear-compartment-frames'));
+assert(!visible(acFront),'Open cabinet hid no front skin');
+viewer.setCutaway(false);assert(visible(acFront),'Restored cabinet lacks the three exterior doors');
+viewer.setVariant('dc');assert.equal(activeRoot().getObjectByName('ac-switchgear-detail').visible,false);
+viewer.setCutaway(true);
+
+viewer.setVariant('zs1');viewer.setCutaway(true);
+const section=activeRoot().getObjectByName('zs1-section-cabinet');
+assert(visible(section)&&!visible(acFront),'ZS1 and generic AC cases overlap');
+for(const name of ['lv-zone','top-duct','busbar-zone','cable-zone','breaker-bay','breaker-truck'])
+  assert(visible(section.getObjectByName('zs1-'+name)),name+' missing from the section');
+assert(!visible(section.getObjectByName('zs1-side-cover')));
+viewer.setCutaway(false);assert(visible(section.getObjectByName('zs1-side-cover')));
+viewer.setVariant('dc');assert(!visible(section)&&has('dc-switchgear'));
+
 // Profile replacement clears exploration masks and selected-scope offsets.
 viewer.setView('vehicle');viewer.setElectrification('overhead-ac');viewer.setSelected('pantograph');viewer.setIsolation('pantograph');viewer.setExplodeScope('selected');viewer.setExploded(.8);
 viewer.setElectrification('third-rail-dc');

@@ -121,8 +121,8 @@ if (catalog && model && tours && atlas) {
   };
 
   await check('Expanded concepts and source records have complete, public content', async () => {
-    assert.equal(CONCEPTS.length, 333, 'Update the published content count when the release scope changes');
-    assert.equal(SOURCES.length, 239, 'Update the published source count when the release scope changes');
+    assert.equal(CONCEPTS.length, 366, 'Update the published content count when the release scope changes');
+    assert.equal(SOURCES.length, 297, 'Update the published source count when the release scope changes');
     unique(CONCEPTS.map(item => item.id), 'Concepts');
     unique(SOURCES.map(item => item.id), 'Sources');
     for (const source of SOURCES) {
@@ -147,7 +147,7 @@ if (catalog && model && tours && atlas) {
 
   await check('Every concept is reachable through one domain and a valid view', async () => {
     assert.equal(DOMAINS.length, 9);
-    assert.equal(views.size, 58);
+    assert.equal(views.size, 71);
     unique(DOMAINS.map(item => item.id), 'Domains');
     const assigned = DOMAINS.flatMap(item => item.parts);
     unique(assigned, 'Domain assignments');
@@ -404,7 +404,7 @@ function runSuite(script) {
   const result=spawnSync(process.execPath,[path.join(repo,'scripts',script)],{cwd:repo,stdio:'inherit'});
   assert.equal(result.status,0,`${script}: ${result.error?.message||result.signal||'checks failed'}`);
 }
-for(const script of ["check-colorfigures.mjs", "check-technology.mjs", "check-navigation.mjs", "check-depot.mjs", "check-occ.mjs", "check-exploration.mjs", "check-comparisons.mjs", "check-studies.mjs", "check-processes.mjs", "check-electrification.mjs", "check-communications.mjs", "check-station-platform.mjs", "check-interactions.mjs", "check-motion.mjs", "check-point-machine.mjs", "check-turnout-journey.mjs", "check-depth-mechanics.mjs", "check-domain-depth.mjs", "check-workspaces.mjs", "check-physical-labs.mjs", "check-evidence-labs.mjs", "check-component-motion.mjs", "check-system-diagrams.mjs", "check-control-interfaces.mjs", "check-learning-surfaces.mjs", "check-reading.mjs", "check-reading-search.mjs"]) {
+for(const script of ["check-studio.mjs", "check-mounted-sensor.mjs", "check-colorfigures.mjs", "check-technology.mjs", "check-navigation.mjs", "check-depot.mjs", "check-facility-form.mjs", "check-atlas-readiness.mjs", "check-occ.mjs", "check-exploration.mjs", "check-comparisons.mjs", "check-studies.mjs", "check-processes.mjs", "check-electrification.mjs", "check-communications.mjs", "check-station-platform.mjs", "check-interactions.mjs", "check-motion.mjs", "check-point-machine.mjs", "check-turnout-journey.mjs", "check-trailer-bogie.mjs", "check-cast-coil-transformer.mjs", "check-station-lift-reference.mjs", "check-ek-eu-damper.mjs", "check-depth-mechanics.mjs", "check-domain-depth.mjs", "check-workspaces.mjs", "check-physical-labs.mjs", "check-evidence-labs.mjs", "check-component-motion.mjs", "check-system-diagrams.mjs", "check-control-interfaces.mjs", "check-learning-surfaces.mjs", "check-reading.mjs", "check-reading-search.mjs", "check-discoverability.mjs"]) {
   await check(`Independent suite: ${script}`,async()=>runSuite(script));
 }
 console.log(`\n${passed} checks passed; ${failures.length} failed.`);

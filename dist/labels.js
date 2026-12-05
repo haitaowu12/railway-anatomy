@@ -132,3 +132,5 @@ Object.assign(SHORT_LABELS,{
   'change-item':'Installed module B','change-baseline':'Configuration baseline','change-requirement':'Requirement',
   'change-interface':'Interface definition','change-test':'Test subject / result','change-issues':'RAMS questions / issue','change-acceptance':'Handover decision',
 });
+
+Object.assign(SHORT_LABELS,{'substation-envelope':'Exterior','substation-gallery':'Gallery'});

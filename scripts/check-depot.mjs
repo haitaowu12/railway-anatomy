@@ -104,6 +104,88 @@ check('All advertised depot context variants contain the promised part',()=>{
   const record=recordFor(view,variant);assert((record.parts.get(id)||[]).some(visible),`${id} unavailable in ${view}/${variant}`);
  }
 });
+check('Reference lathe holds a coaxial wheelset against four stationary tangent rollers',()=>{
+  const record=setScene('depot-workshop','u2000',{phase:0});
+  const part=record.root.getObjectByName('u2000-reference'), node=n=>part.getObjectByName(n);
+  assert(visible(part));
+  const base=node('u2000-foundation'), wheelset=node('u2000-wheelset'), tool=node('u2000-profile-slide-1');
+  const rollers=[], tread=[];
+  part.traverse(n=>{if(n.name==='u2000-rolling-support')rollers.push(n);if(n.name==='u2000-wheel-tread')tread.push(n);});
+  assert.equal(rollers.length,4);assert.equal(tread.length,2);
+  const world=n=>n.getWorldPosition(new THREE.Vector3());
+  const origins=[base,tool,wheelset,...rollers].map(world),{R,r}=part.userData.contactGeometry;
+  for(const phase of [0,1.5,3,4.1,5,2.25,0]){
+    setScene('depot-workshop','u2000',{phase});
+    [base,tool,wheelset,...rollers].forEach((n,i)=>assert(world(n).distanceTo(origins[i])<1e-8));
+    for(const roll of rollers){
+      const c=world(roll);
+      const t=tread.map(world).find(v=>Math.abs(v.x-c.x)<1e-8);
+      assert(t&&Math.abs(c.distanceTo(t)-(R+r))<1e-8);
+      assert(Math.abs(roll.rotation.x*r+wheelset.rotation.x*R)<1e-8);
+    }
+    const probe=node('u2000-measuring-head-1');
+    assert(phase===4.1?probe.position.z>-.58:probe.position.z<=-.575);
+  }
+  setScene('depot-workshop','wheelset');assert(!visible(part));
+  setScene('depot-workshop','lathe');assert(!visible(part));
+});
+
+check('Train fit uses one vehicle and approach, with two different open pit envelopes',()=>{
+  const poses=[];
+  for(const v of ['short','long']){
+    const r=setScene('depot-train-fit',v,{phase:0}), scene=r.root.getObjectByName('alternative-'+v);
+    const train=scene.getObjectByName('fit-two-car-vehicle');
+    const pit=scene.getObjectByName('fit-inspection-pit');
+    const [start,end]=pit.userData.envelope;
+    const axles=[];train.traverse(n=>{if(n.name==='depot-mounted-axle')axles.push(n);});
+    assert.equal(axles.length,8);
+    const floor=pit.getObjectByName('fit-pit-floor');
+    const staticY=pit.getWorldPosition(new THREE.Vector3()).y;
+    for(const phase of [0,.5,1.5,2.7,3.9,4.2,5,0,5]){
+      setScene('depot-train-fit',v,{phase});
+      assert.equal(pit.getWorldPosition(new THREE.Vector3()).y,staticY);
+      const center=train.position.x;
+      assert(center>=-7-1e-8&&center<=1.3+1e-8);
+      const rails=scene.getObjectByName('fit-continuous-rails').getObjectByName('running-rail');
+      const crowns=[];rails.traverse(m=>{if(m.isMesh&&Math.abs(m.position.y-.295)<1e-9)crowns.push(m);});
+      assert.equal(crowns.length,2);
+      const support=new THREE.Box3().setFromObject(crowns[0]);
+      for(const axle of axles){
+        const p=axle.getWorldPosition(new THREE.Vector3());
+        assert(p.x>support.min.x&&p.x<support.max.x);
+        assert(Math.abs(p.y-.3*.51-support.max.y)<1e-6);
+      }
+    }
+    const xs=axles.map(n=>n.getWorldPosition(new THREE.Vector3()).x).sort((a,b)=>a-b);
+    const arrow=scene.getObjectByName('fit-lead-axle-witness');
+    assert(Math.abs(arrow.position.x-xs.at(-1))<1e-8);
+    assert(xs[0]>start);
+    assert.equal(xs.at(-1)<end,v==='long');
+    const floorBox=new THREE.Box3().setFromObject(floor);
+    assert(floorBox.max.y<-.80);
+    const sampleX=(start+end)*.5;
+    const ray=new THREE.Raycaster(new THREE.Vector3(sampleX,.2,-2.05),new THREE.Vector3(0,-1,0),0,1.5);
+    const surfaces=[];pit.traverse(n=>{if(n.isMesh)surfaces.push(n);});
+    const hit=ray.intersectObjects(surfaces,false)[0];
+    assert(hit?.object===floor,'pit has an open core down to its floor');
+    poses.push(xs);
+  }
+  assert.deepEqual(poses[0],poses[1],'only the envelope, not the stopped train, changes');
+});
+
+check('Yard reception and dispatch vehicles roll on separate roads while work handover stays fixed',()=>{
+  for(const [variant,name,start,end,z] of [
+    ['reception','yard-reception-vehicle',-2,5,-4.2],
+    ['dispatch','yard-dispatch-vehicle',9,6,-.8],
+    ['handover','handover-stationary-vehicle',6,6,2.5],
+  ]){
+    for(const [phase,x] of [[0,start],[5,end],[0,start]]){
+      const record=setScene('depot-yard',variant,{phase});
+      const [train]=namedVisible(record,name);
+      assert(train,name);assert.equal(train.position.x,x);assert.equal(train.position.z,z);
+    }
+  }
+});
 check('Bogie drop removes exactly one attached bogie at the aligned aperture',()=>{
  const record=setScene('depot-maintenance','lifting',{phase:0});
  const attached=namedVisible(record,'attached-vehicle-bogie');
@@ -230,6 +312,26 @@ check('Wash alternatives move different bodies and expose different geometry',()
  assert.equal(namedVisible(record,'drive-through-moving-train').length,0);
 });
 
+check('Wash side frames and rail wheels stay outside the train, with a nozzle manifold on each side',()=>{
+ for(const phase of [0,.5,1.5,2.5,3.25,4.5,5]){
+  const record=setScene('depot-wash','mobile',{phase});
+  const device=namedVisible(record,'travelling-wash-gantry')[0];
+  const train=namedVisible(record,'gantry-stationary-train')[0];
+  const bounds=new THREE.Box3().setFromObject(train);
+  assert.equal(namedVisible(record,'wash-side-gantry').length,2);
+  assert.equal(namedVisible(record,'wash-nozzle-manifold').length,2);
+  assert.equal(namedVisible(record,'wash-spray-nozzle').length,10);
+  for(const frame of namedVisible(record,'wash-carriage-frame')){
+   const b=new THREE.Box3().setFromObject(frame);assert(!b.intersectsBox(bounds));
+   assert(frame.parent.position.z>0?b.min.z>bounds.max.z:b.max.z<bounds.min.z);
+  }
+  for(const wheel of namedVisible(record,'gantry-running-wheel')){
+   const c=wheel.getWorldPosition(new THREE.Vector3()); assert(Math.abs(c.y-.14-.215)<1e-8);
+   assert(Math.abs(c.x)<=7&&Math.abs(Math.abs(c.z)-1.85)<1e-8);
+  }
+  assert(device.position.x>=-4.5&&device.position.x<=4.5);
+ }
+});
 check('Compact depot vehicles retain rail gauge and wheel contact height',()=>{
  for(const [view,variant,datum]of [['depot-yard','reception',.1],['depot-yard','handover',.1],['depot-condition','roll-by',.1],['depot-condition','stationary',.1],['depot-testing','stationary',.1],['depot-testing','movement',.1],['depot-maintenance','inspection',0],['depot-maintenance','jacks',0],['depot-wash','wash',.12],['depot-protection','work-zone',.12]]){
   const record=recordFor(view,variant);
@@ -332,6 +434,53 @@ check('Shared brake fixture contacts the annular friction faces, retains pushrod
  }
  setScene('depot-components','brakes',{phase:2.5});assert(pads.every(p=>Math.abs(gap(p))<.00001));
  setScene('depot-components','brakes',{phase:5});pads.forEach((p,i)=>assert(Math.abs(gap(p)-released[i])<.00001));
+});
+check('Cartridge section locates two bearing rows inboard of each wheel', () => {
+ const r=setScene('depot-workshop','cartridge',{phase:0});
+ const rig=r.root.getObjectByName('cartridge-axle-exhibit');
+ const rotating=rig.getObjectByName('iponam-rotating-core');
+ assert(visible(rig));
+ for(const side of ['left','right']){
+   const cartridge=rig.getObjectByName('iponam-cartridge-'+side);
+   const hub=rotating.getObjectByName('iponam-hub-'+side);
+   assert.equal(cartridge.children.filter(n=>n.name==='iponam-bearing-row').length,2);
+   assert(Math.abs(cartridge.position.x)+.36<Math.abs(hub.position.x));
+   const cover=cartridge.getObjectByName('iponam-sectional-cover');
+   assert(!visible(cover));
+   setScene('depot-workshop','cartridge',{phase:1.25,cutaway:false});
+   assert(visible(cover));
+   assert(Math.abs(rotating.rotation.x-Math.PI/2)<1e-10);
+   assert.equal(cartridge.rotation.x,0);
+   setScene('depot-workshop','cartridge',{phase:0});
+ }
+});
+check('Sliding-plug exhibit clears the body before sliding and returns deterministically', () => {
+ const record=setScene('depot-components','sliding-plug',{phase:0});
+ const rig=record.root.getObjectByName('sliding-plug-door-rig');
+ const leaf=rig.getObjectByName('plug-leaf-right');
+ const guide=rig.getObjectByName('plug-shared-guide');
+ const panel=rig.children.filter(n=>n.name==='plug-body-surround').at(-1);
+ const fixed=guide.position.toArray();
+ assert(visible(rig));
+ assert(!visible(record.root.getObjectByName('bench-door-leaf')));
+ const bounds=o=>{record.root.updateMatrixWorld(true);return new THREE.Box3().setFromObject(o);};
+ assert(Math.abs(bounds(panel).max.z-bounds(leaf).max.z)<.045,'Closed body and leaf surfaces differ');
+ const closed=leaf.position.toArray();
+ setScene('depot-components','sliding-plug',{phase:.6});
+ assert.equal(leaf.position.x,closed[0]);
+ assert(leaf.position.z>.30);
+ for(let i=0;i<=200;i++){
+   setScene('depot-components','sliding-plug',{phase:i/40});
+   assert(!bounds(panel).intersectsBox(bounds(leaf)),'Leaf crosses body panel at '+i);
+ }
+ setScene('depot-components','sliding-plug',{phase:2.5});
+ assert(bounds(leaf).min.x>1.225);
+ const open=leaf.position.toArray();
+ setScene('depot-components','sliding-plug',{phase:5});
+ assert.deepEqual(leaf.position.toArray(),closed);
+ setScene('depot-components','sliding-plug',{phase:2.5});
+ assert.deepEqual(leaf.position.toArray(),open);
+ assert.deepEqual(guide.position.toArray(),fixed);
 });
 check('Door leaves clear the doorway and closed feedback follows physical position',()=>{
  const record=setScene('depot-components','doors',{phase:0});

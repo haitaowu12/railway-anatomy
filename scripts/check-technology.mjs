@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import * as THREE from '../dist/vendor/three.module.js';
-import { TRACK_VIEWS, buildTrackView } from '../dist/track-models.js';
+import { TRACK_VIEWS, ELEVATED_GUIDEWAY_FOCUS, buildTrackView } from '../dist/track-models.js';
 import { SIGNALLING_VIEWS, buildSignallingView } from '../dist/signalling-models.js';
 import { PLATFORM_VIEWS, buildPlatformView } from '../dist/platform-models.js';
 import { VIEWS } from '../dist/model.js';
@@ -57,8 +57,8 @@ function scene(view,variant,technology,cutaway=true){
   for(const candidate of harness.models.values())candidate.root.visible=candidate===record;
   for(const node of record.shells)node.visible=!cutaway;
   for(const item of record.exploded)item.node.position.copy(item.base);
-  // A point-drive throw starts from a shared mechanical pose. Compare its completed result.
-  const state={view,variant,technology,phase:view==='switch-drive'?5:0,scenario:'nominal',signals:true,exploded:0,cutaway,mode:'coasting',receptivity:'train'};
+  // A throw or passage starts from a shared pose. Compare the completed result.
+  const state={view,variant,technology,phase:['switch-drive','train-detection'].includes(view)?5:0,scenario:'nominal',signals:true,exploded:0,cutaway,mode:'coasting',receptivity:'train'};
   for(const animate of record.animators)animate(state);
   record.root.updateWorldMatrix(true,true);return record;
 }
@@ -105,11 +105,25 @@ for(const view of [...Object.keys(TRACK_VIEWS),...Object.keys(SIGNALLING_VIEWS),
   const variants=VIEWS[view]?.variants||[];
   if(variants.length<2)continue;
   for(const cutaway of [false,true]){
-    const signatures=variants.map(v=>v.defaultPresentation==='connections'?topologyMarkup(v.topology,v.component):fingerprint(scene(view,v.id,{propulsion:'lim',control:'loop'},cutaway)));
+    const signatures=variants.map(v=>{
+      if(v.defaultPresentation==='connections')return topologyMarkup(v.topology,v.component);
+      const geometry=fingerprint(scene(view,v.id,{propulsion:'lim',control:'loop'},cutaway));
+      // Both elevated-guideway views show the same real-world relationship.
+      // Their visual distinction is the tested camera and framing, not new parts.
+      const camera=ELEVATED_GUIDEWAY_FOCUS[view+'/'+v.id];
+      return camera?JSON.stringify([geometry,camera.camera,camera.target,camera.bounds]):geometry;
+    });
     assert.equal(new Set(signatures).size,variants.length,`${view}: a variant is a visual no-op with cutaway=${cutaway}`);
   }
   compared+=variants.length;
 }
+const guideway=scene('elevated-guideway','span',{propulsion:'lim',control:'loop'},false);
+assert.equal(fingerprint(guideway),fingerprint(scene('elevated-guideway','deck',{propulsion:'lim',control:'loop'},false)));
+const walkway=new THREE.Box3().setFromObject(guideway.parts.get('guideway-walkway')[0]);
+assert(walkway.min.y>=3.45 && Math.abs(walkway.min.z+walkway.max.z)<1e-6 && walkway.max.z<.5,'walkway sits on the centre of the deck, not the track areas');
+const pier=new THREE.Box3().setFromObject(guideway.parts.get('guideway-columns')[0]);
+assert(Math.abs(pier.max.y-2.24)<1e-5,'support meets the segment underside');
+for(const id of ['running-rail','track-rail-clip','track-direct-fixation'])assert(!parts(guideway).has(id),'do not present generic track as installed equipment');
 console.log(`PASS actual geometry: 60 independent technology scenes, 10 architecture/propulsion combinations, ${compared} track/signalling/platform variants in their physical or declared connection representation`);
 
 

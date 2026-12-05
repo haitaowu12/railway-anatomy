@@ -39,3 +39,7 @@ article details>a{display:inline-block;margin:4px 0 0 20px}
 article:target{border-top-color:var(--accent);background:var(--accent-soft)}
 @media(max-width:700px){.reading-search{padding:18px 0}.reading-search-fields{gap:12px}.reading-search-fields label{width:100%}.reading-search-fields label:first-child{min-width:0}#reading-results{grid-template-columns:1fr}.reading-search input,.reading-search select{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#reading-results a{transition:none}}
+#guides .reading-picks li p, #components .reading-picks li p{margin:.25rem 0}
+.reading-picks{margin-block:1rem;padding:.8rem 1rem;border-left:3px solid var(--accent);background:var(--accent-soft)}
+.reading-picks h3,.reading-picks h4{margin:0 0 .45rem}
+.reading-picks li+li{margin-top:.75rem}

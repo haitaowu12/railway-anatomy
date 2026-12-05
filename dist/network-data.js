@@ -7,6 +7,21 @@ export const NETWORK_SOURCES = [{
   url: 'https://www.transit.dot.gov/regulations-and-programs/asset-management/transit-asset-management-systems-handbook',
   description: 'A U.S. transit agency handbook on identifying and managing systems and their assets throughout the lifecycle.',
   scope: 'U.S. transit asset-management guidance. The overview uses an example railway to connect these system roles.'
+},{
+  id:'NET02', title:'Inside SkyTrain’s OMC overhaul', publisher:'TransLink',
+  url:'https://buzzer.translink.ca/2026/05/laying-tracks-for-tomorrow-inside-skytrains-omc-overhaul/',
+  description:'Public aerial and exterior views of the Edmonds maintenance site and stabling environment.',
+  scope:'Reference for exterior railway surroundings and facility roles only. The pictured layout, dimensions and operating arrangements are not reproduced.'
+},{
+  id:'NET04', title:'Edmonds station: platforms and covered overpass', publisher:'The SubwayNut',
+  url:'https://www.subwaynut.com/canada/vancouver/expo_line/edmonds/index.php',
+  description:'Original photographs show the opposite outside platforms and a covered footbridge above the running tracks.',
+  scope:'Appearance reference only. The model uses invented spacing and does not reproduce Edmonds station.'
+},{
+  id:'NET05', title:'Edmonds maintenance yard viewed from outside, October 2022', publisher:'Northwest / Wikimedia Commons',
+  url:'https://commons.wikimedia.org/wiki/File:SkyTrain_Edmonds_Operations_and_Maintenance_Centre.jpg',
+  description:'The photograph shows coupled vehicles stabled beside a broad workshop and raised floodlights.',
+  scope:'Exterior visual reference; the yard arrangement, numbering and operating practices are not reproduced.'
 }];
 
 export const NETWORK_CONCEPTS = [
@@ -17,7 +32,7 @@ export const NETWORK_CONCEPTS = [
       'Start with a place or asset, then open its systems and equipment. Stations, the running line, the depot and the control centre have different jobs; power and information connect across those places.',
       'The three overlays separate vehicle movement, traction energy and operational information. They are different relationships on the same fictional railway, not three different railway designs.'
     ],
-    sources: ['K01', 'P01', 'O01', 'O04', 'NET01'],
+    sources: ['K01', 'P01', 'O01', 'O04', 'NET01', 'NET02'],
     caveat: 'The overview uses a made-up route with compressed distances and simplified buildings and track connections.',
     related: ['network-route', 'network-station', 'network-depot', 'network-control-centre', 'network-substation', 'network-telecommunications']
   },
@@ -30,7 +45,7 @@ export const NETWORK_CONCEPTS = [
     ],
     sources: ['K01', 'K12', 'S10'],
     caveat: 'The route is compressed so its main places fit in one view.',
-    related: ['network-turnback', 'running-rail', 'track-turnout', 'track-ballasted', 'network-train']
+    related: ['guideway-span', 'network-turnback', 'running-rail', 'track-turnout', 'track-ballasted', 'network-train']
   },
   {
     id: 'network-station', label: 'Passenger stations',
@@ -39,7 +54,7 @@ export const NETWORK_CONCEPTS = [
       'Platform access and passenger information meet the train at the station. Communications and supervision connect the station with wider railway operations.',
       'Open the station to inspect its passenger systems, platform protection, mechanical and electrical plant, fire systems and control interfaces.'
     ],
-    sources: ['F03', 'N09'],
+    sources: ['F03', 'N09', 'NET04'],
     caveat: 'Three stops show where passengers join and leave the railway.',
     related: ['platform-screen-door', 'station-pis', 'station-pa', 'station-scada', 'network-telecommunications']
   },
@@ -58,11 +73,11 @@ export const NETWORK_CONCEPTS = [
     id: 'network-train', label: 'The train',
     summary: 'A moving vehicle interfaces with track, traction power, train control and passengers.',
     details: [
-      'The overview uses small train silhouettes to show the vehicle within the railway. Open the vehicle to inspect its body, bogies, propulsion, braking and supporting equipment.',
+      'The overview uses simplified passenger cars that dwell and move between stations on separate tracks. Open Trains to explore how bogies, propulsion and brakes fit into a generic vehicle.',
       'Propulsion and train-control communication remain independent technology choices. Their detailed equipment is visible at the vehicle and subsystem levels.'
     ],
     sources: ['P04', 'P10', 'T04'],
-    caveat: 'Small moving silhouettes show where trains sit within the wider railway.',
+    caveat: 'The overview uses compressed generic consists. No named fleet is represented.',
     related: ['carbody', 'bogie', 'traction-inverter', 'train-control', 'network-station']
   },
   {
@@ -72,7 +87,7 @@ export const NETWORK_CONCEPTS = [
       'The branch leads through a yard throat to different facility tracks. The depot contains a maintenance hall, wash equipment and stabling roads.',
       'Open the depot to follow the distinctions between arrival, required work, vehicle condition and release to service.'
     ],
-    sources: ['O04', 'O13'],
+    sources: ['O04', 'O13', 'NET02', 'NET05', 'N-YARD-PHOTO', 'N-HALL-PAIR'],
     caveat: 'The example depot separates its track connections, work areas and vehicle-release decisions.',
     related: ['network-maintenance', 'network-stabling', 'depot-throat', 'depot-controller', 'depot-personnel-protection']
   },
@@ -83,7 +98,7 @@ export const NETWORK_CONCEPTS = [
       'The hall represents inspection and component work; the smaller wash structure represents exterior cleaning. A public service-centre example combines these with wheel machining and roof access.',
       'Open the maintenance views for the individual mechanisms and their distinct access and protection interfaces.'
     ],
-    sources: ['O04', 'O06', 'O11'],
+    sources: ['O04', 'O06', 'O11', 'N-HALL-PAIR'],
     caveat: 'The equipment views explain access and support mechanisms. Work protection is covered separately in the maintenance process.',
     related: ['depot-inspection-pit', 'depot-roof-access', 'depot-lifting-jacks', 'depot-wheel-lathe', 'depot-wash-plant']
   },
@@ -140,7 +155,7 @@ export const NETWORK_VIEWS = {
     variants: [
       {
         id: 'movement', label: 'Train movements', title: 'Passenger service and fleet care share a railway',
-        description: 'Teal paths connect three passenger stops, the turnback and a depot branch. Select a train, station or facility to go inside. The paths show track connections; the signalling studies explain permission to move.',
+        description: 'Blue paths connect three passenger stops, the turnback and a depot branch. Select a train, station or facility to go inside. The paths show track connections; the signalling studies explain permission to move.',
         nodes: ['Passenger stops', 'Running line / turnback', 'Depot branch', 'Care / stabling'],
         sources: ['K01', 'K12', 'O13']
       },
@@ -169,14 +184,28 @@ export const NETWORK_DOMAIN = {
 };
 
 export const NETWORK_DESTINATIONS = {
-  'network-route': {domain: 'track', view: 'track-support', component: 'track-ballasted', variant: 'ballasted'},
+  'network-route': {domain: 'track', view: 'elevated-guideway', component: 'guideway-span', variant: 'span'},
   'network-station': {domain: 'station', view: 'station', component: 'station-pa'},
   'network-turnback': {domain: 'track', view: 'turnout', component: 'track-turnout'},
   'network-train': {domain: 'vehicle', view: 'vehicle', component: 'carbody'},
   'network-depot': {domain: 'depot', view: 'depot-overview', component: 'depot-layout', variant: 'layout'},
   'network-maintenance': {domain: 'depot', view: 'depot-maintenance', component: 'depot-inspection-pit', variant: 'inspection'},
   'network-stabling': {domain: 'depot', view: 'depot-overview', component: 'depot-stabling', variant: 'night'},
-  'network-control-centre': {domain: 'operations', view: 'operations-centre', component: 'operations-centre', variant: 'service'},
-  'network-substation': {domain: 'power', view: 'substation', component: 'transformer'},
+  'network-control-centre': {domain: 'operations', view: 'operations-centre', component: 'operations-centre', variant: 'room'},
+  'network-substation': {domain: 'power', view: 'substation-building', component: 'substation-envelope'},
   'network-telecommunications': {domain: 'station', view: 'station-networks', component: 'network-switch'}
+};
+
+// Overview cards use the same destinations as the 3D landmarks.
+export const NETWORK_EXPLORER_LABELS={
+  'network-station':['Station','Platform, passenger information and building systems'],
+  'network-train':['Train','Carbody, bogies, propulsion and vehicle systems'],
+  'network-route':['Guideway','Elevated spans, the deck and track supports'],
+  'network-turnback':['Turnout','Switch rails, crossing and wheel path'],
+  'network-substation':['Traction substation','Transformers, rectifiers and traction supply'],
+  'network-control-centre':['Control centre','Operator positions, displays and equipment'],
+  'network-telecommunications':['Communications','Station network and control interfaces'],
+  'network-depot':['Depot','Yard layout, movements and facilities'],
+  'network-maintenance':['Workshop','Inspection bays, pit and maintenance workflow'],
+  'network-stabling':['Stabling','Where trains are parked between services']
 };

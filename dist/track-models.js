@@ -1,14 +1,22 @@
+import {createEquipmentDetails} from './equipment-details.js';
+import {buildRailSeatReference} from './rail-seat-reference.js';
 import { createMechanicalDetails } from './mechanical-details.js';
 import { pointMachineState } from './point-machine.js';
 import { buildPointMachine } from './point-machine-model.js';
-import { TURNOUT, branchCentre, turnoutPosition } from './turnout-journey.js';
+import { TURNOUT, branchCentre, branchSlope, crossoverBranchCentre, turnoutPosition } from './turnout-journey.js';
 /*
  * Original, dimensionless teaching geometry for Railway Anatomy.
  * Rail profiles and mechanism proportions are illustrative, not product CAD.
  * Only the requested view is constructed. No private or installed-system data.
  */
 
+export const ELEVATED_GUIDEWAY_FOCUS = {
+    'elevated-guideway/span': {group:'public-elevated-span',camera:[12,7.6,14],target:[0,2.12,0],bounds:{min:[-6.83,0,-2.24],max:[6.83,3.63,2.24]}},
+    'elevated-guideway/deck': {group:'public-elevated-span',camera:[9,6.5,4.2],target:[2.4,3.48,0],bounds:{min:[-.8,3.06,-2.24],max:[6.83,3.63,2.24]}},
+};
+
 export const TRACK_VIEWS = {
+  'elevated-guideway': { camera: [12, 8.8, 14.4], target: [0, 2.45, 0], distance: 28 },
   'track-support': { camera: [9.5, 7.8, 10.5], target: [0, .9, 0], distance: 22 },
   'rail-fastening': { camera: [4.8, 4.4, 5.4], target: [0, 1, 0], distance: 12 },
   turnout: { camera: [10, 16, -17], target: [0, .65, 1.2], distance: 34 },
@@ -30,6 +38,9 @@ export function buildTrackView(id, api) {
   const concrete = mat(0x89958e, .96, .015);
   const concreteEdge = mat(0x6a7976, .98, .01);
   const rubber = mat(0x244346, .92, .015);
+  const railWeb = mat(0x705847,.8,.35);
+  const railTread = mat(0xb6bac0,.29,.86);
+  const railFoot = mat(0x564c46,.77,.42);
   const insulator = mat(0xd8b87b, .76, .015);
   const aggregate = [mat(0x6f7979, .99, .01), mat(0x85908b, .99, .01), mat(0x586866, .99, .01)];
   const earth = mat(0x46524f, 1, 0);
@@ -85,6 +96,16 @@ export function buildTrackView(id, api) {
     const n = section.length;
     const geo = new THREE.BufferGeometry();
     const array = new Float32Array(path.length * n * 3);
+    const uv = new Float32Array(path.length * n * 2);
+    let along = 0;
+    for (let i = 0; i < path.length; i++) {
+      if (i) along += Math.hypot(path[i][0]-path[i-1][0],path[i][2]-path[i-1][2]);
+      let around = 0;
+      for (let j = 0; j < n; j++) {
+        if (j) around += Math.hypot(section[j][0]-section[j-1][0],section[j][1]-section[j-1][1]);
+        uv[(i*n+j)*2] = along; uv[(i*n+j)*2+1] = around*2;
+      }
+    }
     const buckets = [[], [], []];
     const caps = THREE.ShapeUtils.triangulateShape(section.map(p => new THREE.Vector2(...p)), []);
     for (const t of caps) buckets[0].push(t[0], t[1], t[2]);
@@ -99,6 +120,7 @@ export function buildTrackView(id, api) {
     const last = (path.length - 1) * n;
     for (const t of caps) buckets[0].push(last + t[2], last + t[1], last + t[0]);
     geo.setAttribute('position', new THREE.BufferAttribute(array, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(buckets.flat());
     if (!material) {
       let cursor = 0;
@@ -121,7 +143,7 @@ export function buildTrackView(id, api) {
       geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
     }
     update(path);
-    const node = mesh(parent, geo, material || [M.steel, M.aluminum, M.core]);
+    const node = mesh(parent, geo, material || (api.studio ? [railWeb,railTread,railFoot] : [M.steel,M.aluminum,M.core]));
     node.name = 'profiled-rail';
     return { node, update };
   }
@@ -179,6 +201,7 @@ export function buildTrackView(id, api) {
     D.mark(pad,'Resilient rail pad',{sources:['MD05'],function:'Distributes rail-seat load into the sleeper or baseplate through a resilient interface.',interfaces:['Rail foot underside','Sleeper or baseplate']});
     box(pad, [.39, .04, .34], rubber, [0, -.02, 0]);
     if (detailed) for (const dx of [-.12, -.04, .04, .12]) box(pad, [.018, .008, .34], concreteEdge, [dx, -.044, 0]);
+    const clipFinish=api.studio?mat(0x4b352b,.66,.45):M.teal;
     const clips = part(assembly, 'track-rail-clip');
     const insulation = part(assembly, 'track-insulator');
     D.mark(clips,'Elastic clips and retained shoulders',{sources:['MD05']});D.mark(insulation,'Rail-foot insulating interfaces',{sources:['MD05'],function:'Separates the clip and shoulder interfaces from the steel rail foot.'});
@@ -195,9 +218,9 @@ export function buildTrackView(id, api) {
           [-.025, .166, side * .31], [.105, .139, side * .268],
           [.117, .107, side * .18], [.047, .099, side * .111],
           [-.06, .095, side * .11],
-        ], .024, M.teal, { segments: 14 });
+        ], .024, clipFinish, { segments: 20 });
       } else {
-        tube(spring, [[-.10, .045, side * .25], [-.08, .13, side * .29], [.10, .13, side * .23], [.04, .095, side * .11]], .026, M.teal, { segments: 6 });
+        tube(spring, [[-.10, .045, side * .25], [-.08, .13, side * .29], [.10, .13, side * .23], [.04, .095, side * .11]], .026, clipFinish, { segments: 8 });
       }
       if(lifted)D.move(spring,[0,.60,side*.16],'Separate elastic restraints',[0,.35]);
     }
@@ -331,12 +354,45 @@ export function buildTrackView(id, api) {
     });
   }
 
+  function elevatedGuidewayView() {
+    const exhibit = group(root, 'public-elevated-span');
+    const concreteTones=[0xf0eee7,0xe5e3dc,0xeeede7,0xe7e5de].map(c=>mat(c,.96,.01));
+    const deckFinish=mat(0xcdccc4,.96,.01), walkwayFinish=mat(0xdad7ce,.97,.01);
+    const ground=mat(0x8a9093,.99,.0), ledge=mat(0x918d85,.97,.01);
+    // Original exterior silhouette only: the public photographs do not
+    // establish the hidden section or the rail/attachment design.
+    const outline=[[-2.18,3.45],[2.18,3.45],[2.18,3.13],[1.68,3.08],[.98,2.24],[-.98,2.24],[-1.68,3.08],[-2.18,3.13]];
+    function solid(parent, contour, length, x, material) {
+      const outline=new THREE.Shape();contour.forEach(([z,y],i)=>i?outline.lineTo(z,y):outline.moveTo(z,y));outline.closePath();
+      const geometry=new THREE.ExtrudeGeometry(outline,{depth:length,bevelEnabled:false});
+      geometry.rotateY(Math.PI/2);geometry.translate(x,0,0);
+      return mesh(parent, geometry, material);
+    }
+    box(exhibit,[15,.14,7.4],ground,[0,-.09,0]);
+    const supports=part(exhibit,'guideway-columns');
+    for(const x of [-5.65,5.65]){
+      const pier=group(supports,'guideway-pier',[x,0,0]);
+      solid(pier,[[-.55,0],[.55,0],[.67,1.69],[1.01,2.12],[-1.01,2.12],[-.67,1.69]],1.2,-.6,concreteTones[0]);
+      box(pier,[1.05,.12,1.70],ledge,[0,2.18,0]);
+    }
+    const segments=part(exhibit,'guideway-span');
+    for(let i=0;i<8;i++){
+      const x=-6.8+i*1.7;
+      const piece=solid(segments,outline,1.70,x,concreteTones[i%4]);
+      piece.name='span-segment-'+(i+1);
+    }
+    const deck=part(exhibit,'guideway-walkway');
+    for(const z of [-1.22,1.22])box(segments,[13.6,.018,1.53],deckFinish,[0,3.46,z]);
+    for(let i=0;i<16;i++)box(deck,[.834,.095,.84],walkwayFinish,[-6.375+i*.85,3.498,0]);
+    for(const z of [-2.075,2.075])box(segments,[13.6,.10,.20],concreteTones[1],[0,3.48,z]);
+  }
+
   function fasteningView() {
     const variants = {};
     for (const variant of ['sleeper', 'direct']) {
       const v = variants[variant] = group(root, `${variant}-rail-seat`);
       const isDirect = variant === 'direct';
-      layer(v, isDirect ? 'track-slab' : 'track-ballast', [3.7, isDirect ? .28 : .82, 3.25], [0, isDirect ? .06 : .38, 0], isDirect ? concreteEdge : aggregate[2], { cut: true });
+      const bed=layer(v, isDirect ? 'track-slab' : 'track-ballast', [3.7, isDirect ? .28 : .82, 3.25], [0, isDirect ? .06 : .38, 0], isDirect ? concreteEdge : aggregate[2], { cut: true });
       if (isDirect) {
         const plinth = layer(v, 'track-plinth', [2.9, .65, 1.7], [0, .525, 0], concrete, { cut: true, lift: .10 });
         // Generic reinforcement is visible only when the front concrete slice is removed.
@@ -344,6 +400,20 @@ export function buildTrackView(id, api) {
       } else {
         const s = sleeper(v, 0, 1.00, 2.8, 0, true); s.scale.x = 2.7;
         explode(s, [0, .12, 0]);
+        if(api.studio){
+          const random=seeded(98241);
+          const stone=new THREE.DodecahedronGeometry(1,0);
+          const front=bed.getObjectByName('removable-front-section');
+          for(let i=0;i<320;i++){
+            const x=(random()-.5)*3.55,z=(random()-.5)*3.11;
+            if(Math.abs(x)<.56&&Math.abs(z)<1.44)continue;
+            const size=.04+random()*.055;
+            const m=mesh(z>3.25*.18?front:bed,stone,aggregate[i%3],[x,.405+random()*.02,z]);
+            if(z>3.25*.18)m.position.sub(front.position);
+            m.scale.set(size*(1+random()*.5),size*.53,size*(1+random()*.51));
+            m.rotation.set(random()*6,random()*6,random()*6);
+          }
+        }
       }
       const carrier = part(v, isDirect ? 'track-direct-fixation' : 'track-sleeper');
       const footY = isDirect ? .99 : 1.04;
@@ -351,12 +421,15 @@ export function buildTrackView(id, api) {
       const r = part(v, 'running-rail'); rail(r, points(-1.6, 1.6, 0, footY, 2)); explode(r, [0, 1.05, 0]);
       if (isDirect) for (const x of [-1.0, 1.0]) seat(carrier, x, 0, footY, { direct: true, detailed: false });
     }
+    const ref=variants['60e1-most']=group(root,'60e1-most-reference');
+    buildRailSeatReference(ref,api,createEquipmentDetails(api));
+    ref.visible=false;
     const cues = group(root, 'fastening-force-path');
     cueArrow(cues, [0, 2.18, 0], [0, 1.43, 0], C.field, .08);
     for (const side of [-1, 1]) cueArrow(cues, [.07, 1.36, side * .23], [.07, 1.16, side * .13], C.yellow, .045);
     registerAnimator(state => {
       applyVariants(variants, state.variant, 'sleeper');
-      cues.visible = Boolean(state.signals) && state.exploded < .20;
+      cues.visible = state.variant!=='60e1-most' && Boolean(state.signals) && state.exploded < .20;
     });
   }
 
@@ -390,9 +463,11 @@ export function buildTrackView(id, api) {
     return g;
   }
 
-  function makeSwitch(parent, { small = false, drive = false } = {}) {
-    const railY = .72, x0 = -6.8, x1 = TURNOUT.end, toe = TURNOUT.toe, heel = TURNOUT.heel;
-    const diverge = branchCentre;
+  function makeSwitch(parent, { small = false, full = false } = {}) {
+    const railY = .72, x0 = full ? TURNOUT.approach : -6.8, x1 = full ? TURNOUT.departure : TURNOUT.end;
+    const { toe, heel } = TURNOUT;
+    const diverge = full ? branchCentre : crossoverBranchCentre;
+    const timber = mat(0x6c5443, .88, .04), ballast = mat(0x696971, .94, .02);
     let lo = toe, hi = x1;
     for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (offsetPoint(m, diverge, -gauge, railY)[2] < gauge) lo = m; else hi = m; }
     const crossingParameter = (lo + hi) / 2;
@@ -403,16 +478,39 @@ export function buildTrackView(id, api) {
     const branchDx = (offsetPoint(crossingParameter + .01, diverge, -gauge, railY)[0] - offsetPoint(crossingParameter - .01, diverge, -gauge, railY)[0]) / .02;
     const branchGap = frogSpan * Math.cos(2 * halfAngle) / Math.cos(halfAngle) / branchDx;
     const turnout = part(parent, 'track-turnout');
-    supportBox(turnout, [14.1, .24, drive ? 7.3 : 6.2], M.deck, [0, .14, drive ? .95 : 1.4], { background: true });
-    layer(turnout, 'track-ballast', [13.95, .28, 6.0], [0, .40, 1.4], aggregate[2], { background: true });
+    if (full) {
+      // Subdivided shoulder ribbon. The plan widens with the timber fan,
+      // then two ballast shoulders emerge where the departures separate.
+      const bed=part(turnout,'track-ballast');bed.name='turnout-ballast-shoulders';
+      const positions=[],indices=[];
+      const span=(from,to,track)=>{
+        const start=positions.length/3,steps=Math.ceil((to-from)/.45);
+        for(let i=0;i<=steps;i++){
+          const x=mix(from,to,i/steps),far=diverge(x);
+          const lo=track==='branch'?far:0,hi=track==='shared'?far:lo;
+          const inset=track==='shared'?0:Math.max(0,1.7-far/2);
+          const left=lo-1.92+inset,right=hi+1.92-(track==='straight'?inset:0);
+          positions.push(x,.115,left,x,.25,left,x,.52,left+.45,
+            x,.52,right-.45,x,.25,right,x,.115,right);
+          if(i)for(let j=0;j<5;j++){const k=start+(i-1)*6+j;indices.push(k,k+1,k+6,k+1,k+7,k+6);}
+        }
+      };
+      span(x0,7.15,'shared');span(7.15,x1,'straight');span(7.15,x1,'branch');
+      const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      geometry.setIndex(indices);geometry.computeVertexNormals();
+      const shoulder=mesh(bed,geometry,ballast);shoulder.renderOrder=-98;
+    } else {
+      supportBox(turnout, [14.1, .24, 6.2], M.deck, [0, .14, 1.4], { background: true });
+      layer(turnout, 'track-ballast', [13.95, .28, 6.0], [0, .40, 1.4], aggregate[2], { background: true });
+    }
     const stock = part(turnout, 'track-stock-rail');
     rail(stock, points(x0, x1, -gauge, railY));
-    rail(stock, offsetPoints(x0, x1, diverge, gauge, railY, 38));
+    rail(stock, offsetPoints(x0, x1, diverge, gauge, railY, full ? 110 : 38));
     const closure = part(turnout, 'track-closure-rail');
     rail(closure, points(heel, crossingX - straightGap, gauge, railY, 8));
     rail(closure, points(crossingX + straightGap, x1, gauge, railY, 8));
     rail(closure, offsetPoints(heel, crossingParameter - branchGap, diverge, -gauge, railY, 12));
-    rail(closure, offsetPoints(crossingParameter + branchGap, x1, diverge, -gauge, railY, 12));
+    rail(closure, offsetPoints(crossingParameter + branchGap, x1, diverge, -gauge, railY, full ? 45 : 12));
     const bladeGroup = part(turnout, 'track-switch-rail');
     const bladePath = (side, movement) => Array.from({ length: 23 }, (_, i) => {
       const t = i / 22, x = mix(toe, heel, t), fade = (1 - t) ** 2;
@@ -425,15 +523,34 @@ export function buildTrackView(id, api) {
     });
     const taper = t => .07 + .93 * Math.min(1, t * 3.2);
     const blades = [-1, 1].map(side => rail(bladeGroup, bladePath(side, 0), { taper }));
-    for (let x = -6.4; x < 6.7; x += small ? 1.05 : .8) {
-      const upper = offsetAtWorldX(x, diverge, gauge, railY, x0, x1);
-      const d = upper.point[2] - gauge, length = d + 2.72, middle = d / 2;
-      if(!drive||Math.abs(x+3.92)>.65)sleeper(turnout, x, railY - .04, length, middle, false);
-      if (!small && Math.round((x + 6.4) / .8) % 2 === 0) {
-        seat(turnout, x, -gauge, railY, { detailed: false, lifted: false });
-        const upperSeat = seat(turnout, x, upper.point[2], railY, { detailed: false, lifted: false });
-        upperSeat.rotation.y = -Math.atan((diverge(upper.parameter + .01) - diverge(upper.parameter - .01)) / .02);
+    if(full){
+      const timberAt=(x,z,length,yaw=0)=>{
+        const t=part(turnout,'track-sleeper',[x,railY-.143,z]);t.rotation.y=yaw;
+        box(t,[.34,.206,length],timber);return t;
+      };
+      const semiPlate=(x,z,yaw=0)=>{
+        const holder=group(turnout,'turnout-tie-plate',[x,railY-.021,z]);
+        holder.rotation.y=yaw;box(holder,[.31,.042,.39],M.core);
+        for(const side of [-1,1])box(holder,[.074,.020,.064],railFoot,[side*.09,.027,side*.151]);
+      };
+      for(let x=x0+.34;x<x1-.18;x+=.64){
+        const upper=offsetAtWorldX(x,diverge,gauge,railY,x0,x1).point[2];
+        const split=x>7.15;
+        if(Math.abs(x+3.92)>.28){
+          if(split){timberAt(x,0,2.68);timberAt(x,diverge(x),2.68,-Math.atan(branchSlope(x)));}
+          else timberAt(x,(upper-gauge)/2,upper+gauge+.88);
+        }
+        semiPlate(x,-gauge);
+        if(x<toe)semiPlate(x,gauge);
+        else semiPlate(x,upper,split?-Math.atan(branchSlope(x)):0);
+        if(x>heel && Math.abs(x-crossingX)>1.18){
+          const inner=offsetAtWorldX(x,diverge,-gauge,railY,x0,x1).point[2];
+          if(Math.abs(inner-gauge)>.4){semiPlate(x,gauge);semiPlate(x,inner,split?-Math.atan(branchSlope(x)):0);}
+        }
       }
+    } else for (let x = -6.4; x < 6.7; x += small ? 1.05 : .8) {
+      const upper = offsetAtWorldX(x, diverge, gauge, railY, x0, x1);
+      sleeper(turnout,x,railY-.04,upper.point[2]+gauge+.92,(upper.point[2]-gauge)/2,false);
     }
     crossingCore(turnout, [crossingX, railY, gauge], { angle: slope, span: frogSpan });
     const guard = part(turnout, 'track-check-rail');guard.name='straight-route-check-rail';guard.userData.labelAnchor=[crossingX-.75,railY+.303,-gauge+.146];
@@ -448,18 +565,15 @@ export function buildTrackView(id, api) {
       return offsetPoint(x,diverge,gauge-mix(.146,.25,clamp(flare)),railY);
     });
     rail(branchGuard,guardPath,{section:checkSection.map(([z,y])=>[-z,y]).reverse()});
-    const stretch = part(turnout, 'track-stretcher', [-3.92, railY + .015, 0]);
-    box(stretch, [.095, .055, 1.53], M.core, [0, -.025, 0]);
-    box(stretch, [.12, .07, .16], insulator, [0, -.025, 0]);
+    // Generic teaching linkage only. The named Alstom assembly remains
+    // in the drive exhibit, not on this ONR-plan-informed turnout.
+    const stretch = part(turnout, 'track-stretcher', [-3.92, railY - .105, 0]);
+    stretch.name='under-foot-turnout-linkage';
+    box(stretch, [.095, .06, 1.53], M.core);
+    box(stretch, [.12, .07, .16], insulator);
     for (const side of [-1, 1]) {
-      box(stretch, [.15, .11, .10], M.steel, [0, .002, side * .72]);
-      bolt(stretch, [0, .066, side * .72], .025);
-    }
-    stretch.visible=!drive;
-    let mechanism = null;
-    if (drive) {
-      layer(turnout, 'track-plinth', [1.3, .10, .95], [-3.92, .29, -2.0], concrete);
-      mechanism = buildPointMachine(turnout,api,{position:[-3.92,.47,-2.0],railY,bladeAt:(side,x,movement)=>{if(side<0){const at=offsetAtWorldX(x,diverge,-gauge,railY,toe,heel),fade=(1-clamp((at.parameter-toe)/(heel-toe)))**2;at.point[2]+=mix(.29,.07455,movement)*fade;return at.point;}const fade=(1-clamp((x-toe)/(heel-toe)))**2;return [x,railY,gauge-mix(.07455,.29,movement)*fade];}});
+      box(stretch, [.10, .16, .07], M.steel, [0, .060, side * .71]);
+      bolt(stretch, [0, .15, side * .71], .025);
     }
     let lastMovement = -1;
     function update(movement, state) {
@@ -469,21 +583,20 @@ export function buildTrackView(id, api) {
         stretch.position.z = mix(.106, -.106, movement) * fade;
         lastMovement = movement;
       }
-      if (mechanism) mechanism.update(movement, {...state,pointIndication:movement<.001?'A':movement>.999?'B':'Neither'}, stretch.position.z);
     }
     return { root: turnout, update, railY, diverge, crossingX, x0, x1, toe, heel };
   }
 
   function turnoutView() {
     const single = group(root, 'single-turnout');
-    const assembly = makeSwitch(single, { drive: true });
+    const assembly = makeSwitch(single, { full: true });
     const train = wheelset(single, [-2.7, assembly.railY + railHeight + .42, 0], { detail: false });
     train.root.name='turnout-running-wheelset';
     const routes = group(single, 'illustrative-running-path');
     const straightCue = group(routes, 'straight-path');
     const divergingCue = group(routes, 'diverging-path');
-    tube(straightCue, points(-6.35, 6.35, 0, 1.075, 2), .025, cueMaterial, { segments: 10 });
-    tube(divergingCue, points(-6.35, 6.35, assembly.diverge, 1.075, 35), .025, M.yellow, { segments: 32 });
+    tube(straightCue, points(TURNOUT.start, TURNOUT.finish, 0, 1.075, 2), .025, cueMaterial, { segments: 10 });
+    tube(divergingCue, points(TURNOUT.start, TURNOUT.finish, assembly.diverge, 1.075, 64), .025, M.yellow, { segments: 32 });
     const crossover = part(root, 'track-crossover'); crossover.scale.setScalar(.49); crossover.position.z = 1.25;
     supportBox(crossover, [29, .23, 9], M.deck, [0, -.01, 0], { background: true });
     layer(crossover, 'track-ballast', [28.8, .42, 8.7], [0, .31, 0], aggregate[2], { background: true });
@@ -583,40 +696,120 @@ export function buildTrackView(id, api) {
   function crossingView() {
     const variants = {}, railY = .86;
     const frog = variants.frog = group(root, 'frog-and-opposite-check-rail');
-    layer(frog, 'track-turnout', [8.1, .28, 6.7], [0, .21, 1.23], concreteEdge, { cut: true });
-    layer(frog, 'track-ballast', [7.95, .30, 6.5], [0, .48, 1.23], aggregate[2], { cut: true });
-    const running = part(frog, 'running-rail');
-    rail(running, points(-3.75, 3.75, -gauge, railY, 2));
-    const k = .40;
-    const branchSpacing = 2 * gauge * Math.hypot(1, k);
-    const theta = Math.atan(k) / 2, span = 1.35;
-    interruptedRail(running, -3.75, 3.75, gauge, railY, [0], span / Math.cos(theta));
-    interruptedRail(running, -3.75, 3.75, x => gauge + k * x, railY, [0], span * Math.cos(2 * theta) / Math.cos(theta));
-    rail(running, points(-3.75, 3.75, x => gauge + branchSpacing + k * x, railY, 2));
-    const core = crossingCore(frog, [0, railY, gauge], { angle: k, span });
-    explode(core, [0, .50, 0]);
-    const check = part(frog, 'track-check-rail');
-    rail(check, [[-1.62, railY, -.65], [-1.17, railY, -.754], [1.17, railY, -.754], [1.62, railY, -.65]], { section: checkSection });
-    for (const x of [-1.08, 0, 1.08]) {
-      box(check, [.18, .09, .23], M.core, [x, railY + .035, -.79]);
-      bolt(check, [x, railY + .10, -.70], .03);
+    layer(frog,'track-turnout',[8.1,.28,6.7],[0,.21,1.23],mat(0x70747a,.93,.01),{cut:true});
+    const gravel=layer(frog,'track-ballast',[7.95,.30,6.5],[0,.48,1.23],mat(0x5b5b61,.99,.01),{cut:true});
+    const gravelFront=gravel.getObjectByName('removable-front-section');
+    const scatter=seeded(41131), stone=new THREE.IcosahedronGeometry(1,0);
+    const rock=stone.getAttribute('position');
+    const beds=[{root:gravel,z0:-3.21,z1:1.17},{root:gravelFront,z0:-1.03,z1:1.00}];
+    for(const {root:bed,z0,z1} of beds){
+      const positions=[],colors=[];
+      for(let i=0;i<470;i++){
+        const x=(scatter()-.5)*7.90,z=mix(z0,z1,scatter()),a=scatter()*6.283;
+        const w=.05+scatter()*.048, d=.052+scatter()*.05, h=.026+scatter()*.034;
+        const c=new THREE.Color().setHSL(.64,.045,.17+scatter()*.17);
+        for(let v=0;v<rock.count;v++){
+          const u=rock.getX(v)*w,k=rock.getZ(v)*d;
+          positions.push(x+u*Math.cos(a)-k*Math.sin(a),.153+rock.getY(v)*h,z+u*Math.sin(a)+k*Math.cos(a));
+          colors.push(c.r,c.g,c.b);
+        }
+      }
+      const surf=new THREE.BufferGeometry();
+      surf.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      surf.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      surf.computeVertexNormals();
+      mesh(bed,surf,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98}));
     }
-    explode(check, [0, .35, -.20]);
-    for (let x = -3.4; x < 3.6; x += .85) {
-      const high = gauge + branchSpacing + k * x;
-      sleeper(frog, x, railY - .04, high + gauge + .8, (high - gauge) / 2, false);
-      if (Math.abs(x) > 1.25) {
-        seat(frog, x, -gauge, railY, { detailed: false, lifted: false });
-        seat(frog, x, gauge, railY, { detailed: false, lifted: false });
+    stone.dispose();
+    const running = part(frog, 'running-rail');
+    const opposite = rail(running, points(-3.75, 3.75, -gauge, railY, 2)).node;
+    opposite.name = 'crossing-opposite-running-rail';
+    const k = .40, branchSpacing = 2 * gauge * Math.hypot(1, k);
+    const approach = rail(running, points(-3.75,-1.05,gauge,railY,4)).node;
+    approach.name = 'crossing-straight-approach';
+    const departure = rail(running,points(1.65,3.75,gauge,railY,4)).node;
+    departure.name = 'crossing-straight-departure';
+    rail(running,points(-3.75,-1.05,x=>gauge+k*x,railY,4));
+    rail(running,points(1.65,3.75,x=>gauge+k*x,railY,4));
+    rail(running,points(-3.75,3.75,x=>gauge+branchSpacing+k*x,railY,6));
+    const core = part(frog,'track-frog');
+    const n = part(core,'track-crossing-nose');
+    n.name='crossing-tapered-nose';
+    n.userData.labelAnchor=[.58,railY+railHeight,.9];
+    const wings=part(core,'track-wing-rail');
+    wings.name='crossing-shaped-wing-rails';
+    wings.userData.labelAnchor=[-.55,railY+railHeight,1.04];
+    const w = rail(wings,[[-1.06,railY,.90],[-.70,railY,.90],[-.30,railY,1.027],
+      [-.12,railY,1.028],[.21,railY,1.028],[.29,railY,1.075],[.40,railY,1.24],
+      [.64,railY,1.36]]).node;
+    w.name='crossing-straight-wing';
+    rail(wings,[[-1.06,railY,.476],[-.64,railY,.644],[-.42,railY,.654],
+      [-.22,railY,.624],[.25,railY,.552],[.53,railY,.489]]);
+    const taper=t=>Math.min(1,.17+t*2.85);
+    const noseRail=rail(n,points(.015,1.66,gauge,railY,26),{taper}).node;
+    noseRail.name='crossing-straight-nose';
+    rail(n,points(.015,1.66,x=>gauge+k*x,railY,26),{taper});
+    // Dark casting/base mass below the two running heads; does not bridge the flange passages.
+    const cast = [[.06,railY,.905],[.31,railY,.962],[.69,railY,1.04],[1.14,railY,1.13]];
+    rail(n,cast,{section:[[-.16,0],[.16,0],[.15,.078],[-.15,.078]],material:M.core,
+      taper:t=>.25+.75*t});
+    explode(core,[0,.50,0]);
+    const check=part(frog,'track-check-rail');
+    check.userData.labelAnchor=[-.12,railY+.29,-.75];
+    const guide=rail(check,[[-1.62,railY,-.65],[-1.17,railY,-.755],[1.17,railY,-.755],[1.62,railY,-.65]],{section:checkSection}).node;
+    guide.name='crossing-flange-back-guide';
+    for(const x of [-1.10,0,1.10]){
+      box(check,[.14,.06,.16],M.core,[x,railY+.038,-.79]);
+      bolt(check,[x,railY+.08,-.69],.023);
+    }
+    explode(check,[0,.35,.20]);
+    for(let x=-3.4;x<3.6;x+=.85){
+      const high=gauge+branchSpacing+k*x;
+      sleeper(frog,x,railY-.04,high+gauge+.8,(high-gauge)/2,false);
+      seat(frog,x,-gauge,railY,{detailed:false,lifted:false});
+      if(Math.abs(x)>1.65)seat(frog,x,gauge,railY,{detailed:false,lifted:false});
+      if(Math.abs(x)<1.29){
+        for(const z of [gauge-.18,gauge+.23]){
+          box(frog,[.30,.024,.16],M.core,[x,railY-.012,z]);
+          bolt(frog,[x,railY,z],.021);
+        }
       }
     }
-    const train = wheelset(frog, [-.24, railY + railHeight + .42, 0]);
+    const train=wheelset(frog,[-2.8,railY+railHeight+.42,0]);
     train.root.name='crossing-running-wheelset';
-    explode(train.root, [0, .85, 0]);
-    const contact = group(frog, 'paired-wheel-contact-markers');
-    const tread = mesh(contact, new THREE.SphereGeometry(.065, 10, 6), cueMaterial, [-.24, railY + railHeight + .015, gauge]);
-    const back = mesh(contact, new THREE.SphereGeometry(.055, 10, 6), M.yellow, [-.24, railY + .24, -.80]);
-    cueArrow(contact, [-.24, railY + .57, -.43], [-.24, railY + .25, -.80], C.yellow, .06);
+    explode(train.root,[0,.85,0]);
+    const contact=group(frog,'paired-wheel-contact-markers');
+    const treadMaterial=new THREE.MeshBasicMaterial({color:0x1280e7,depthTest:false,depthWrite:false,toneMapped:false});
+    const guideMaterial=new THREE.MeshBasicMaterial({color:0xd8880c,depthTest:false,depthWrite:false,toneMapped:false});
+    const noseCue=mesh(contact,new THREE.SphereGeometry(.042,14,8),treadMaterial,[0,0,0]);
+    const wingCue=mesh(contact,new THREE.SphereGeometry(.042,14,8),treadMaterial,[0,0,0]);
+    const oppositeCue=mesh(contact,new THREE.SphereGeometry(.042,14,8),treadMaterial,[0,0,0]);
+    const back=mesh(contact,new THREE.SphereGeometry(.035,14,8),guideMaterial,[0,0,0]);
+    noseCue.name='nose-tread-witness';wingCue.name='wing-tread-witness';
+    oppositeCue.name='opposite-tread-witness';back.name='flange-back-witness';
+    // Fine leader extensions make the contact witnesses readable past the
+    // wheel silhouette. The inner end remains anchored to the actual hit.
+    for(const [marker,dz,finish] of [[wingCue,.17,treadMaterial],[noseCue,-.15,treadMaterial],
+      [oppositeCue,-.13,treadMaterial],[back,.15,guideMaterial]]){
+      const end=[-.53,.098,dz];
+      tube(marker,[[0,0,0],[-.29,.045,dz*.67],end],.014,finish,{segments:8});
+      mesh(marker,new THREE.SphereGeometry(.035,10,6),finish,end);
+      marker.traverse(n=>{n.renderOrder=96;n.castShadow=false;n.receiveShadow=false;});
+    }
+    const ray=new THREE.Raycaster(), down=new THREE.Vector3(0,-1,0), alongZ=new THREE.Vector3(0,0,1);
+    const to=new THREE.Vector3(), point=new THREE.Vector3(), hits=[];
+    const wingTreadBands=[1.027,1.010,.985,.960,.935,.913,.9];
+    // Witnesses sit on the rendered surfaces. Test the outer tread band for
+    // the wing, not the wheel centre, where there is an intentional gap.
+    function pick(node,x,y,z,dir){
+      ray.set(frog.localToWorld(to.set(x,y,z)),dir);
+      hits.length=0;ray.intersectObject(node,false,hits);
+      return hits[0] ? frog.worldToLocal(point.copy(hits[0].point)) : null;
+    }
+    function place(marker,hit){
+      marker.visible=Boolean(hit);
+      if(hit)marker.position.copy(hit);
+    }
 
     const diamond = variants.diamond = part(root, 'track-diamond-crossing');
     layer(diamond, 'track-slab', [8.4, .32, 7.7], [0, .19, 0], concreteEdge, { cut: true });
@@ -659,14 +852,30 @@ export function buildTrackView(id, api) {
       const x = -2.8 + studyProgress(state)*5.6;
       train.root.position.x = x;
       for (const w of train.wheels) w.rotation.z = -x / .42;
-      tread.position.x = x; back.position.x = x;
-      contact.visible = Boolean(state.signals) && active === 'frog' && Math.abs(x) < 1.3 && state.exploded < .15;
+      const show=Boolean(state.signals)&&active==='frog'&&state.exploded<.001;
+      contact.visible=show;
+      if(show){
+        frog.updateWorldMatrix(true,true);
+        const at=railY+railHeight+.074;
+        wingCue.visible=false;
+        for(const z of wingTreadBands){
+          const hit=pick(w,x,at,z,down);
+          if(hit&&Math.abs(hit.y-(railY+railHeight))<.005){place(wingCue,hit);break;}
+        }
+        place(noseCue,pick(x<0?approach:x>1.65?departure:noseRail,x,at,.9,down));
+        place(oppositeCue,pick(opposite,x,at,-.9,down));
+        const guideHit=pick(guide,x,railY+.270,-.82,alongZ);
+        // The tangent flange-back plane is at -.797 for the illustrated axle.
+        // Only show the lateral witness beside the close, parallel portion.
+        place(back,guideHit&&Math.abs(guideHit.z+.797)<.004 ? guideHit:null);
+      }
       through.visible = Boolean(state.signals) && state.exploded < .15;
       core.visible = true;
     });
   }
 
-  if (id === 'track-support') supportView();
+  if (id === 'elevated-guideway') elevatedGuidewayView();
+  else if (id === 'track-support') supportView();
   else if (id === 'rail-fastening') fasteningView();
   else if (id === 'turnout') turnoutView();
   else if (id === 'switch-drive') driveView();

@@ -8,7 +8,10 @@ export const STATION_PLATFORM_SOURCES = [
     "url": "https://www.kone.com.au/tools-downloads/glossary/",
     "description": "Defines the lift car, landing, car and landing doors, and traction-drive equipment.",
     "scope": "Lift terminology and component roles. The station model shows one two-level traction-lift arrangement."
-  }
+  },
+  {id:'N-XR-PES',title:'Platform edge screen reference design, Figs. 2–4',publisher:'Crossrail Learning Legacy',url:'https://learninglegacy.crossrail.co.uk/wp-content/uploads/2018/07/7K-009-Engineering-design-of-the-platform-edge-screens-for-the-Elizabeth-lines-tunnel-stations.pdf#page=2',description:'Five bored-tunnel stations share a reference frame for glazed screen, upper services wall and a separate duct over the track.',scope:'Public reference layout; no as-installed station dimensions or control behavior.'},
+  {id:'N-XR-DOOR',title:'Installed Elizabeth line platform screen doors',publisher:'Knorr-Bremse',url:'https://rail.knorr-bremse.com/en/de/stories/newsforum/elizabeth-line/',description:'Installed modules combine sliding door pairs, adjacent fixed panels, and a header with passenger information equipment.',scope:'Visible envelope; no internal drive or selective-opening simulation.'},
+  {id:'N-TRANE-SECTION',title:'Typical draw-through air handler, Fig. 1',publisher:'Trane',url:'https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/education-training/engineers-newsletters/airside-design/admapn064_1217.pdf#page=2',description:'Shows angled filters, heating and cooling coils, access panels and the downstream direct-drive supply fan.',scope:'A generic building-services example, not a named rail installation or airflow calculation.'}
 ];
 
 export const STATION_PLATFORM_CONCEPTS = [
@@ -412,6 +415,36 @@ export function platformAnimationFor(state) {
 }
 
 export const STATION_PLATFORM_VIEW_DATA = {
+  'edge-screen-study': {
+    label:'Elizabeth line edge screen', title:'One frame, three distinct layers', component:'platform-screen-door',
+    domain:'station', parent:'platform-interface', level:'Assembly',
+    note:'Reference arrangement for five bored-tunnel stations. The illustration shows placement and leaf travel, not signalling or smoke behavior.',
+    variants:['platform','section'].map(id=>({
+      id,label:id==='platform'?'Platform face':'Track-side section',
+      title:id==='platform'?'Read the passenger-facing screen':'Look behind the passenger-facing wall',
+      description:id==='platform'?'The glazed doors slide behind fixed panels beneath the continuous service wall.':'The retained frame carries both the services wall and a separate extraction duct over the tracks.',
+      component:'platform-screen-door',nodes:['Glazed door pair','Fixed infill','Services wall','Track-side duct'],sources:['N-XR-PES','N-XR-DOOR'],
+      motion:true,animation:{label:'Paired leaf travel',steps:[
+        {at:0,label:'Closed',description:'The two leaves meet at the centre; the fixed infill and header remain still.'},
+        {at:.45,label:'Doors apart',description:'The open leaves sit behind the fixed glazing. The separate duct stays over the track.'},
+        {at:1,label:'Closed again',description:'The leaf pair returns to the centre without moving the panels, frame or duct.'}
+      ]}
+    }))
+  },
+  'air-handler-section': {
+    label:'Air-handler cutaway', title:'From filter bank to supply fan', component:'station-hvac', domain:'station',parent:'station-plant',level:'Assembly',
+    note:'A typical published building-services arrangement. Not a Crossrail installation, measured airflow, or smoke operating mode.',
+    variants:[{id:'section',label:'Draw-through unit',title:'Follow air and separate the condensate path',
+      description:'Trace angled filtration, then heating and cooling coils, then the supply fan. Condensate drains separately beneath the cooling coil.',
+      component:'station-hvac',nodes:['Angled filters','Heating coil','Cooling coil','Supply fan'],sources:['N-TRANE-SECTION'],
+      motion:true,animation:{label:'Supply air through four sections',steps:[
+        {at:0,label:'Inlet',description:'The illustrated air path enters upstream of the filter bank.'},
+        {at:1/3,label:'After filtration',description:'Air reaches the coil bank after passing the angled filters.'},
+        {at:2/3,label:'After both coils',description:'Air leaves the coil bank; liquid from the cooling coil takes a separate path.'},
+        {at:1,label:'Supply outlet',description:'The downstream direct-drive fan draws through the upstream sections.'}
+      ]}
+    }]
+  },
   "platform-interface": {
     "label": "Platform & boarding edge",
     "title": "Locate the boundary, then follow the mechanism",
@@ -576,11 +609,14 @@ export function applyStationPlatformCatalog(SOURCES,CONCEPTS){
 export function applyStationPlatformConfig({SYSTEMS,NEW_VIEWS,PART_VIEWS,PART_VARIANTS,PART_CONTEXTS,PART_VIEW_VARIANTS,PART_RELATIONS}){
   Object.assign(NEW_VIEWS,STATION_PLATFORM_VIEW_DATA);
   const station=SYSTEMS.find(x=>x.id==='station');
+  for(const id of ['edge-screen-study','air-handler-section'])if(station&&!station.views.includes(id))station.views.push(id);
   if(station)station.parts=[...new Set([...station.parts,...STATION_PLATFORM_CONCEPTS.map(x=>x.id)])];
   for(const item of STATION_PLATFORM_CONCEPTS){PART_VIEWS[item.id]='station';PART_VARIANTS[item.id]='passenger';}
   const contexts={
     ...Object.fromEntries(STATION_PLATFORM_CONCEPTS.map(x=>[x.id,{station:['all','passenger','equipment']}])),
-    'platform-screen-door':{station:['all','passenger','equipment'],'platform-interface':['open-platform','platform-doors','interspace','platform-end']},
+    'platform-screen-door':{station:['all','passenger','equipment'],'platform-interface':['open-platform','platform-doors','interspace','platform-end'],'edge-screen-study':['platform','section']},
+    'station-hvac':{'air-handler-section':['section']},
+    'hvac-air-handler':{'air-handler-section':['section']},
     'platform-door-drive':{'platform-interface':['open-platform','platform-doors','interspace','platform-end']},
     'platform-door-proof':{'platform-interface':['open-platform','platform-doors','interspace','platform-end']},
     'platform-intrusion':{'platform-interface':['open-platform','platform-end']},

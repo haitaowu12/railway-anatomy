@@ -1,6 +1,14 @@
+import { buildEKEUDamper } from './ek-eu-damper.js';
+import { buildStationLiftReference } from './station-lift-reference.js';
+import { buildTractionTransformerReference } from './traction-transformer-reference.js';
+import { buildTrailerBogie } from './trailer-bogie.js';
 import { buildElectrificationView } from './electrification-models.js';
 // Original geometry: qualitative mechanisms, fictional records and interfaces.
 export const STUDY_CAMERAS = {
+  'ek-eu-damper':{camera:[6.4,4.1,8.6],target:[.32,1.4,0],distance:11,groundY:-.25},
+  'station-lift-reference':{camera:[3.0,2.0,7.5],target:[-1.0,1.25,.9],distance:7.2,groundY:-.25},
+  'cast-coil-transformer':{camera:[7.9,6.1,10.6],target:[0,1.55,0],distance:13.6,groundY:-.20},
+  'trailer-bogie':{camera:[8.8,6.7,10.2],target:[0,1.4,0],distance:18},
   electrification:{camera:[24,20,29],target:[0,1.7,0],distance:44},
   adhesion:{camera:[11,9,14],target:[0,1.5,0],distance:25},
   'infrastructure-care':{camera:[20,17,23],target:[0,.5,0],distance:37,groundY:-1.8},
@@ -12,6 +20,10 @@ export const STUDY_CAMERAS = {
 
 export function buildStudyView(id,api){
   if(!STUDY_CAMERAS[id])return null;
+  if(id==='ek-eu-damper')return buildEKEUDamper(api);
+  if(id==='station-lift-reference')return buildStationLiftReference(api);
+  if(id==='cast-coil-transformer')return buildTractionTransformerReference(api);
+  if(id==='trailer-bogie')return buildTrailerBogie(api);
   if(id==='electrification')return buildElectrificationView(api);
   const {THREE,M,mat,startModel,group,part,mesh,box,cylinder,tube,shell,explode,registerAnimator}=api;
   const root=startModel(id),updates=[];

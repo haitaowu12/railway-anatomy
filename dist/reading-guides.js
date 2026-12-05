@@ -35,6 +35,28 @@ READING_GUIDES.push({id:'turnout-wheels',tour:'turnout-wheels',title:'Follow bot
 
 Object.assign(READING_GUIDES.find(g=>g.id==='infrastructure-work'),{view:'infrastructure-assets',component:'route-formation'});
 
-READING_GUIDES.find(g=>g.id==='turnout-wheels').sections.find(s=>s.heading==='Separate support from guidance').sources.push('TW05');
+READING_GUIDES.find(g=>g.id==='turnout-wheels').sections.find(s=>s.heading==='Separate support from guidance').sources.push('TW05','N-CROSS','N-CONTACT');
 READING_GUIDES.find(g=>g.id==='turnout-wheels').sections.find(s=>s.heading==='Recognise different crossing families').sources.push('TW04');
-READING_GUIDES.find(g=>g.id==='turnout-wheels').sources.push('TW04','TW05');
+READING_GUIDES.find(g=>g.id==='turnout-wheels').sources.push('TW04','TW05','N-CROSS','N-CONTACT');
+
+// Curated readings start with a learner question and point to a specific example
+// or section. Product-family sources remain in the source directory for provenance.
+const picks=[
+  {source:'RDX01',question:'How can the indication differ from the actual point position?',lookFor:'Start with the report summary. Identify the three distinct observations: physical position, returned indication and the protecting signal. Compare those with the three linked steps in the model.'},
+  {source:'RDX02',question:'What does detection tell us about the condition of the track hardware?',lookFor:'Read “The derailment and the subsequent response”. Compare the physical integrity of the linked rails with what the live detection indicated. This case uses a different mechanical arrangement from the cutaway.'},
+  {source:'RDX03',question:'What does an ETCS braking curve actually control?',lookFor:'Read the opening explanation, then find the Emergency Brake Deceleration (EBD) curve in the linked guide. Separate the supervisory prediction from the train equipment that applies braking.'},
+  {source:'RDX04',question:'Why treat the wheel and rail as one interface when investigating noise?',lookFor:'Read “Top of rail friction modifiers”. Compare changing the contact conditions with rail grinding, which changes the condition of the running surface.'},
+  {source:'RDX05',question:'Which passenger functions share an emergency power dependency?',lookFor:'Read section 1.3, “Power failure and passenger evacuation”. Group the affected equipment by lighting, doors and communications, then compare that list with the dependencies in the station and train views.'}
+];
+const pickIds={
+  'track-point-machine':[0,1],'track-point-detection':[0,1],interlocking:[0],
+  'track-turnout':[1,3],'track-wheelset':[3],'track-check-rail':[1,3],
+  'etcs-onboard':[2],brakes:[2],'platform-screen-door':[4],doors:[4],'vehicle-battery':[4]
+};
+export const readingPicksFor=id=>(pickIds[id]||[]).map(i=>picks[i]);
+export function readingPicksMarkup(entries,sources,esc){
+  const refs=entries.map(p=>[p,sources.get(p.source)]).filter(([,source])=>source);
+  return refs.length?`<aside class="reading-picks"><h3>Read to answer</h3><ul>${refs.map(([pick,source])=>`<li><strong>${esc(pick.question)}</strong><p>${esc(pick.lookFor)}</p><a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.publisher)}: ${esc(source.title)} ↗</a></li>`).join('')}</ul></aside>`:'';
+}
+READING_GUIDES.find(g=>g.id==='point-machine').readingPicks=readingPicksFor('track-point-machine');
+READING_GUIDES.find(g=>g.id==='turnout-wheels').readingPicks=readingPicksFor('track-turnout');

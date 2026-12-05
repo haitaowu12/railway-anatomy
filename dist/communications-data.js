@@ -1,6 +1,7 @@
 // Public sources and original teaching arrangements only. No operator layout,
 // address plan, security configuration or project interface is reproduced.
 export const COMMUNICATIONS_SOURCES = [
+  {id:'N-VX-5310118',title:'VX IT 5310.118 cabinet technical views, pp. 1–2',publisher:'Rittal',url:'https://www.rittal.com/imf/none/3_9121/5310118_Technical_details_EN/',description:'Compare the vented front and split rear doors, roof entry and two mounting levels in the drawing.',scope:'Exact enclosure variant; no installed equipment or customer routing.'},
   {
     "id": "CM01",
     "title": "Electrical SCADA Interface Requirements — TS 03865",
@@ -230,6 +231,9 @@ export const COMMUNICATION_TOPOLOGIES = {
     N('display','Passenger display','Vehicle A','passenger-info','Passenger output'),N('camera','Onboard camera','Vehicle A','cctv','Video source'),N('consistA','Consist network A','Vehicle equipment space','train-network','Local connectivity'),N('gatewayA','Backbone interface A','Consist boundary','onboard-ethernet-gateway','Inter-consist interface'),N('gatewayB','Backbone interface B','Adjacent consist','onboard-ethernet-gateway','Inter-consist interface'),N('consistB','Consist network B','Adjacent vehicle','train-network','Local connectivity')
   ],[E('consistA','display','Display information'),E('camera','consistA','Video stream'),E('consistA','gatewayA','Consist traffic','both'),E('gatewayA','gatewayB','Train backbone','both'),E('gatewayB','consistB','Consist traffic','both')]),
 };
+for(const id of ['rack-front','rack-rear'])COMMUNICATION_TOPOLOGIES['communications-network/'+id]=T('Cabinet fit and dependencies','Illustrative rack payload, not an OEM equipment list.',[
+  N('entry','Top entry','Cabinet roof','telecom-rack','Cable access'),N('patch','Patch panel','Front mounting level','fiber-patch-panel','Passive termination'),N('switch','Access switch','Front mounting level','network-switch','Active equipment'),N('power','Power chassis','Lower cabinet','communications-power','Supply dependency')
+],[E('entry','patch','Incoming cable','both'),E('patch','switch','Short equipment lead','both'),E('power','switch','Equipment supply')]);
 const scadaTopology=quality=>T('A selected plant interface: request, local control and evidence',quality?'The interrupted supervisory path leaves a last-known display; it does not establish the current field condition. The local plant has its own control responsibility.':'A building-plant damper illustrates input and output signals. Its local controller decides whether to act; the supervisory system sends requests and receives indications.',[
   N('plant','Building-plant actuator and contact','Local plant','bas-actuator','Physical equipment'),N('input','Input module','Field cabinet','scada-input-module','Acquired indication'),N('output','Output module','Field cabinet','scada-output-module','Request interface'),N('local-control','Local plant controller','Local plant','local-plant-controller','Own logic / permitted response'),N('rtu','PLC / RTU','Field cabinet','scada-rtu','Local acquisition / communications'),N('gateway','Gateway / network','Station / wayside','scada-gateway','Field-to-head-end interface'),N('head','Application / history','Head end','scada-head-end','Processing and record'),N('hmi','HMI','Control centre','station-scada','Supervisory role')
 ],[E('plant','input','Position indication'),E('input','rtu','Input value'),E('rtu','gateway',quality?'Unavailable / last known':'Points and quality'),E('gateway','head','Received information'),E('head','hmi','Value, state and quality'),E('hmi','head','Operator request'),E('head','gateway','Control message'),E('gateway','rtu',quality?'Request delivery unavailable':'Request'),E('rtu','output','Output selection'),E('output','local-control','Request to local control boundary'),E('local-control','plant','Permitted equipment action; separate from supervision')]);
@@ -259,6 +263,15 @@ const W=(label,title,component,level,variants,extra={})=>({label,title,component
 export const COMMUNICATIONS_VIEW_DATA = {
   'communications-network':W('Network equipment','Open the passive, active and power assemblies','telecom-rack','Assembly',[
     V('communications-network','station','Station rack','Separate fibre termination from switching and routing','Open the enclosure, then separate the patch tray, optical module, switch board, router and UPS cassette. Each remains a different dependency in Connections.',['Fibre panel','Transceiver','Switch / router','Power'],['CM04','F20','F19'],'telecom-rack'),
+    ...['front','rear'].map(side=>V('communications-network','rack-'+side,side==='front'?'VX IT · Front':'VX IT · Rear',
+      side==='front'?'One door, front equipment mounts':'Two rear doors, separate cable route',
+      side==='front'?'Open the single vented front door to see the mounting level and illustrative equipment.':'Open the split rear doors to compare the rear mounting level, roof entry and illustrative cable routes.',
+      side==='front'?['Front grille','Handle','42U mounting level']:['Split rear leaves','Rear mounting level','Roof entry'],
+      ['N-VX-5310118'],'telecom-rack',true,animation(side==='front'?'Front-door opening':'Rear-door opening',[
+        [0,'Closed','The vented enclosure is closed.'],
+        [.47,side==='front'?'Door in motion':'Leaves in motion','The leaf swings on its fixed hinge. The cabinet and equipment stay in place.'],
+        [1,'Open',side==='front'?'The front mounting level is visible.':'Both rear leaves are open to the rear mounting level.']
+      ]))),
     V('communications-network','onboard','Onboard network','Relate local devices to the train backbone','Rugged onboard modules and vehicle sections replace the station rack. The backbone links consist interfaces while the display and camera connect to a local network.',['End device','Consist','Backbone interface','Next consist'],['CM03','CM07'],'onboard-ethernet-gateway'),
   ]),
   'communications-scada':W('SCADA interfaces','Separate the field condition, request and returned indication','scada-rtu','Subsystem',[

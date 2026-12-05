@@ -57,10 +57,10 @@ export function applyMotionGuides(views){
   for(const variant of wash.variants){
     if(!['wash','mobile'].includes(variant.id)){variant.motion=false;continue;}
     const mobile=variant.id==='mobile';variant.motion=true;
-    variant.animation={label:mobile?'Moving gantry around a stationary vehicle':'Vehicle moving through fixed brushes',duration:14,loop:true,steps:[
-      {at:0,label:'Starting position',description:mobile?'The vehicle stays in place; the brush gantry begins at one end.':'The brush portal stays in place; the vehicle begins its illustrative movement.'},
+    variant.animation={label:mobile?'Side gantries beside a stationary vehicle':'Vehicle moving through fixed brushes',duration:14,loop:true,steps:[
+      {at:0,label:'Starting position',description:mobile?'The vehicle stays in place; the side gantries begin at one end.':'The brush portal stays in place; the vehicle begins its illustrative movement.'},
       {at:.25,label:'Relative movement',description:'The brushes rotate while the selected moving assembly travels. Water collection and treatment are separate equipment.'},
-      {at:.5,label:'Other end',description:mobile?'The gantry reaches the other end of the illustrated sweep; the train has not moved.':'The train reaches the other end of the illustrated travel; the portal has not moved.'},
+      {at:.5,label:'Other end',description:mobile?'Both gantries reach the other end of the illustrated sweep; the train has not moved.':'The train reaches the other end of the illustrated travel; the portal has not moved.'},
       {at:.75,label:'Return sweep',description:'The moving assembly returns while the brushes continue to rotate.'},
       {at:1,label:'Cycle complete',description:'The illustration returns to its starting geometry. Inspect the brushes, drain, pumps and tanks separately.'},
     ]};
@@ -92,12 +92,80 @@ export function applyMotionGuides(views){
       step(1,'Follow the indication',incomplete||missing?'Neither end is indicated. Follow the missing B input to the interlocking.':'B is indicated. Follow this input to the interlocking, alongside the other route conditions.')
     ],12);
   }
-  enable('crossing','frog','Wheel support and flange guidance at a crossing',[
-    step(0,'Approach','The wheelset starts before the crossing region and rolls along the selected through alignment.'),
-    step(.35,'Entering the crossing','Inspect the running surface, intersecting flangeway and the wheel on the opposite rail.'),
-    step(.5,'Crossing region','The tread and wheel-back cues identify different contact relationships around the fixed crossing and check rail.'),
-    step(.75,'Leaving the crossing','The wheelset continues on the same selected rail pair.'),
-    step(1,'Passage complete','The wheelset has passed the fixed crossing. Compare tread support at the crossing with flange guidance at the opposite check rail.')
+  for(const id of ['short','long'])enable('depot-train-fit',id,'Follow the train into the inspection hall',[
+    step(0,'On the approach','The same illustrative two-car train approaches an open portal.'),
+    step(.45,'Through the portal','The wheelsets stay on one continuous rail pair while the building and pit remain fixed.'),
+    step(.84,'Check the leading axle',id==='short'?'The amber marker identifies the leading axle outside the pit. The blue marker identifies the rear axle.':'Both blue axle markers fall inside the longer working pit.'),
+    step(1,'Compare pit coverage','Use the other hall option to check the same stop position against a different building and pit length.')
+  ],11);
+  enable('jm-axial-fan','long-case','From fixed shell to axial flow',[
+    step(0,'Enclosed fan','Look through the mounting flange into the casing. The motor sits behind the impeller.'),
+    step(.24,'Reveal the supports','The section hides half the shell. Four fixed arms hold the motor housing; the external terminal box connects to the stationary motor.'),
+    step(.45,'The impeller turns','The shaft, hub and blades rotate together. The terminal box, casing, motor housing and support arms stay fixed.'),
+    step(.70,'Follow air through the fan','The blue arrows travel along the axis, between the hub and casing. They explain through-flow, not speed or pressure.'),
+    step(1,'Back to the exterior','The section closes. The adjoining duct, damper and silencer belong to the wider system.')
+  ],11);
+  enable('ek-eu-damper','equipment','One blade, one fixed case',[
+    step(0,'Open equipment view','The broad blade sits along the opening. The rectangular case and covered side actuator remain fixed.'),
+    step(.27,'Watch the blade turn','One plate rotates across the case about a horizontal axis. No linkage or control timing is represented.'),
+    step(.55,'Blade across the opening','The single blade is face-on. Its thick outer case is a different part.'),
+    step(1,'Read the open cross-section','The blade returns along the case. Use Duct section for the separate airflow explanation.')
+  ],12);
+  enable('ek-eu-damper','air-path','An open path, then a closed face',[
+    step(0,'Face across the duct','The blade covers the main path. Leakage is a separate property, not shown.'),
+    step(.28,'The blade turns','This is a position comparison. The illustration does not measure airflow during the move.'),
+    step(.55,'Read the open passage','The blue marks indicate passage above and below the aligned blade, not flow rate or pressure loss.'),
+    step(.77,'The main passage closes','The blue path is no longer drawn. This does not imply zero leakage.'),
+    step(1,'Compare the closed face','The blade stands across the duct again. The outside case has not moved.')
+  ],12);
+  enable('station-lift-reference','section','Street to platform',[
+    step(0,'Wait at street level','The car is aligned with the lower floor. Look for the metal sill at the threshold.'),
+    step(.19,'Open a level path','Both sets of doors clear the opening. The floor of the car sits level with the landing.'),
+    step(.36,'Close before travel','The passenger marker is inside. Both sets of doors close before the car rises.'),
+    step(.58,'Between landings','The passenger and car rise together. Both landings remain fixed and closed.'),
+    step(.86,'Arrive at platform level','The car stops level before the upper doorway opens. The lower doorway remains closed.'),
+    step(1,'Continue to the platform','The blue marker crosses the threshold at the upper landing. The adjacent stairs serve a different route.')
+  ],14);
+  enable('cast-coil-transformer','district','From AC supply to DC return',[
+    step(0,'Incoming AC','Start at the amber incoming supply on the left. The AC marker oscillates in its own segment; it does not travel through the transformer.'),
+    step(.19,'Magnetic coupling','The violet rings represent a changing magnetic field. The two windings are not electrically connected.'),
+    step(.42,'AC enters the rectifier','The secondary has an AC output of its own. The second amber path ends at the rectifier.'),
+    step(.65,'DC feeds the train','The orange route follows the positive feeder and load. It is a separate circuit from the AC side.'),
+    step(.86,'Return by the running rails','The blue route traces the DC return from the load to the negative bus. This running-rail example is not a wiring map for the photographed equipment.')
+  ],15);
+  enable('rectifier-cabinet','integrated','Enclosure, cooling and separate compartments',[
+    step(0,'Vented leaves closed','The fixed enclosure surrounds the assembly. Its vent openings are visible.'),
+    step(.34,'Upper and lower bays','Both virtual leaves open. The diode and cooling block is above the distinct lower disconnect compartment.'),
+    step(.60,'Air rises past the fins','Blue markers illustrate natural convection beside the fins. No air rate or temperature is modelled.'),
+    step(.80,'Trace the conductor region','Copper members are distinct from the fins. The ideal bridge is a separate explanation, not a wiring guide.'),
+    step(1,'Return to exterior','The virtual leaves close and the internal equipment stays still.')
+  ],13);
+  enable('trailer-bogie','trailer','Two stages between the wheels and body',[
+    step(0,'Two wheelsets at rest','Look between the wheels for the inboard axleboxes. The lower pads are an illustrative stand, not running track.'),
+    step(.32,'One wheelset rises','The two wheels move together. The swing arms pivot and the laminated rubber springs change height between axlebox guidance and frame.'),
+    step(.57,'The frame moves less','The welded frame rises and pitches. The air springs span from the frame to the body section, which moves less in this illustration.'),
+    step(.74,'A separate longitudinal path','The amber marker identifies the centre pin and buffer. It transfers fore-and-aft forces; the air springs carry vertical load.'),
+    step(1,'Back on level pads','Both wheelsets return to level. The discs travel with the axles and the caliper carriers stay attached to the frame.')
+  ],13);
+  enable('axle-disc-brake','wzt','Opposed pads on an axle disc',[
+    step(0,'Running gaps','Each pad starts clear of its own disc face. The caliper is mounted to the fixed bracket.'),
+    step(.16,'Pads approach','The pads move towards the disc from opposite sides. The disc does not move sideways.'),
+    step(.4,'Both faces contact','Both pads reach the friction band. The amber witnesses mark contact, not braking force.'),
+    step(.88,'Pads withdraw','Both pads move outward. The disc, axle and fixed attachment remain in place.'),
+    step(1,'Gaps restored','The two gaps are open again. Orbit to see the difference between the disc hub and the fixed caliper mount.')
+  ],10);
+  enable('secondary-suspension','section','Air support and alternate support',[
+    step(0,'Air supports the cover','The cover is held above the rim. The gap below the internal bump stop is open.'),
+    step(.4,'Cover settles','The cover and stop descend together; the bellows folds between them and the stationary rim.'),
+    step(.8,'Stop meets the rim','The stop contacts the rim. The load now reaches the rim through the bumper instead of the air.'),
+    step(1,'Same lower spring','The lower elastomer remains between the rim and bogie in both conditions.')
+  ],9);
+  enable('crossing','frog','How both wheels cross the gap',[
+    step(0,'Approach','Both treads start on ordinary running rails. Follow the crossing-side wheel from left to right.'),
+    step(.41,'Wing rail','The crossing-side tread rides the wing, while the other tread stays on its running rail. Amber marks the separate lateral guidance surface.'),
+    step(.52,'Shared support','At this illustrated position the same crossing-side tread sits over wing and nose. The two blue marks show usable surfaces, not a load split.'),
+    step(.64,'Crossing nose','The crossing-side contact continues on the nose. The opposite running rail still supports the other wheel.'),
+    step(1,'Beyond the crossing','Both treads have returned to ordinary running rails. The transfer region varies with wheel and crossing shape.')
   ],12);
   enable('train-detection','track-circuit','Wheelset shunt and track-circuit indication',[
     step(0,'Section clear','Both illustrated axles are outside the section. The relay is shown energized in this simplified unfailed circuit.'),
@@ -114,6 +182,13 @@ export function applyMotionGuides(views){
     step(.72,'First exit','One axle has passed the exit head. Entries remain two, exits become one and one axle remains.'),
     step(.86,'Counts balanced','Two entries and two exits leave a zero difference in this unfailed example. The cumulative counts remain visible.'),
     step(1,'Passage complete','A zero difference supports a clear indication only while the counting system remains valid. Faults and recovery require separate checks.')
+  ],14);
+  enable('train-detection','axle-counter-stopped','Compare counts when the second axle stays inside',[
+    step(0,'Before entry','No axle is inside the section in this teaching example.'),
+    step(.18,'First entry','The entry head sees the leading axle. The section is occupied.'),
+    step(.32,'Both inside','Two entered, none exited; both axles remain.'),
+    step(.72,'First exit','The front axle has crossed the exit head. One remains inside.'),
+    step(1,'Stopped inside','Two entries, one exit. The zero-count clear condition is not met. Compare this with the complete pass.')
   ],14);
   enable('train-detection','balise','A passing reference followed by odometry',[
     step(0,'Before the reference','The onboard reader approaches the track-mounted transponder. A balise is not a continuously broadcasting track-occupancy detector.'),
@@ -136,6 +211,19 @@ export function applyMotionGuides(views){
     step(.85,'Continue the same lift','Every saddle follows the same illustrated displacement. Columns and bogies stay fixed.'),
     step(1,'Raised endpoint','The saddles support the raised body while the bogies remain on the rail. Their coordinated movement keeps the illustrated body level.')
   ],12);
+  enable('railway','movement','Two trains, three station stops',[
+    step(0,'Outer platforms','The two trains wait on separate tracks at opposite ends.'),
+    step(.24,'Between stops','Both trains travel towards the middle station.'),
+    step(.50,'Middle platform','Both trains stop alongside the middle platform.'),
+    step(.73,'Next station','Each train leaves the middle platform towards the opposite end.'),
+    step(1,'Outer platforms','Both trains have reached their final platforms. Use Replay to repeat the sequence.')
+  ],16);
+  enable('depot-yard','reception','Arrival on the reception road',[
+    step(0,'On the reception road','The train is already past the yard connection. Follow the highlighted alignment to find its approach.'),
+    step(.38,'Roll forward','The wheelsets turn as the train moves along the straight reception road.'),
+    step(.82,'Stop on the reception road','The train stops before the end of the displayed road. Handover is a separate decision.'),
+    step(1,'Inspect the stopped train','Use the model controls to inspect the reception road and adjacent yard roads.')
+  ],12);
   const latheSteps=[
     step(0,'Supported wheelset','The selected installed axle is aligned over the machine; the adjacent axle remains supported by rail.'),
     step(.15,'Tool approach','The tool carriers approach the wheel-profile region while the vehicle stays in place.'),
@@ -144,6 +232,13 @@ export function applyMotionGuides(views){
     step(1,'Tools withdrawn','The tool carriers withdraw while the wheelset remains supported by the machine.')
   ];
   enable('depot-maintenance','wheel-lathe','Installed wheelset and underfloor lathe',latheSteps,14);
+  enable('depot-workshop','u2000','Fixed bed, driven wheelset, separate measurement',[
+    step(0,'Wheelset at rest','The picture locates a wheelset across two workstations. The base, side heads and panel are fixed.'),
+    step(.25,'Rollers turn','The rollers meet the treads from below. See the pale witness marks move opposite the marked wheel.'),
+    step(.52,'Axle turns in place','Both wheels turn around the same centreline. Neither the bed nor the profile tools move with them.'),
+    step(.82,'Measuring head approaches','The head is separate from the cutters and drive rollers. This stage shows its role, not a machining cycle.'),
+    step(1,'Measurement remains separate','The head withdraws. An actual profile decision requires its own measurement and acceptance criteria.')
+  ],13);
   enable('depot-workshop','lathe','Installed wheelset and underfloor lathe',latheSteps,14);
   for(const id of ['fan','air-handler']){
     const axial=id==='fan';

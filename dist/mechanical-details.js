@@ -4,6 +4,7 @@ export { MECHANICAL_SOURCES } from './mechanical-content.js';
 // mechanical role or interface; decorative repetition is kept out of the tree.
 export function createMechanicalDetails(api) {
   const { THREE, M, mat, group, mesh, box, cylinder, tube, explode, shell } = api;
+  const frameCoat=api.studio?mat(0x374149,.67,.22):M.teal;
   const rubber = mat(0x27383b, .94, .02), insulation = mat(0xc9c6a9, .82, .02);
   const phaseMaterials = [M.copper, mat(0xc89960, .4, .65), mat(0x9f694f, .45, .6)];
   function mark(node, label, { sources = ['MD01'], function: purpose = '', interfaces = [], stage = null, range = null } = {}) {
@@ -76,7 +77,7 @@ export function createMechanicalDetails(api) {
     const primary=[],secondary=[];
     for(const x of [-1.02,1.02])for(const z of [-.99,.99]){
       const springNode=spring(chassis,{at:[x,.76,z],height:.20,turns:detailed?4:3,name:'primary-spring-'+(x<0?'rear':'front')+'-'+(z<0?'far':'near')});primary.push(springNode);
-      box(chassis,[.24,.07,.94],M.teal,[x,.99,z/2]);
+      box(chassis,[.24,.07,.94],frameCoat,[x,.99,z/2]);
     }
     for(const z of [-.55,.55]){
       const g=piece(chassis,'secondary-air-spring-'+(z<0?'far':'near'),'Secondary air spring',[0,1.055,z],{function:'Separates the vehicle body from the bogie frame through an air-spring and emergency-spring arrangement.',interfaces:['Frame lower plate','Body upper plate']});
