@@ -2,6 +2,8 @@ import {detectionPassage} from './detection-passage.js';
 import {representationFor} from './representation-guidance.js';
 import {pointMachineState,pointIndicationDiagram} from './point-machine.js';
 import {createPointPrediction} from './point-learning.js';
+import {createLearningGuide} from './learning-guide-ui.js';
+import {APPLIED_LEARNING_LABS} from './learning-guides.js';
 import {turnoutGuide,turnoutState} from './turnout-journey.js';
 import {systemDiagram,DIAGRAM_VIEWS} from './system-diagrams.js';
 import {createControlInterfaceExplorer} from './control-interfaces-ui.js';
@@ -45,6 +47,20 @@ let depthPanel=null,depthFrame=0,interfaceExplorer=null;
 const pointPrediction=createPointPrediction($('#point-prediction'),{
   onObserve(){seekSequence(1);updatePointState(1);},
   onRestart(){seekSequence(0);updatePointState(0);},
+});
+const learningGuide=createLearningGuide($('#learning-guide'),{
+  play(){if(!reducedMotion.matches)$('#play').click();},
+  seek:action=>seekSequence(action.phase),
+  inspect(action){historyMode='push';selectComponent(action.component);if(!isConnections()){const capability=viewer?.getExplorationCapabilities?.(targetFor(state.component));if(capability?.canExplodeSelected)viewer?.inspectAssembly?.(targetFor(state.component));else if(viewer?.getViewCapabilities?.().cutaway!==false)viewer?.setCutaway(true);state.cutaway=viewer?.getCutaway?.()||false;viewer?.frameSelection?.(targetFor(state.component));state.playing=false;viewer?.setPlaying(false);syncControls();refreshDepthState();}else $('#connections-view').scrollIntoView({block:'nearest'});},
+  variant(action){$(`#scenario-buttons [data-variant="${action.variant}"]`)?.click();},
+  technology(action){const control=$('#propulsion-choice');control.value=action.propulsion;control.dispatchEvent(new Event('change',{bubbles:true}));},
+  experiment(action){state=applyExperiment(state,action.id);render();},
+  study:action=>openDepthStudy(ANATOMY_STUDIES.find(s=>s.id===action.id)),
+  lab:action=>openLearningLab(APPLIED_LEARNING_LABS.find(l=>l.id===action.id)),
+  paths(){if(isConnections()){state.presentation='equipment';render();}renderDepth();depthPanel?.setTab('paths');$('#anatomy-panel').scrollIntoView({block:'start',behavior:'instant'});},
+  tour(action){const i=TOURS.findIndex(t=>t.id===action.id);if(i>=0){state.lesson=i;applyLesson();}},
+  reading:action=>openReference(action.id,true),
+  next(action){const origin=routeState(state);setView(action.id);returnContext=origin;render();},
 });
 const interfaceConceptIds=new Set(CONTROL_INTERFACE_CONCEPTS.map(c=>c.id));
 const hasInterfaceContext=id=>Boolean(getInterfaceContext(id,state.view,state.variant).domain);
@@ -337,6 +353,13 @@ function openDepthStudy(study,step=null){
   if(step?.conceptId)selectStudyStep(study,step);
   depthPanel?.setTab('learn');$('#anatomy-panel')?.scrollIntoView({block:'nearest'});
 }
+function openLearningLab(lab){
+  if(!lab||!VIEWS[lab.view])return;
+  historyMode='push';setView(lab.view);state.workspace=lab.workspace;
+  if(lab.variant&&VIEWS[lab.view].variants?.some(v=>v.id===lab.variant))state.variant=lab.variant;
+  state.presentation='equipment';render(true);selectComponent(lab.conceptId);renderDepth();
+  depthPanel?.openLab(lab.id);$('#learning-labs')?.scrollIntoView({block:'start',behavior:'instant'});
+}
 function selectStudyStep(study,step){
   if(state.studyId!==study.id){openDepthStudy(study,step);return;}
   if(step.view&&VIEWS[step.view]){
@@ -360,7 +383,7 @@ function renderDepth(){
     concept:id=>{historyMode='push';selectComponent(id);},
     connections:()=>{state.presentation='connections';render();},
     study:study=>openDepthStudy(study),studyStep:selectStudyStep,
-    lab:lab=>{if(!lab||!VIEWS[lab.view])return;historyMode='push';setView(lab.view);state.workspace=lab.workspace;if(lab.variant&&VIEWS[lab.view].variants?.some(v=>v.id===lab.variant))state.variant=lab.variant;render(true);selectComponent(lab.conceptId);depthPanel?.setTab('learn');$('#anatomy-panel').scrollIntoView({block:'start',behavior:'instant'});},
+    lab:openLearningLab,
     studyChoice:id=>{const study=ANATOMY_STUDIES.find(s=>s.id===id);if(study)openDepthStudy(study);}
   });
   depthPanel.render({inspection:viewer?.getInspectionState?.(),exploration:viewer?.getExplorationState?.(),state,parts,sourceChips,hasConnections:Boolean(currentTopology()||electricalStudy(state.view))});
@@ -369,6 +392,7 @@ function tourNavigationMarkup(id='tour-select'){
   return `<label for="${id}">Guided tour</label><select id="${id}" data-tour-select>${TOURS.map((t,i)=>`<option value="${i}" ${state.lesson===i?'selected':''}>${lessonAnswers[t.id]?'✓ ':''}${safe(t.label)}</option>`).join('')}</select><span>${Object.keys(lessonAnswers).length} of ${TOURS.length} checked</span>`;
 }
 function renderNavigation(){
+  if(isInterfacePage()||isProcessPage()||state.page==='reference'){learningGuide.update({...state,active:false});pointPrediction.update({active:false,phase:0,variant:state.variant});$('#point-prediction-extra').hidden=true;}
   const contentTarget=isInterfacePage()?'#interfaces-page':isProcessPage()?'#processes-page':state.page==='reference'?'#reference-page':'#explorer-page';
   const skip=$('.skip');skip.setAttribute('href',contentTarget);skip.dataset.contentTarget=contentTarget;skip.textContent=isInterfacePage()?'Skip to control interfaces':isProcessPage()?'Skip to people and processes':state.page==='reference'?'Skip to the field guide':'Skip to the explorer';
   $$('.main-nav [data-page]').forEach(b=>{if(b.dataset.page===(state.page==='people'?'processes':state.page))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -484,6 +508,7 @@ function updateMotionGuide(){
   if(isPhysicalJourney()&&!viewer)return;
   const guide=canAnimateState()?guideForState():null,phase=viewer?.getPhase?.()||0;
   const fraction=phaseFraction(phase);
+  renderLearningGuide(fraction);
   const playing=viewer?.getPlaying?.()||false,stopped=state.playing&&!playing;
   if(isPointJourney()&&state.view==='switch-drive'){state.pointPhase=fraction;updatePointState(fraction);if(stopped)writeHash();}
   if(isTurnoutJourney()){state.turnoutPhase=fraction;updateTurnoutState(fraction);if(stopped)writeHash();}
@@ -523,6 +548,11 @@ function updateMotionGuide(){
   if($('#motion-next'))$('#motion-next').disabled=fraction>=1;
   if(isConnections()&&currentTopology())updateTopologyStep(steps[index],`${key}/${index}`);
   if(electricalStudy(state.view))updateElectricalDiagram($('#connections-view'),state.view,fraction);
+}
+function renderLearningGuide(fraction=phaseFraction(viewer?.getPhase?.()||0)){
+  const observation=isConnections()?currentTopology()?.result:['system','substation','guideway','vehicle','bogie','control','communications','electrification'].includes(state.view)?flowFor().description:null;
+  learningGuide.update({...state,active:!isInterfacePage()&&!isProcessPage()&&state.page!=='reference',phase:fraction,animation:guideForState(),canAnimate:Boolean(viewer)&&canAnimateState(),playing:viewer?.getPlaying?.()||false,reducedMotion:reducedMotion.matches,showObservation:!isPhysicalJourney(),observation,availableVariants:$$('#scenario-buttons [data-variant]').filter(b=>!b.hidden).map(b=>b.dataset.variant)});
+  if(!$('#learning-guide').hidden&&learningGuide.getState()?.play)for(const button of $$('#quick-play,#diagram-quick-play'))button.hidden=true;
 }
 function seekSequence(fraction){if(!canAnimateState())return;if(electricalStudy(state.view)&&!isConnections()){state.presentation='connections';render();}state.playing=false;viewer?.setPlaying(false);viewer?.setPhase(Math.max(0,Math.min(1,fraction))*5);syncControls();updateLabels();if(isPhysicalJourney()){if(isTurnoutJourney())state.turnoutPhase=Math.max(0,Math.min(1,fraction));else state.pointPhase=Math.max(0,Math.min(1,fraction));writeHash();updateMotionGuide();}}
 function stepSequence(direction){const guide=guideForState(),fraction=phaseFraction(viewer?.getPhase?.()||0),steps=guide?.steps||[];
@@ -571,6 +601,7 @@ function openTurnoutChapter(chapter){
 }
 function renderPointJourney(){
   pointPrediction.update({active:isPointJourney()&&state.view==='switch-drive',phase:state.pointPhase||0,variant:state.variant});
+  $('#point-prediction-extra').hidden=!(isPointJourney()&&state.view==='switch-drive');
   if(isTurnoutJourney()){renderTurnoutJourney();return;}
   const active=isPointJourney(),physical=state.view==='switch-drive';
   $('#point-journey').hidden=!active;$('#point-current').hidden=!active||!physical;$('#point-state').hidden=!active||!physical;

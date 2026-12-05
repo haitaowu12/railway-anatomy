@@ -100,5 +100,5 @@ export function createDepthPanel(host,actions){
   else if(input.id==='point-example'){pointScenario=input.value;renderPaths();$('#point-example')?.focus({preventScroll:true});}
   else if(input.dataset.depthReviewed){reviewed[input.dataset.depthReviewed]=input.checked;try{localStorage.setItem('railway-anatomy-studies-v1',JSON.stringify(reviewed));}catch{}}
  });
- return {render(next){context=next;host.hidden=!next.inspection||next.state.view==='railway'||next.state.page==='learn';if(host.hidden)return;renderTree();renderSelected();renderPaths();renderStudy();labs.render(next);setTab(tab);},setTab};
+ return {render(next){context=next;host.hidden=!next.inspection||next.state.view==='railway'||next.state.page==='learn';if(host.hidden)return;renderTree();renderSelected();renderPaths();renderStudy();labs.render(next);setTab(tab);},setTab,openLab(id){if(!labs.choose(id))return false;setTab('learn');return true;}};
 }

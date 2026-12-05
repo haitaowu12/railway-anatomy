@@ -46,5 +46,10 @@ export function createLearningLabs(host,actions){
  host.addEventListener('input',event=>{const control=event.target.dataset.labControl,lab=current();if(!control||!lab)return;const spec=lab.controls.find(c=>c.id===control);values(lab)[control]=spec.type==='range'?Number(event.target.value):event.target.value;results();});
  host.addEventListener('change',event=>{if(event.target.id==='learning-lab'){chosen=event.target.value;render(context);}});
  host.addEventListener('click',event=>{const button=event.target.closest('[data-lab-locate]');if(!button)return;event.preventDefault();event.stopPropagation();actions.locate(current());});
- return {render};
+ return {render,choose(id){
+  if(!context)return false;
+  const workspace=workspaceFor(context.state.view,context.state.domain,context.state.workspace),lab=LEARNING_LABS.find(l=>l.id===id);
+  if(!lab||lab.view!==context.state.view&&lab.workspace!==workspace?.id)return false;
+  chosen=id;lastView=context.state.view;render(context);host.querySelector('#learning-lab').focus({preventScroll:true});return true;
+ }};
 }

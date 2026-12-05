@@ -46,12 +46,13 @@ export function controlInterfacesMarkup(input={}){
       <label for="ci-scenario">Compare an information condition<select id="ci-scenario" data-ci-field="scenario" aria-label="Compare an information condition">${CONTROL_SCENARIOS.map(v=>`<option value="${v.id}" ${s.scenario===v.id?'selected':''}>${esc(v.label)}</option>`).join('')}</select></label>
     </div>
     <div class="ci-pattern-note"><details class="ci-pattern-explanation"><summary>About this pattern${Object.keys(s.connections).length?' · customized':''}</summary><p>${esc(m.architecture.description)} ${Object.keys(s.connections).length?'Individual connections have been customized.':''}</p></details><button type="button" data-ci-action="reset-pattern">Reset this pattern</button></div>
+    <div class="ci-observe-actions" role="group" aria-label="Observe this information path"><button type="button" data-ci-action="previous" ${s.step===0?'disabled':''}>Previous step</button><button type="button" data-ci-action="play" aria-pressed="false">Play: ${s.trace==='request'?'request and feedback':'field indication'}</button><button type="button" data-ci-action="next" ${s.step===4?'disabled':''}>${s.step<4?'Step: '+esc(m.steps[s.step+1].label):'Final step'}</button><button type="button" data-ci-action="compare">Compare: ${esc(CONTROL_SCENARIOS[(CONTROL_SCENARIOS.findIndex(x=>x.id===s.scenario)+1)%CONTROL_SCENARIOS.length].label)}</button></div>
     <div class="ci-diagram-card">${controlInterfaceDiagram(m)}<div class="ci-status-row"><p><span>Native supervision</span><strong>${esc(m.remoteQuality)}</strong></p><p><span>Common-display command</span><strong>${esc(m.commandState)}</strong></p></div></div>
     <p class="ci-boundary"><strong>Responsibility boundary</strong> ${esc(d.boundary)}</p>
     <section class="ci-trace" aria-labelledby="ci-trace-title"><header><div><p class="eyebrow">Follow one information chain</p><h3 id="ci-trace-title">${s.trace==='request'?'Request is not completion':'Observation is not the whole system'}</h3></div><div class="ci-trace-toggle" aria-label="Information trace"><button type="button" data-ci-trace="indication" aria-pressed="${s.trace==='indication'}">Indication</button><button type="button" data-ci-trace="request" aria-pressed="${s.trace==='request'}">Request & feedback</button></div></header>
       <ol class="ci-trace-steps">${m.steps.map((step,i)=>`<li><button type="button" data-ci-step="${i}" ${s.step===i?'aria-current="step"':''}><span>${i+1}</span>${esc(step.label)}</button></li>`).join('')}</ol>
       <div class="ci-trace-current" aria-live="polite" aria-atomic="true"><strong>${s.step+1}. ${esc(m.active.label)}</strong><p>${esc(m.active.text)}</p></div>
-      <div class="ci-trace-controls"><button type="button" data-ci-action="previous" ${s.step===0?'disabled':''}>Previous step</button><button type="button" data-ci-action="play" aria-pressed="false">Play trace</button><button type="button" data-ci-action="next" ${s.step===4?'disabled':''}>Next step</button><span>Follow the message from source to display.</span></div>
+      <p>Each numbered state is available without playback. A stage describes information at that point in the selected chain.</p>
     </section>
     <div class="ci-responsibilities"><section><h3>What is monitored?</h3><ul>${d.monitor.map(v=>`<li>${esc(v)}</li>`).join('')}</ul><p><strong>Example point:</strong> ${esc(d.examplePoint)} · ${esc(d.pointType)} · ${esc(d.unit)}.</p></section><section><h3>Where is control performed?</h3><p><strong>${esc(d.local)}</strong></p><p>${esc(d.localAction)}</p><p>${d.nativeRequest||d.request?`Native application function: ${esc((d.nativeRequest||d.request).toLowerCase())}.`:'The selected common integration exposes no control output; the native subsystem retains its designed functions.'}</p></section><section><h3>What does communication loss mean?</h3><p>${esc(d.loss)}</p><p>A stale value retains its last observation time. It must not silently become a new normal indication.</p></section></div>
     <details class="ci-contract"><summary>Read the message and interface details</summary><dl><dt>Origin and owner</dt><dd>${esc(d.local)}</dd><dt>Native recipient</dt><dd>${esc(d.supervisor)}</dd><dt>Optional common recipient</dt><dd>${esc(modeLabel[mode])}${mode==='absent'?' — no points or requests exchanged.':' — only named points; not every internal value.'}</dd><dt>Information direction</dt><dd>Physical/source condition → acquisition → native supervision → selected common presentation, if included.</dd><dt>Request direction</dt><dd>${mode==='supervisory'?`Authorized common request → native/function interface → local decision. ${esc(d.request)}.`:'No request from the common view in this configuration.'}</dd><dt>Point meaning</dt><dd>${esc(d.examplePoint)}; ${esc(d.pointType)}; ${esc(d.unit)}. Specify the asset, location and source instead of relying on a screen label alone.</dd><dt>Quality and time</dt><dd>Distinguish current, invalid, unavailable and last-known values. State source/receipt time and clock basis; the teaching example assigns no update period.</dd><dt>Completion evidence</dt><dd>${esc(d.feedback)}</dd><dt>Transport</dt><dd>Direct I/O, subsystem links and shared or separate networks are different spans. No address plan, protocol, network separation or redundant route is inferred.</dd><dt>Authority and failure response</dt><dd>Define permitted users, modes, local/remote priority, acknowledgement, rejection, timeout and loss-of-interface behaviour for the actual system.</dd></dl></details>
@@ -69,17 +70,22 @@ export function createControlInterfaceExplorer(host,{initialState={},onInspect=(
   function pause(){if(timer!==null)clearTimeout(timer);timer=null;playing=false;}
   function render(focusKey){
     if(destroyed)return;
+    const active=host.ownerDocument?.activeElement||globalThis.document?.activeElement;
+    if(!focusKey&&active&&host.contains(active)){
+      const key=['ciAction','ciField','ciDomain','ciTrace','ciStep','ciInspect'].find(k=>active.dataset?.[k]!==undefined);
+      if(key)focusKey=`[data-${key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${active.dataset[key]}"]`;
+    }
     const scrollTop=host.scrollTop;
     const openDetails=[...host.querySelectorAll('details[open]')].map(el=>el.className||el.querySelector('summary')?.textContent);
     host.innerHTML=controlInterfacesMarkup(state);
     for(const el of host.querySelectorAll('details'))if(openDetails.includes(el.className||el.querySelector('summary')?.textContent))el.open=true;
     host.scrollTop=scrollTop;
     const play=host.querySelector('[data-ci-action="play"]');
-    if(play){play.textContent=playing?'Pause trace':'Play trace';play.setAttribute('aria-pressed',String(playing));if(reduced){play.disabled=true;play.title='Use the numbered steps when reduced motion is preferred.';}}
+    if(play){play.textContent=playing?'Pause trace':`Play: ${state.trace==='request'?'request and feedback':'field indication'}`;play.setAttribute('aria-pressed',String(playing));if(reduced){play.disabled=true;play.title='Use the numbered steps when reduced motion is preferred.';}}
     if(focusKey){const match=host.querySelector(focusKey);match?.focus({preventScroll:true});}
   }
   function commit(next,focusKey){state=normalizeControlState({...state,...next});render(focusKey);onStateChange({...state,connections:{...state.connections}});}
-  function tick(){if(!playing||destroyed)return;if(state.step===4){pause();render('[data-ci-action="play"]');return;}commit({step:state.step+1});timer=setTimeout(tick,1900);}
+  function tick(){if(!playing||destroyed)return;if(state.step===4){pause();render();return;}commit({step:state.step+1});timer=setTimeout(tick,1900);}
   function click(event){
     const target=event.target?.closest?.('button');if(!target||!host.contains(target))return;event.stopPropagation();
     if(target.dataset.ciInspect){pause();onInspect(target.dataset.ciInspect);return;}
@@ -88,6 +94,7 @@ export function createControlInterfaceExplorer(host,{initialState={},onInspect=(
     if(target.dataset.ciStep!==undefined){pause();commit({step:Number(target.dataset.ciStep)},`[data-ci-step="${target.dataset.ciStep}"]`);return;}
     const action=target.dataset.ciAction;
     if(action==='play'){if(playing)pause();else if(!reduced){playing=true;if(state.step===4)state={...state,step:0};timer=setTimeout(tick,1900);}render('[data-ci-action="play"]');return;}
+    if(action==='compare'){pause();const index=CONTROL_SCENARIOS.findIndex(s=>s.id===state.scenario);commit({scenario:CONTROL_SCENARIOS[(index+1)%CONTROL_SCENARIOS.length].id,step:0},'[data-ci-action="compare"]');return;}
     if(action==='previous'||action==='next'){pause();commit({step:state.step+(action==='next'?1:-1)},`[data-ci-action="${action}"]`);return;}
     if(action==='reset-pattern'){pause();commit({connections:{},step:0},'[data-ci-action="reset-pattern"]');}
   }
