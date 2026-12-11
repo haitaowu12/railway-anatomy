@@ -1,0 +1,25 @@
+.learning-guide{margin:0 0 14px;padding:14px 0;border-block:1px solid var(--line);text-align:left}
+.learning-guide[hidden]{display:none}
+.learning-guide header .eyebrow{margin:0 0 5px}
+.learning-guide h2{margin:0;font-size:clamp(1.05rem,1.8vw,1.25rem);line-height:1.35;font-weight:600;max-width:70ch}
+.learning-guide-actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.learning-guide-actions button{min-height:40px;text-align:left;white-space:normal}
+.learning-guide-actions [data-learning-action=play]{background:var(--accent);color:white;border-color:var(--accent);font-weight:600}
+.learning-observation{padding-left:12px;border-left:3px solid var(--accent)}
+.learning-observation strong{font-size:.85rem}.learning-observation p{margin:4px 0 0;line-height:1.5;max-width:90ch;font-size:.9rem}
+.learning-boundary,.learning-motion-note{font-size:.8rem;color:var(--muted);line-height:1.5;margin:9px 0}
+.learning-guide footer{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.learning-guide summary{cursor:pointer;padding:7px 0;color:var(--accent);font-size:.85rem}
+.learning-resource-links{display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:650px}
+.learning-resource-links button{font-size:.82rem;text-align:left;line-height:1.4}
+.learning-resource-links span{color:var(--muted)}.learning-next{font-size:.82rem;text-align:left}
+.point-prediction-extra{border-bottom:1px solid var(--line);margin:0 0 12px}
+.point-prediction-extra>summary{cursor:pointer;color:var(--accent);padding:10px 0;font-size:.88rem}
+.point-prediction-extra .point-prediction{border:0;margin:0;padding:8px 0 12px}
+.process-route-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.process-route-actions button{text-align:left;white-space:normal;min-height:40px}
+.process-route-actions [data-process-kind=rework]{border-style:dashed}
+.process-route-question{font-size:.92rem;line-height:1.5;border-left:3px solid var(--accent);padding-left:12px}
+.ci-observe-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ci-observe-actions button{min-height:40px;text-align:left;white-space:normal}
+@media(max-width:740px){.learning-guide{padding:12px 0}.learning-guide-actions button{flex:1 1 45%;font-size:.82rem}.learning-guide-actions [data-learning-action=play]{flex-basis:100%}.learning-guide footer{display:block}.learning-next{margin-top:8px}.learning-guide summary{padding:10px 0}.learning-observation p{font-size:.86rem}.process-route-actions{flex-direction:column}}

@@ -15,20 +15,23 @@ const base = process.env.ANATOMY_URL || 'http://127.0.0.1:8843/';
       await page.reload();await page.locator('#learn-index:not([hidden])').waitFor();
       const lesson=page.locator('#learning-paths button').filter({hasText:'Follow a point machine'});
       await lesson.click();await page.waitForURL(u=>u.hash==='#learn/point-proof');
-      await page.locator('#quick-step:enabled').waitFor({timeout:25000});
-      assert(await page.locator('#motion-entry').isVisible());
+      const play=page.locator('#learning-guide [data-learning-action="play"]');
+      const step=page.locator('#learning-guide [data-learning-action="seek"]');
+      await step.waitFor({timeout:25000});
+      assert(await page.locator('#learning-guide').isVisible());
+      assert.equal(await page.locator('#motion-entry').isVisible(),false);
       const prior = await page.locator('#phase-value').innerText();
       if(reducedMotion==='reduce'){
-        assert.equal(await page.locator('#quick-play').isVisible(),false);
-        await page.locator('#quick-step').click();
+        assert.equal(await play.isEnabled(),false);
+        await step.click();
       }else{
-        await page.locator('#quick-play').click();
-        await page.waitForFunction(()=>document.querySelector('#quick-play').getAttribute('aria-pressed')==='true');
+        await play.click();
+        await page.waitForFunction(()=>document.querySelector('#learning-guide [data-learning-action="play"]').getAttribute('aria-pressed')==='true');
         await page.waitForTimeout(1250);
-        await page.locator('#quick-play').click();
+        await play.click();
       }
       const current = await page.locator('#phase-value').innerText();
-      if(current===prior)await page.locator('#quick-step').click();
+      if(current===prior)await step.click();
       assert.notEqual(await page.locator('#phase-value').innerText(),prior);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
       await page.getByRole('button',{name:'Learn',exact:true}).click();await page.waitForURL(u=>u.hash==='#learn');
