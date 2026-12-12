@@ -2,7 +2,8 @@ import {lessonVisual} from '../dist/lesson-visuals.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {VIEWS,defaultVariant,cutawayFor} from '../dist/model.js';
-import {CONCEPTS} from '../dist/catalog.js';
+import {lessonReadings} from '../dist/lesson-readings.js';
+import {CONCEPTS,SOURCES} from '../dist/catalog.js';
 import {TOURS} from '../dist/tours.js';
 import {PROCESS_VIEWS} from '../dist/process-data.js';
 import {PROCESS_REDIRECTS,processFor,processStepFor,renderProcessPage} from '../dist/process-ui.js';
@@ -20,7 +21,7 @@ import {platformAnimationFor} from '../dist/station-platform-data.js';
 // focus visibility and the interface explorer's own interaction/rendering.
 const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
 function between(start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert(a>=0&&b>a,`Production marker changed: ${start}`);return source.slice(a,b);}
-const dependencies={lessonVisual,VIEWS,defaultVariant,cutawayFor,CONCEPTS,TOURS,PROCESS_VIEWS,PROCESS_REDIRECTS,processFor,processStepFor,renderProcessPage,representationFor,systemDiagram,electricalStudy,getInterfaceContext,normalizeControlState,normalizeTechnology,technologyForView,technologyForComponent,normalizeElectrification,canAnimate,animationFor,platformAnimationFor};
+const dependencies={lessonReadings,sources:new Map(SOURCES.map(s=>[s.id,s])),lessonVisual,VIEWS,defaultVariant,cutawayFor,CONCEPTS,TOURS,PROCESS_VIEWS,PROCESS_REDIRECTS,processFor,processStepFor,renderProcessPage,representationFor,systemDiagram,electricalStudy,getInterfaceContext,normalizeControlState,normalizeTechnology,technologyForView,technologyForComponent,normalizeElectrification,canAnimate,animationFor,platformAnimationFor};
 const harness=new Function(...Object.keys(dependencies),`
   let state={page:'explore',view:'vehicle',domain:'vehicle',component:'carbody',variant:'default',technology:{propulsion:'lim',control:'radio'},sink:'train'},returnContext=null,interfaceExplorer=null,occExplorer=null,historyMode='replace',loadingViewer=false;
   let mounts=0,destroys=0,occMounts=0,occDestroys=0,feedback=null;const writes=[],viewerCalls=[];
@@ -69,6 +70,7 @@ assert.match(current.html['#interface-lesson'],/id="check-answer"/);
 assert.match(current.html['#interface-lesson'],/id="previous-lesson"/);
 assert.match(current.html['#interface-lesson'],/id="next-lesson"/);
 assert.match(current.html['#interface-lesson'],/Explore the interfaces/);
+assert.match(current.html['#interface-lesson'],/reading.html#concept-power-scada/);
 assert.doesNotMatch(current.html['#interface-lesson'],/Try it in the model/);
 assert.equal(current.html['#lesson-detail'],'','A hidden earlier lesson retained a competing quiz');
 current=harness.changeInterface({domain:'tunnel',architecture:'integrated',scenario:'feedback-missing',trace:'request',step:4});
@@ -83,6 +85,7 @@ assert.equal(current.mounts,1);assert.equal(current.destroys,1,'Leaving the inte
 assert.equal(current.state.processId,'work-protection');assert.equal(current.state.processStep,'movement');
 assert.match(current.html['#process-lesson'],/id="check-answer"/);
 assert.match(current.html['#process-lesson'],/Explore the process/);
+assert.match(current.html['#process-lesson'],/reading.html#concept-depot-energy-isolation/);
 assert.equal(current.html['#interface-lesson'],'','A hidden interface quiz competed with the process quiz');
 assert.match(current.html['#processes-page'],/Examine the movement-protection interface/);
 assert.doesNotMatch(current.html['#process-lesson'],/Trainway sensing|Platform edge/);
