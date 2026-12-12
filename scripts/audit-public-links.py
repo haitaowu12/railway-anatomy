@@ -24,16 +24,23 @@ def check(url, locks):
             data = response.stdout.read(35000)
             response.stdout.close()
         statuses = re.findall(rb"(?m)^HTTP/(?:1[.]\d|2|3) (\d+)[^\r\n]*", data)
-        if response.returncode not in (0, 23) or not statuses:
+        # Once our read limit is reached closing stdout deliberately interrupts
+        # larger responses. macOS curl can report 56 as well as 23 here.
+        # Count only a received HTTP status, never infer full file integrity.
+        if not statuses or (response.returncode and len(data) < 35000):
             return 0
         return int(statuses[-1])
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--retry", type=Path)
+    parser.add_argument("--facilities", action="store_true", help="Include the public facility precedents")
     args = parser.parse_args()
     refs = json.loads(subprocess.check_output(["node", "--input-type=module", "-e",
         "import {SOURCES} from './dist/catalog.js'; console.log(JSON.stringify(SOURCES))"]))
+    if args.facilities:
+        refs.extend(json.loads(subprocess.check_output(["node","--input-type=module","-e",
+            "import {FACILITIES as F} from './dist/facility-catalog.js';console.log(JSON.stringify(F.flatMap(f=>f.sources.map((s,i)=>({id:'facility/'+f.id+'/'+i,url:s.url})))))"])))
     urls = defaultdict(list)
     for ref in refs:
         url = urldefrag(ref["url"])[0]
