@@ -1,0 +1,214 @@
+{
+  "release": {
+    "project": "railway-anatomy",
+    "version": "12.0.0",
+    "build": "c9c576742e60b2c3"
+  },
+  "captures": [
+    {
+      "file": "control-site.png",
+      "route": "facilities.html#control/1/default/0/0/field",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "control-cutaway.png",
+      "route": "facilities.html#control/2/default/0/0",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "control-anatomy.png",
+      "route": "facilities.html#control/4/default/0/0/gateway",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "control-case-0.png",
+      "route": "facilities.html#control/6/default/0/1000/wall",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "control-case-1.png",
+      "route": "facilities.html#control/6/default/1/1000/wall",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "control-case-2.png",
+      "route": "facilities.html#control/6/default/2/1000/wall",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "backup-default.png",
+      "route": "facilities.html#backup/2/default/0/0/coordination",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "backup-held.png",
+      "route": "facilities.html#backup/6/default/1/1000/wall",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "backup-recovery.png",
+      "route": "facilities.html#backup/6/default/2/1000/wall",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "power-rail.png",
+      "route": "facilities.html#power/2/rail/0/0/transformer",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "power-overhead.png",
+      "route": "facilities.html#power/2/overhead/0/0/transformer",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "telecom-dual.png",
+      "route": "facilities.html#telecom/2/dual/0/0/patch",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "telecom-single.png",
+      "route": "facilities.html#telecom/2/single/0/0/patch",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "station-underground.png",
+      "route": "facilities.html#station/2/underground/0/0/fare-line",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "station-elevated.png",
+      "route": "facilities.html#station/2/elevated/0/0/fare-line",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "station-at-grade.png",
+      "route": "facilities.html#station/2/at-grade/0/0/fare-line",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "station-held.png",
+      "route": "facilities.html#station/6/at-grade/1/1000/train-door",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "station-recovery.png",
+      "route": "facilities.html#station/6/at-grade/2/1000/lift-a",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "workshop-default.png",
+      "route": "facilities.html#workshop/2/default/0/0/exchange",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "workshop-held.png",
+      "route": "facilities.html#workshop/6/default/1/1000/vehicle",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "workshop-recovery.png",
+      "route": "facilities.html#workshop/6/default/2/1000/release",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "stores-default.png",
+      "route": "facilities.html#stores/2/default/0/0/stock",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "ventilation-default.png",
+      "route": "facilities.html#ventilation/2/default/0/0/branch",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "guideway-elevated.png",
+      "route": "facilities.html#guideway/2/elevated/0/0/ground",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "guideway-surface.png",
+      "route": "facilities.html#guideway/2/surface/0/0/ground",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "guideway-tunnel.png",
+      "route": "facilities.html#guideway/2/tunnel/0/0/ground",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "plant-default.png",
+      "route": "facilities.html#plant/2/default/0/0/hall",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "drainage-default.png",
+      "route": "facilities.html#drainage/2/default/0/0/pit",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "maintenance-0.png",
+      "route": "facilities.html#workshop/6/default/0/0/vehicle",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "maintenance-4.png",
+      "route": "facilities.html#workshop/6/default/0/500/machining",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "maintenance-7.png",
+      "route": "facilities.html#workshop/6/default/0/875/release",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "maintenance-8.png",
+      "route": "facilities.html#workshop/6/default/0/1000/release",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "phone-station.png",
+      "route": "facilities.html#station/6/underground/1/400/fare-line",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "phone-workshop.png",
+      "route": "facilities.html?draw=illustrated#workshop/5/default/0/750/verification",
+      "width": 320,
+      "height": 740
+    }
+  ],
+  "errors": []
+}

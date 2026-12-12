@@ -12,7 +12,15 @@ I work in the railway industry, and I often see graduates arrive with strong eng
 
 I built Railway Anatomy to make that picture easier to explore. You can start with a familiar place or piece of equipment, look inside it, and follow the relationships into other systems. I hope it gives young professionals a useful starting point, and helps experienced practitioners see beyond their own discipline, compare explanations and share what they know.
 
-## What to try in the 11.1 review build
+## Facilities in the local v12 build
+
+Open **Facilities** on the top bar. Choose a site, remove its envelope in **Cutaway**, and select an item to trace it through **Equipment** and **Anatomy**. In **Journey**, pick a connection to see where it occurs. In **Scenarios**, compare Normal, Degraded and Recovery at the same point in time.
+
+On a Mac with Node.js 24, open [Open-Railway-Anatomy.command](Open-Railway-Anatomy.command) from the project folder. From a terminal, run `npm run build` and `node scripts/preview.mjs` with Node.js 24. The preview binds only to this computer. The existing public links above are separate.
+
+[Read the v12 field notes and checks](docs/V12.md) · [Review the screen captures and source register](docs/v12/review.html)
+
+## What to try in the 11.1 baseline
 
 Start in **Explore → Journeys** or **Learn**. The four illustrated journeys connect models across disciplines. In **Inside the depot**, trace six roads and compare two pit lengths at one stopping position. Select **Detector missing** in **Through a junction** and check the route output. Compare the two energy destinations in **From permission to braking**. Follow an unavailable lift from a broken connection to the boarding gap in **A lift out of service**.
 

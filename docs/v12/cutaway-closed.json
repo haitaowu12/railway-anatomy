@@ -1,0 +1,64 @@
+{
+  "release": {
+    "project": "railway-anatomy",
+    "version": "12.0.0",
+    "build": "c9c576742e60b2c3"
+  },
+  "audit": [
+    {
+      "pair": "operations-centre/room",
+      "route": "#explore/operations/operations-centre/operations-centre/room",
+      "style": "studio"
+    },
+    {
+      "pair": "operations-centre/service",
+      "route": "#explore/operations/operations-centre/occ-console/service",
+      "style": "studio"
+    },
+    {
+      "pair": "rail-fastening/60e1-most",
+      "route": "#explore/track/rail-fastening/track-direct-fixation/60e1-most",
+      "style": "studio",
+      "hidden": true
+    },
+    {
+      "pair": "platform-interface/platform-end",
+      "route": "#explore/station/platform-interface/platform-end-gate/platform-end",
+      "style": "studio",
+      "hidden": true
+    },
+    {
+      "pair": "depot-components/sliding-plug",
+      "route": "#explore/depot/depot-components/depot-door-service/sliding-plug",
+      "style": "studio",
+      "hidden": true
+    },
+    {
+      "pair": "depot-workshop/u2000",
+      "route": "#explore/depot/depot-workshop/depot-wheel-lathe/u2000",
+      "style": "studio",
+      "hidden": true
+    },
+    {
+      "pair": "platform-interface/platform-doors",
+      "route": "#explore/station/platform-interface/doors/platform-doors",
+      "style": "studio",
+      "hidden": false,
+      "initial": true,
+      "toggled": false,
+      "sameAfterToggle": false,
+      "restored": true
+    },
+    {
+      "pair": "depot-overview/layout",
+      "route": "#explore/depot/depot-overview/depot-layout/layout",
+      "style": "studio",
+      "hidden": false,
+      "initial": false,
+      "toggled": true,
+      "sameAfterToggle": false,
+      "restored": true
+    }
+  ],
+  "errors": []
+}
