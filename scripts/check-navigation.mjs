@@ -18,6 +18,7 @@ import {processFor,processStepFor,PROCESS_REDIRECTS} from '../dist/process-ui.js
 import {technologyFromUrl,technologyForView,technologyForComponent,normalizeTechnology} from '../dist/technology.js';
 import {applyAnatomyQuery,writeAnatomyQuery} from '../dist/learning-workspaces.js';
 import {readTrip} from '../dist/journeys.js';
+import {PLACES} from '../dist/facility-directory.js';
 import {buildNavigationIndex,searchNavigation} from '../dist/navigation-search.js';
 
 const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
@@ -272,7 +273,7 @@ assert.deepEqual(searchNavigation(navigationIndex,'BMS nonexistentzz'),[],'Multi
 assert.deepEqual(searchNavigation(navigationIndex,'  '),[]);
 assert(!navigationIndex.some(item=>item.kind==='view'&&PROCESS_REDIRECTS[item.id]),'Finder exposes a legacy process-only 3D destination');
 for(const item of navigationIndex){
-  const known=item.kind==='case'?VIEWS[item.id]?.variants?.some(v=>v.id===item.variant&&!processFor(item.id,v.component,v.id)):item.kind==='view'?Boolean(VIEWS[item.id]):item.kind==='component'?CONCEPTS.some(c=>c.id===item.id):item.kind==='process'?Boolean(PROCESS_VIEWS[item.id]):item.kind==='interface'?CONTROL_DOMAINS.some(d=>d.id===item.id):item.kind==='tour'?Boolean(TOURS[Number(item.id)]):item.kind==='role'?PEOPLE_ROLES.some(r=>r.id===item.id):item.kind==='guide'?READING_GUIDES.some(g=>g.id===item.id):false;
+  const known=item.kind==='facility'?PLACES.some(([id])=>id===item.id):item.kind==='case'?VIEWS[item.id]?.variants?.some(v=>v.id===item.variant&&!processFor(item.id,v.component,v.id)):item.kind==='view'?Boolean(VIEWS[item.id]):item.kind==='component'?CONCEPTS.some(c=>c.id===item.id):item.kind==='process'?Boolean(PROCESS_VIEWS[item.id]):item.kind==='interface'?CONTROL_DOMAINS.some(d=>d.id===item.id):item.kind==='tour'?Boolean(TOURS[Number(item.id)]):item.kind==='role'?PEOPLE_ROLES.some(r=>r.id===item.id):item.kind==='guide'?READING_GUIDES.some(g=>g.id===item.id):false;
   assert(known,`Finder points to a missing destination: ${item.kind}/${item.id}`);
 }
 console.log(`PASS production route round trips: ${routes} view/variant/mode routes, 40 independent vehicle configurations, 8 electrical/propulsion bookmarks, ${processRoutes} process-step routes across ${Object.keys(PROCESS_VIEWS).length} processes, legacy process/electrification redirects, connection-mode bookmarks, ETCS radio bookmarks, 6 history/context presentation combinations, malformed-route fallback, parent trails and process-menu resize events`);

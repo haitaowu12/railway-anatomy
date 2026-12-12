@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Facilities · Railway Anatomy</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./facilities.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#study">Skip to the study</a>
+<header>
+  <a class="brand" href="./index.html"><img src="./assets/mark.svg" width="34" height="34" alt=""><span><strong>Railway</strong><small>ANATOMY</small></span></a>
+  <nav aria-label="Main navigation"><a href="./index.html">Explore</a><a href="./facilities.html" aria-current="page">Facilities</a><a href="./index.html#learn">Learn</a><a href="./index.html#interfaces">Interfaces</a><a href="./index.html#processes">Processes</a><a href="./index.html#reference">Field guide</a></nav>
+  <a class="return" href="./reading.html">Reading &amp; sources ↗</a>
+</header>
+<div class="shell">
+<aside>
+  <h2>Facilities</h2>
+  <label for="search">Find a facility</label>
+  <input type="search" id="search" placeholder="Search facilities" autocomplete="off">
+  <nav id="places" aria-label="Facility directory"></nav>
+  <p class="note">The layouts are illustrative. Dimensions, controls and operating responsibilities vary by railway.</p>
+</aside>
+<main id="study" tabindex="-1">
+  <select id="place" aria-label="Choose facility"></select>
+  <div class="heading"><div><h1 id="title">Facility studies</h1><p id="subtitle">Explore a railway site from building to component.</p></div>
+  <div id="variants" role="group" aria-label="Facility arrangement"></div></div>
+  <nav id="levels" aria-label="Levels of exploration"></nav>
+  <section id="cases" aria-label="Operating condition" hidden></section>
+  <p id="fault" role="alert" hidden></p>
+  <div class="split">
+    <section class="visual" aria-label="Facility drawing">
+      <div id="stage"><div class="pins"></div><span id="subject" hidden></span><span class="renderer"></span></div>
+      <div class="tools" role="group" aria-label="Model controls">
+        <button data-camera="iso" title="Reset the camera">Reset</button><button data-camera="plan">Plan</button><button data-camera="front">Front</button>
+        <button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button>
+        <button id="pins" aria-pressed="true">Pins</button>
+        <button id="expand" aria-pressed="false">Enlarge</button>
+        <a id="mode" href="?draw=illustrated">Illustrated</a>
+      </div>
+      <div id="player" hidden>
+        <div class="transport"><button id="play" class="action">Play</button><button id="prev" aria-label="Previous step">‹</button>
+          <input type="range" id="phase" min="0" max="1000" step="1" value="0" aria-label="Journey progress">
+          <button id="next" aria-label="Next step">›</button><output id="position" for="phase"></output></div>
+        <div id="signal"></div>
+        <div class="stops" role="group" aria-label="Journey steps"></div>
+        <p id="reduced" hidden>Reduced motion is on. Use the numbered steps or the slider to inspect the sequence.</p>
+      </div>
+    </section>
+    <section id="guide" aria-label="Study explanation">
+      <div id="context"></div>
+      <div id="moment" aria-live="polite"></div>
+      <div id="inspect"></div>
+      <div id="continue"></div>
+    </section>
+  </div>
+  <div class="lower">
+    <section><h2>Equipment index</h2><p class="caption">Select a pin or a name to inspect its role.</p><div id="equipment"></div></section>
+    <section><h2>Connections</h2><p class="caption" id="connection-note"></p><div id="links"></div></section>
+  </div>
+  <section id="more"><h2>Continue through the railway</h2><div id="connections"></div></section>
+  <details id="references"><summary>Design precedents and limits</summary><p>These sources illustrate real principles or particular installations. The models combine simplified examples. Use the applicable site drawings, local rules and engineering assessments for real decisions.</p><ul></ul></details>
+</main>
+</div>
+<noscript>Enable JavaScript for facility models or <a href="./reading.html">open the reading directory</a>.</noscript>
+<script type="module" src="./facilities.js"></script>
+</body>
+</html>

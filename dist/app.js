@@ -15,6 +15,7 @@ import {turnoutGuide,turnoutState} from './turnout-journey.js';
 import {systemDiagram,DIAGRAM_VIEWS} from './system-diagrams.js';
 import {createControlInterfaceExplorer} from './control-interfaces-ui.js';
 import {CONTROL_DOMAINS,CONTROL_INTERFACE_CONCEPTS,getInterfaceContext,normalizeControlState} from './control-interfaces-data.js';
+import {facilityForView} from './facility-directory.js';
 import {buildNavigationIndex,createNavigationSearch} from './navigation-search.js';
 import {SHORT_LABELS as shortLabels} from './labels.js';
 import {DEFAULT_TECHNOLOGY,PROPULSION_CHOICES,CONTROL_CHOICES,normalizeTechnology,technologyFromUrl,technologyForView,technologyForComponent,controlRoute,technologyNote,technologyFlow} from './technology.js';
@@ -494,6 +495,11 @@ function renderNavigation(){
   $$('.main-nav [data-page]').forEach(b=>{if(b.dataset.page===(state.page==='learn'?'learn-index':state.page==='people'?'processes':state.page))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('#explorer-page').hidden=state.page==='reference'||isInterfacePage()||isProcessPage();$('#reference-page').hidden=state.page!=='reference';$('#processes-page').hidden=!isProcessPage();$('#interfaces-page').hidden=!isInterfacePage();
   const overview=state.view==='railway',lesson=state.page==='learn';
+  const site=facilityForView(state.view);
+  const facilityLink=$('#facility-jump');
+  facilityLink.hidden=lesson||(!site&&!overview)||Boolean(state.trip);
+  facilityLink.href='./facilities.html'+(site?'#'+site:'');
+  facilityLink.textContent=site?'Facility study':'Explore facilities';
   $('#choose-journey').hidden=!overview||lesson;
   state.trip=readTrip(state,state.trip);
   renderTrip(state,$('#trip-strip'),$('#trip-copy'),safe);
@@ -1306,6 +1312,7 @@ document.addEventListener('keydown',e=>{const n=e.target.closest?.('[data-topolo
 for(const cards of $$('.journey-cards'))cards.innerHTML=tripCards(safe);
 const navigationSearch=createNavigationSearch($('#navigator-dialog'),{index:buildNavigationIndex({views:VIEWS,concepts:CONCEPTS,tours:TOURS,processes:PROCESS_VIEWS,domains:DOMAINS,roles:PEOPLE_ROLES,guides:READING_GUIDES}),onNavigate:item=>{
   rememberCurrentEntry();historyMode='push';const origin={...routeState(state),returnContext};
+  if(item.kind==='facility'){location.assign('./facilities.html#'+item.id);return;}
   if(item.kind==='view'||item.kind==='case'){setView(item.id,item.variant);returnContext=origin;render();}else if(item.kind==='component')selectComponent(item.id,{explore:true,primary:true});else if(item.kind==='process')openProcess(item.id);else if(item.kind==='interface')openInterfaces({domain:item.id});else if(item.kind==='role')openPeople(item.id);else if(item.kind==='guide')openReference(item.id,true);else if(item.kind==='tour'){state.lesson=Number(item.id);applyLesson();}
 }});
 document.addEventListener('keydown',event=>{if((event.key==='/'||event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey))&&!event.target.closest('input,textarea,select,[contenteditable="true"]')){event.preventDefault();if(!document.querySelector('dialog[open]'))navigationSearch.open();}});

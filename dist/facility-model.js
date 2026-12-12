@@ -12,6 +12,18 @@ export function snapTime(time,count){
   const stop=Math.round(time*(count-1))/(count-1);
   return Math.abs(stop-time)<=.0005001?stop:time;
 }
+// Keep only plain path records for the static views. The journey owns both the
+// endpoints and the timing, so a static link cannot refer to a different route.
+const connections=new Map();
+export function journeyLinks(facility,variant,scenario){
+  const key=[facility.id,variant,scenario].join('/');
+  if(!connections.has(key)){
+    const study=makeModel(facility,{level:4,variant,scenario});
+    connections.set(key,study.links.map(({from,to,label,color,range})=>({from,to,label,color,range})));
+    study.dispose();
+  }
+  return connections.get(key);
+}
 export function makeModel(facility,{level=0,scenario=0,variant=facility.variants?.[0]?.id||'default'}={}){
   const root=new T.Group(), items=new Map(), links=[], updates=[], geometries=new Map(), colors=new Map();
   root.name=facility.id;

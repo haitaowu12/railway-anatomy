@@ -18,7 +18,7 @@
 </head>
 <body>
 <a class="skip" href="#workspace">Skip to the explorer</a>
-<header class="site-header"><a class="brand" href="#explore"><img src="./assets/mark.svg?v=anatomy-depth-8" width="34" height="34" alt=""><span><strong>Railway</strong><small>ANATOMY</small></span></a><nav aria-label="Main navigation" class="main-nav"><button data-page="explore" aria-current="page">Explore</button><button data-page="learn-index">Learn</button><button data-page="interfaces">Interfaces</button><button data-page="processes">Processes</button><button data-page="reference">Field guide</button></nav><div class="header-actions"><button id="open-navigator">Find anything <kbd>/</kbd></button><button id="about-button" class="about-button">About & sources</button></div></header>
+<header class="site-header"><a class="brand" href="#explore"><img src="./assets/mark.svg?v=anatomy-depth-8" width="34" height="34" alt=""><span><strong>Railway</strong><small>ANATOMY</small></span></a><nav aria-label="Main navigation" class="main-nav"><button data-page="explore" aria-current="page">Explore</button><a class="facilities-link" href="./facilities.html">Facilities</a><button data-page="learn-index">Learn</button><button data-page="interfaces">Interfaces</button><button data-page="processes">Processes</button><button data-page="reference">Field guide</button></nav><div class="header-actions"><button id="open-navigator">Find anything <kbd>/</kbd></button><button id="about-button" class="about-button">About & sources</button></div></header>
 <main id="workspace">
 <section id="explorer-page" aria-label="Interactive rail systems explorer">
 <div class="explorer-shell">
@@ -34,7 +34,7 @@
 <div class="workspace-grid">
 <div class="model-column">
   <div class="workspace-heading"><div class="stage-heading"><div><span id="scene-index"></span><h1 id="scene-title" tabindex="-1"></h1></div><span id="render-badge">Schematic model</span></div>
-  <div class="scene-jumps"><button id="choose-journey" data-open-trips hidden>Journeys</button><button id="compare-cases" aria-haspopup="dialog" hidden>Compare</button><button id="jump-parts">Parts</button><button id="jump-reading">Explanation</button><button id="jump-quiz" hidden>Self-check</button><a id="entry-link" href="./reading.html">Read</a></div></div>
+  <div class="scene-jumps"><a id="facility-jump" href="./facilities.html" hidden>Facility study</a><button id="choose-journey" data-open-trips hidden>Journeys</button><button id="compare-cases" aria-haspopup="dialog" hidden>Compare</button><button id="jump-parts">Parts</button><button id="jump-reading">Explanation</button><button id="jump-quiz" hidden>Self-check</button><a id="entry-link" href="./reading.html">Read</a></div></div>
   <nav id="fleet-lanes" aria-label="Explore the train" hidden></nav>
 <section id="point-journey" aria-label="Point-machine learning journey" hidden></section>
   <section class="comparison-panel" aria-label="Compare the system in focus">
@@ -114,7 +114,7 @@
 <section id="learn-index" class="learn-index" aria-labelledby="learn-index-title" hidden>
   <header><h1 id="learn-index-title" tabindex="-1">Learn how the railway works</h1><p>Choose a topic or follow the lessons in order. Each lesson ends with a question you can try again.</p></header>
   <section class="journey-library"><h2>System journeys</h2><p>Follow one question across several models. Change a condition to see which conclusions still hold.</p><div class="journey-cards"></div></section>
-  <h2>Guided lessons</h2><nav id="lesson-topics" aria-label="Jump to a learning topic"></nav>
+  <p class="facility-callout"><a href="./facilities.html#control/5">Study a working facility →</a> Follow one indication from the track to a controller, then compare what happens when the information goes stale.</p><h2>Guided lessons</h2><nav id="lesson-topics" aria-label="Jump to a learning topic"></nav>
   <div id="learning-paths"></div>
   <nav class="learning-reference-nav" aria-label="More ways to learn"><button data-page="interfaces">Compare system interfaces</button><button data-page="processes">People and processes</button><button data-page="reference">Browse the reference index</button></nav>
 </section>

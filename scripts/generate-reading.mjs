@@ -133,7 +133,7 @@ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 <nav id="contents" aria-label="Reading contents"><h2>Contents</h2>${shelves.map(navItem).join('')}
 <h2>Components & functions</h2>${DOMAINS.map(d=>navItem(['domain-'+d.id,d.label,d.parts.length])).join('')}</nav>
 <div id="start">
-<h1>Reading & sources</h1><p>Explore ${CONCEPTS.length} concepts and ${publishers.length} public references. Follow a guide into the model or trace a claim back to its source.</p>
+<h1>Reading & sources</h1><p><a href="./facilities.html">Study facilities from site layout to operating scenarios →</a></p><p>Explore ${CONCEPTS.length} concepts and ${publishers.length} public references. Follow a guide into the model or trace a claim back to its source.</p>
 <section id="reading-search" class="reading-search" aria-label="Find a reading entry" hidden><div class="reading-search-fields">
 <label for="reading-query">Search the directory<input type="search" id="reading-query" placeholder="Try axle counter or SkyTrain" autocomplete="off" aria-controls="reading-results" aria-describedby="reading-status"></label>
 <label for="reading-kind">Look in<select id="reading-kind"><option value="all">All entries</option><option value="concept">Components & functions</option><option value="guide">System guides</option><option value="case">Case readings</option><option value="process">People & processes</option><option value="architecture">Technology & control</option><option value="source">Public sources</option></select></label>
