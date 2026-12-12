@@ -1,0 +1,192 @@
+{
+  "date": "2026-12-12",
+  "scope": "Secondary reading check of the 31 original inconclusive document requests. A readable page or extract leaves passage-level applicability open. See link-check.json for HTTP responses, including three later alternatives.",
+  "documents": [
+    {
+      "id": "CI10",
+      "url": "https://api.grundfos.com/literature/Grundfosliterature-6206157.pdf",
+      "secondRead": "Original unconfirmed",
+      "reference": "The Grundfos LC controller lesson covers these variants. The original literature PDF was unavailable."
+    },
+    {
+      "id": "CI02",
+      "url": "https://applied.co.uk/products/wincc-oa-scada-for-infrastructure/",
+      "secondRead": "Publisher text available",
+      "reference": "WinCC OA SCADA for Infrastructure - Applied Industrial Systems"
+    },
+    {
+      "id": "alternative/A01/0",
+      "url": "https://eur-lex.europa.eu/eli/reg/2014/1300/2023-09-28/eng",
+      "secondRead": "Reader verification requested",
+      "reference": null
+    },
+    {
+      "id": "E03",
+      "url": "https://indianrailways.gov.in/railwayboard/uploads/directorate/eff_res/camtech/ElectricalEngineering/YearWise/Booklet%20on%20Traction%20Motor%20and%20Gear%20Box%20of%20Train%20Set.pdf",
+      "secondRead": "Original unconfirmed",
+      "reference": "Electrical engineering publications index lists the 2019–20 booklet. Original PDF remains unverified."
+    },
+    {
+      "id": "lab/door-exchange",
+      "url": "https://journals.sagepub.com/doi/10.1177/03611981241240762",
+      "secondRead": "Publisher text available",
+      "reference": "Impact of Station Design and Passengers Flow on Urban Rail Dwell Time: A Systemwide Analysis Using APC and AVL Data - Suryakant "
+    },
+    {
+      "id": "F19",
+      "url": "https://new.abb.com/ups/ups-and-power-conditioning/industries/railway/administrative-buildings-and-stations",
+      "secondRead": "Publisher text available",
+      "reference": "Railway signaling - UPS and power conditioning | Railway | ABB"
+    },
+    {
+      "id": "N08",
+      "url": "https://railroads.dot.gov/elibrary/railroad-infrastructure-trespass-detection-performance-guidelines",
+      "secondRead": "Publisher text available",
+      "reference": "Railroad Infrastructure Trespass Detection Performance Guidelines | FRA"
+    },
+    {
+      "id": "PR06",
+      "url": "https://railsafe.org.au/__data/assets/pdf_file/0006/54348/Network-Access-Manual-Volume-2.pdf",
+      "secondRead": "Publisher text available",
+      "reference": "AMD-ASD-MAN-002 Network Access Manual Volume 2"
+    },
+    {
+      "id": "P05",
+      "url": "https://www.abb.com/global/en/areas/motion/traction/auxiliary-converter",
+      "secondRead": "Publisher text available",
+      "reference": "Auxiliary Converter | ABB"
+    },
+    {
+      "id": "OC09",
+      "url": "https://www.barco.com/en/products/control-room-software/barco-ctrl",
+      "secondRead": "Publisher text available",
+      "reference": "Barco CTRL - The KVM over IT solution for control rooms - Barco"
+    },
+    {
+      "id": "F16",
+      "url": "https://www.belimo.com/us/en_US/products/sensors/",
+      "secondRead": "Publisher text available",
+      "reference": "Sensors/Meters | Belimo"
+    },
+    {
+      "id": "F10",
+      "url": "https://www.eaton.com/gb/en-gb/markets/buildings/how-we-drive-building-efficiency-and-safety/safe-evacuation/evacuate/basics-emergency-lighting-systems/testing-and-battery-options-for-emergency-lighting.html",
+      "secondRead": "Publisher text available",
+      "reference": "Testing & battery options for emergency lighting systems | Eaton"
+    },
+    {
+      "id": "F09",
+      "url": "https://www.grundfos.com/solutions/learn/research-and-insights/fire-pumps",
+      "secondRead": "Publisher text available",
+      "reference": "Fire pumps | Grundfos"
+    },
+    {
+      "id": "facility/drainage/3",
+      "url": "https://www.grundfos.com/solutions/learn/research-and-insights/impeller",
+      "secondRead": "Publisher text available",
+      "reference": "Water pump impeller | Grundfos"
+    },
+    {
+      "id": "N-OOC-PIT",
+      "url": "https://www.ice.org.uk/media/z5gjhk45/taylorwoodrow-quest-brochure.pdf",
+      "secondRead": "Publisher text available",
+      "reference": "Taylor Woodrow brochure hosted by ICE. Page-level pit detail still needs review."
+    },
+    {
+      "id": "PR01",
+      "url": "https://www.incose.org/docs/default-source/professional-development-portal/isecf.pdf?sfvrsn=dad06bc7_4",
+      "secondRead": "Publisher text available",
+      "reference": "INCOSE systems engineering competency framework"
+    },
+    {
+      "id": "CI09",
+      "url": "https://www.jardineschindler.com/en/services/digital/lobby-vision.html",
+      "secondRead": "Publisher text available",
+      "reference": "Schindler Lobby Vision | Jardine Schindler Group"
+    },
+    {
+      "id": "N-CROSS",
+      "url": "https://www.mdpi.com/1424-8220/22/3/1012",
+      "secondRead": "Publisher text available",
+      "reference": "Condition Monitoring of Railway Crossing Geometry via Measured and Simulated Track Responses"
+    },
+    {
+      "id": "lab/wheel-repeat",
+      "url": "https://www.mdpi.com/1424-8220/23/4/2138",
+      "secondRead": "Publisher text available",
+      "reference": "Wheel Out-of-Roundness Detection Using an Envelope Spectrum Analysis"
+    },
+    {
+      "id": "EL07",
+      "url": "https://www.mdpi.com/1996-1073/11/11/3211",
+      "secondRead": "Publisher text available",
+      "reference": "Electrical Modelling of a DC Railway System with Multiple Trains"
+    },
+    {
+      "id": "K20",
+      "url": "https://www.mdpi.com/2071-1050/11/21/6166",
+      "secondRead": "Publisher text available",
+      "reference": "Post-Construction Alignment Revision in Direct-Fixation Railroad Tracks"
+    },
+    {
+      "id": "F20",
+      "url": "https://www.moxa.com/en/spotlight/integrated-solutions/rail/railway-ethernet/index",
+      "secondRead": "Indexed text only",
+      "reference": null
+    },
+    {
+      "id": "K19",
+      "url": "https://www.progressrail.com/en/segments/infrastructure/trackwork",
+      "secondRead": "Publisher text available",
+      "reference": "Trackwork"
+    },
+    {
+      "id": "OC11",
+      "url": "https://www.racomm.in/resource/Our-Offerings/Solutions/T-SCADA.aspx",
+      "secondRead": "Indexed text only",
+      "reference": null
+    },
+    {
+      "id": "facility/power/5",
+      "url": "https://www.secheron.com/products-solutions/ess/dc-circuit-breakers/for-traction-substations-en-iec/",
+      "secondRead": "Publisher text available",
+      "reference": "DC circuit breakers for traction substations – EN/IEC standards - Sécheron"
+    },
+    {
+      "id": "facility/power/4",
+      "url": "https://www.secheron.com/products-solutions/pcs/rectifiers/air-cooled-rectifiers/",
+      "secondRead": "Publisher text available",
+      "reference": "Air cooled rectifiers - Sécheron"
+    },
+    {
+      "id": "CM07",
+      "url": "https://www.televic.com/en/rail/solutions/passenger-information-systems",
+      "secondRead": "Publisher text available",
+      "reference": "Passenger Information Systems | Televic"
+    },
+    {
+      "id": "NET01",
+      "url": "https://www.transit.dot.gov/regulations-and-programs/asset-management/transit-asset-management-systems-handbook",
+      "secondRead": "Publisher text available",
+      "reference": "Transit Asset Management Systems Handbook | FTA"
+    },
+    {
+      "id": "CM13",
+      "url": "https://www.transit.dot.gov/sites/fta.dot.gov/files/docs/FTA_REPORT_No._0045.pdf",
+      "secondRead": "Publisher text available",
+      "reference": "An Assessment of the Business Case for Communications-Based Train Control, F T A Report Number 0045"
+    },
+    {
+      "id": "MD11",
+      "url": "https://www.tsb.gc.ca/eng/securite-safety/rail/2021/r21h0099/r21h0099-617-02-21.html",
+      "secondRead": "Indexed text only",
+      "reference": null
+    },
+    {
+      "id": "RDX05",
+      "url": "https://www.tsb.gc.ca/sites/default/files/2025-09/R23D0108-ENG.pdf",
+      "secondRead": "Original unconfirmed",
+      "reference": "Report R23D0108, section 1.3 available through the indexed HTML edition"
+    }
+  ]
+}

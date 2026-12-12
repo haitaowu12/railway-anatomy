@@ -1,0 +1,88 @@
+{
+  "release": {
+    "project": "railway-anatomy",
+    "version": "14.0.0",
+    "build": "9a3556d7174f0113"
+  },
+  "captures": [
+    {
+      "file": "desk-compare.png",
+      "route": "facilities.html#control/6/default/1/570/power",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "case-freshness.png",
+      "route": "cases.html?via=control%2F6%2Fdefault%2F0%2F570%2Fpower&trial=freshness&value=120#freshness",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "case-supply.png",
+      "route": "cases.html?via=control%2F6%2Fdefault%2F0%2F570%2Fpower&trial=supply&value=0#supply",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "case-access.png",
+      "route": "cases.html?via=control%2F6%2Fdefault%2F0%2F570%2Fpower&trial=access&value=60#access",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "case-air.png",
+      "route": "cases.html?via=control%2F6%2Fdefault%2F0%2F570%2Fpower&trial=air&value=-1#air",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "case-allocation.png",
+      "route": "cases.html?via=control%2F6%2Fdefault%2F0%2F570%2Fpower&trial=allocation&value=140#allocation",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "case-water.png",
+      "route": "cases.html?via=control%2F6%2Fdefault%2F0%2F570%2Fpower&trial=water&value=700#water",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "reading-detail.png",
+      "route": "reading.html#concept-occ-information-quality",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "lesson-readings.png",
+      "route": "index.html?propulsion=lim&control=loop#learn/station-context",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "phone-air-start.png",
+      "route": "cases.html?trial=air&value=-1#air",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "phone-air-change.png",
+      "route": "cases.html?trial=air&value=1#air",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "phone-reading.png",
+      "route": "reading.html?trial=air&value=1&via=ventilation%2F6%2Fdefault%2F2%2F745%2Fduty&topic=jm-axial-fan#concept-jm-axial-fan",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "phone-outcome.png",
+      "route": "reading.html?trial=air&value=1&via=ventilation%2F6%2Fdefault%2F2%2F745%2Fduty&topic=jm-axial-fan#concept-jm-axial-fan",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "errors": []
+}

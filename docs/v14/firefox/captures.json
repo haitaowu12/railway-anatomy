@@ -1,0 +1,108 @@
+{
+  "release": {
+    "project": "railway-anatomy",
+    "version": "14.0.0",
+    "build": "9a3556d7174f0113"
+  },
+  "engine": "firefox",
+  "version": "151.0",
+  "captures": [
+    {
+      "file": "traffic-anatomy.png",
+      "route": "facilities.html#control/4/default/0/0/traffic",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "traffic-cut.png",
+      "route": "facilities.html#control/4/default/0/0/traffic",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "traffic-context.png",
+      "route": "facilities.html#control/4/default/0/0/traffic",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "allocation-handoff.png",
+      "route": "facilities.html?trial=allocation&value=80#workshop/6/default/0/900/release",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "journey-traction.png",
+      "route": "experiments.html?run=traction%7E20%7E30%7E60%7E%7E%7E%7E#bridge-mean",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "journey-movement.png",
+      "route": "experiments.html?run=movement%7E15%7E20%7E40%7E%7E%7E%7E#position-drift",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "journey-passenger.png",
+      "route": "experiments.html?run=passenger%7E24%7E6%7E6%7E%7E%7E%7E#lift-batch",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "journey-maintenance.png",
+      "route": "experiments.html?run=maintenance%7E16%7E14%7E5%7E%7E%7E%7E#tread-stock",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "load-comparison.png",
+      "route": "experiments.html?run=maintenance%7E16%7E14%7E5%7E15%7E0%7E18%7E24#duty-blocks",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "journey-reporting.png",
+      "route": "experiments.html?run=reporting%7E8%7E12%7E6%7E%7E%7E%7E#gateway-age",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "journey-environment.png",
+      "route": "experiments.html?run=environment%7E32%7E18%7E28%7E%7E%7E%7E#controller-band",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "balance-review.png",
+      "route": "experiments.html?run=environment%7E32%7E18%7E28%7E24%7E30%7E8%7E5#hall-balance",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "reading-tiers.png",
+      "route": "reading.html?run=environment%7E32%7E18%7E28%7E24%7E30%7E8%7E5&lab=hall-balance#concept-station-scada",
+      "width": 1440,
+      "height": 960
+    },
+    {
+      "file": "phone-lift.png",
+      "route": "experiments.html?run=passenger%7E%7E%7E6%7E%7E%7E%7E#lift-batch",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "tablet-energy.png",
+      "route": "experiments.html?run=traction%7E%7E%7E%7E%7E%7E%7E#recovered-energy",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "file": "phone-desk.png",
+      "route": "facilities.html?draw=illustrated#control/4/default/0/0/traffic",
+      "width": 320,
+      "height": 810
+    }
+  ],
+  "errors": []
+}

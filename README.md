@@ -12,7 +12,17 @@ I work in the railway industry, and I often see graduates arrive with strong eng
 
 I built Railway Anatomy to make that picture easier to explore. You can start with a familiar place or piece of equipment, look inside it, and follow the relationships into other systems. I hope it gives young professionals a useful starting point, and helps experienced practitioners see beyond their own discipline, compare explanations and share what they know.
 
-## Learning in the local v13 build
+## Try v14 on this Mac
+
+Open [Open-Railway-Anatomy.command](Open-Railway-Anatomy.command) with Node.js 24 installed. Choose **Learn → Engineering experiments**. Follow a train from the grid to braking, trace a timestamp to the control room or work through an accessible passenger transfer. Each of the six journeys has seven experiments, an evidence comparison and a record you can take to a model or reading.
+
+Select **Facilities → Equipment → Anatomy** to isolate a selected desk, assembly or machine. Move **Section depth** and return it to zero. Switch off **Isolate** to see where the equipment sits. Open **Engineering context** in a component study for its construction, trade-offs, lifecycle and reading path.
+
+[Open the illustrated v14 review](docs/v14/review.html) · [Read the checks and limits](docs/V14.md) · [See how the sources were used](docs/v14/research.md)
+
+The public links at the top point to earlier versions. This v14 branch and its packaged preview are local.
+
+## Learning introduced in v13
 
 Open [Open-Railway-Anatomy.command](Open-Railway-Anatomy.command) on a Mac with Node.js 24. The web links above lead to existing public versions. The v13 build is local.
 

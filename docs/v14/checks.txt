@@ -1,0 +1,524 @@
+> railway-anatomy@14.0.0 reading
+> node scripts/generate-reading.mjs
+
+Generated reading directory: 366 concepts, 303 public references.
+> railway-anatomy@14.0.0 check
+> node scripts/check-site.mjs
+
+PASS Published entry points and local runtime are present
+PASS All browser JavaScript modules parse
+PASS Content and pure model modules load without browser globals
+PASS Expanded concepts and source records have complete, public content
+PASS Every concept is reachable through one domain and a valid view
+PASS Architecture variants, aliases and context links resolve consistently
+PASS Guided tours have valid domains, actions, evidence and answer feedback
+PASS Experiments preserve state and inhibit the appropriate demands
+PASS Energy narratives keep regeneration on the selected DC network
+PASS Synthetic odometry arithmetic handles signed error and slider strings
+PASS The static reading directory includes every source
+PASS All local links and module dependencies work at a repository subpath
+PASS Expanded scenes construct one requested view at a time
+PASS Every scene variant animates with finite geometry and known component IDs
+PASS Every concept has a reachable physical anchor or an explicit functional interface route
+PASS Every view opens with a reachable default selection
+PASS REC-D exhibit doors move independently of fixed electrical and cooling parts
+PASS Axle-disc caliper opposed pad gaps close without rotor penetration
+PASS Secondary suspension alternates load only at physical bump-stop contact
+PASS Named 60E1 seat retains the section, layered physical contact and static support on separation
+PASS Fixed crossing transfers support on one axle without treating the check rail as vertical support
+PASS Overview trains dwell, depart on separate tracks, and stop at the three platforms
+PASS Station bridge and opposed platform decks clear the moving two-car trains
+PASS Modular traction substation keeps exterior, gallery and electrical topology separate
+PASS Train entry and equipment use the generic model
+PASS Railway overlays change visible paths while preserving their physical context
+PASS Every railway area drills down to reachable equipment in its destination
+PASS Every lesson action opens its selected component in a real variant
+PASS Incomplete route proof never enables the custom movement-permission trace
+PASS Architecture overlays do not mix incompatible variants
+PASS Independent technology selections change actual geometry
+PASS Maintenance apertures remain open and a removed bogie matches its vehicle position
+
+20 geometry checks passed; 0 failed.
+PASS Actual 3D geometry agrees with navigation, lessons and architecture boundaries
+PASS Active shell availability, reassembly and both cabinet openings
+PASS Independent suite: check-active-cutaways.mjs
+PASS 160 selected items, 480 camera fits with reversible isolation and section depth, variant links and case handoffs
+PASS Independent suite: check-selections.mjs
+PASS 64 chapters, 366 topics, 192 reading prompts, 172 unique study URLs, 42 fixtures, 1392 samples and six paired calculations
+PASS Independent suite: check-experiments.mjs
+PASS station wheels, boarding plate, counterweight and 4509 sampled passenger positions
+PASS three sections, held vehicle boundary, shoe and wheel datums
+PASS ventilation branch selection, clear illustrative air traces and independent local observation
+PASS Independent suite: check-civil-models14.mjs
+Passed control, backup, traction power and telecommunications state and geometry checks.
+PASS Independent suite: check-control-models14.mjs
+PASS depot and plant v14 · 4944 wash wheel positions, 603 table and service-cart poses, 603 stock poses and all three ventilation conditions
+PASS Independent suite: check-depot-models14.mjs
+366 studies, 177 reading IDs, 102 equipment activities, 480 scenario targets, 6 interactive cases, 32 lesson reading pairs
+PASS Independent suite: check-education.mjs
+PASS 102 equipment identities across default arrangements, 288 scenario stops, 41 distinct source URLs
+PASS 11 facilities, 17 arrangements, 306 scenes, 1392 poses, 807 registered path instances, 51 operating comparisons
+PASS Independent suite: check-facilities.mjs
+PASS distinct field notes and source links on all 366 entries
+PASS 32 lesson activities and 42 process cases
+PASS 50 reachable journey combinations and rejection of unsupported routes
+PASS Independent suite: check-v11.mjs
+PASS 22 illustrated stages, 28 cases, 11 stages with shared playback and 277 drawing samples
+PASS Independent suite: check-visual-journeys.mjs
+PASS Six connected routes, five forks, continuous rail pitch, clear pits, pedestrian separation, berth fit and 303 rolling poses
+PASS Independent suite: check-depot-layout.mjs
+Depot detail checks passed for approaches, stairs, bearings, lathe, transfer, wash and both inspection lengths.
+PASS Independent suite: check-depot-detail.mjs
+PASS Station service bridge and lift headgear at six travel positions
+PASS Tunnel branches, portals, fan and damper in both objectives
+PASS Both sprinkler headers meet the valve, three drops and static route
+PASS Accessible route gate clearance, landing screens and wheel contact across five configurations
+PASS Three local and six shared displays fit the seated view at three aspect ratios
+PASS All four station base corners remain in frame during the passenger study
+PASS Independent suite: check-facility-layout.mjs
+Checked 64 lesson sketches and captions across 32 lessons.
+PASS Independent suite: check-lesson-visuals.mjs
+PASS illustration 71 views out and back, stable parts, released resources and bounded retained scenes
+PASS studio 71 views out and back, stable parts, released resources and bounded retained scenes
+PASS Independent suite: check-scene-lifetime.mjs
+PASS 69 control and communications notes, 8 equipment sequences, all interlocking end states and SCADA contact, input and output in both detail modes.
+PASS Independent suite: check-v11-control.mjs
+PASS adhesion: 505 poses, rolling reference, rotation recovery, pad contact under brake effort, separate sanding path and per-case captions
+PASS Independent suite: check-adhesion-motion.mjs
+PASS field guide: 1374 related component links, 32 ordered lessons, 50 comparison views, 156 source-backed rows
+PASS Independent suite: check-field-guide.mjs
+PASS Both two-car trains fit the schematic reversing berth. All 32 running wheels roll against railhead and rewind.
+PASS Railway overlays, replay, control and power captions, and DC load connections
+PASS six distinct depot roads, gauge and train fit, clear passenger access and catenary equipment foundations
+PASS Independent suite: check-network-traces.mjs
+PASS detection geometry: four boundary events, individual wheelset paths, stopped vehicle, onboard reference, and overlay independence in both detail modes.
+PASS Independent suite: check-detection-geometry.mjs
+PASS overhead contact and suspension on three spans, distinct inspectable path steps and six ideal commutations with exact phase samples.
+PASS all eight braking destination routes keep circuit returns separate from energy sinks.
+PASS stale diagram guards and paired handover and crest controls.
+PASS all supply diagrams branch the circuit return upstream of the motor inverter and isolate the AC primary.
+PASS Independent suite: check-power-interfaces.mjs
+PASS Vehicle motion at 101 poses: disc and wheel indexing, braking and release, fixed swing arms, carrier clearance, spring bead seating and door link endpoints.
+PASS Independent suite: check-vehicle-motion.mjs
+PASS 360 control traces, stale SCADA, platform pose and sensor captions, four source-backed links
+PASS Independent suite: check-information-paths.mjs
+PASS studio: 27876 sampled clearance assertions, both directions and mismatch, 16 visible part groups; gallery routes; equipment/logic distinction retained.
+PASS Independent suite: check-studio.mjs
+PASS mounted sensor: shared geometry, continuous rails, sleeper/claw clearance, stopped and balanced passages, shuffled seeks.
+PASS Independent suite: check-mounted-sensor.mjs
+✔ coplanar triangles form six box faces without internal triangle ink (1.322834ms)
+✔ perforated caps retain their real inner boundary (2.489417ms)
+✔ face depth, translucent material and always-visible dashed paths survive the adapter (3.202333ms)
+✔ instance transforms reach both drawing surfaces, and unchanged sizing preserves the canvas (1.428042ms)
+✔ retained drawing paths update with camera, selection material, geometry and motion (1.4815ms)
+✔ the actual turnout bed never paints over sleeper centres or ends during orbit (577.614375ms)
+✔ closed direct-fixation concrete hides its internal reinforcing bars (361.537292ms)
+✔ exposed equipment surfaces remain visible over actual floors, ballast, roofs and walls (2710.26875ms)
+✔ approaching a face clips its near corner without dropping the visible surface or ink (0.771667ms)
+✔ the illustrated canvas and SVG keep the requested clear colour (0.134625ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3663.142292
+PASS Independent suite: check-colorfigures.mjs
+PASS technology defaults, invalid URL handling, 10 independent combinations, specialist scope and rotary energy narratives
+PASS actual geometry: 60 independent technology scenes, 10 architecture/propulsion combinations, 34 track/signalling/platform variants in their physical or declared connection representation
+PASS Independent suite: check-technology.mjs
+PASS point-machine bookmarks: chapter, outcome, stage, history restoration, malformed phases and exit cleanup
+PASS turnout bookmarks retain every selected stage in both routes and scales
+PASS production route round trips: 348 view/variant/mode routes, 40 independent vehicle configurations, 8 electrical/propulsion bookmarks, 42 process-step routes across 8 processes, legacy process/electrification redirects, connection-mode bookmarks, ETCS radio bookmarks, 6 history/context presentation combinations, malformed-route fallback, parent trails and process-menu resize events
+PASS anatomy bookmark contracts: physical instance, path, workspace, study, all instances and three staged exposures preserve independent train-control selection; invalid inputs are bounded
+PASS interface bookmark contracts: 360 custom domain/architecture/condition/trace round trips, 6 independent authority/degraded conclusions, malformed-link rejection, default/exit cleanup, legacy-owner redirects and immutable history restoration
+PASS global finder: 11 functional acronym/task queries, complete destination integrity and exclusion of legacy process-only views
+PASS retired-workspace recovery and active search destinations
+PASS Independent suite: check-navigation.mjs
+PASS Every depot scene has finite geometry and declared concepts
+PASS Every depot primary has visible selectable meshes in its promised variant
+PASS All advertised depot context variants contain the promised part
+PASS Reference lathe holds a coaxial wheelset against four stationary tangent rollers
+PASS Train fit uses one vehicle and approach, with two different open pit envelopes
+PASS Yard reception and dispatch vehicles roll on separate roads while work handover stays fixed
+PASS Bogie drop removes exactly one attached bogie at the aligned aperture
+PASS Bogie transfer lowers before traversing through an open channel with fixed body supports
+PASS Vehicle lifting raises only the body while both bogies remain at rail level
+PASS Vehicle lifting columns clear the fixed roof-access platforms
+PASS Wheelshop alternatives add and remove the train instead of relabelling it
+PASS Wash alternatives move different bodies and expose different geometry
+PASS Drive-through completes a single forward pass with rolling contact from entry to exit
+PASS Wash side frames and rail wheels stay outside the train, with a nozzle manifold on each side
+PASS Compact depot vehicles retain rail gauge and wheel contact height
+PASS Underfloor lathe aligns with one installed axle and leaves the adjacent axle on rail
+PASS Lathe rotation selects one installed axle and retains roller contact during tool feed
+PASS Roll-by measurement uses fixed sensors and activates only during vehicle overlap
+PASS Yard work handover changes the destination and retains a separate stationary work boundary
+PASS Shared brake fixture contacts the annular friction faces, retains pushrod contact, and releases
+PASS Cartridge section locates two bearing rows inboard of each wheel
+PASS Sliding-plug exhibit clears the body before sliding and returns deterministically
+PASS Door leaves clear the doorway and closed feedback follows physical position
+PASS HVAC and traction alternatives expose distinct serviceable assemblies and meaningful traces
+PASS Wheelset inspection keeps the fixed axial probe aligned and the turning wheelset on rollers
+PASS Functional-check alternatives distinguish a fixed vehicle from movement on a separate bounded road
+PASS New motion descriptions and maintenance article have valid public-source contracts
+27 checks passed, 0 failed.
+PASS Independent suite: check-depot.mjs
+{
+  "railway": {
+    "meshes": 2477,
+    "triangles": 86884
+  },
+  "depot-overview": {
+    "meshes": 1495,
+    "triangles": 38032
+  },
+  "depot-yard": {
+    "meshes": 1111,
+    "triangles": 30628
+  }
+}
+PASS Complete exterior, section and track-clearance contracts for three large views
+PASS Independent suite: check-facility-form.mjs
+{
+  "railway/movement": {
+    "visibleMeshes": 2477,
+    "triangles": 86884
+  },
+  "depot-overview/layout": {
+    "visibleMeshes": 1495,
+    "triangles": 38032
+  },
+  "depot-yard/hall-arrival": {
+    "visibleMeshes": 1036,
+    "triangles": 29264
+  },
+  "elevated-guideway/span": {
+    "visibleMeshes": 33,
+    "triangles": 700
+  },
+  "elevated-guideway/deck": {
+    "visibleMeshes": 33,
+    "triangles": 700
+  },
+  "station/all": {
+    "visibleMeshes": 1561,
+    "triangles": 49420
+  },
+  "station/passenger": {
+    "visibleMeshes": 1316,
+    "triangles": 39440
+  },
+  "turnout/straight": {
+    "visibleMeshes": 332,
+    "triangles": 17264
+  },
+  "train-detection/axle-counter": {
+    "visibleMeshes": 228,
+    "triangles": 11456
+  },
+  "vehicle": {
+    "visibleMeshes": 1868,
+    "triangles": 86802
+  },
+  "substation": {
+    "visibleMeshes": 828,
+    "triangles": 24064
+  },
+  "substation-building/exterior": {
+    "visibleMeshes": 195,
+    "triangles": 3620
+  },
+  "substation-building/gallery": {
+    "visibleMeshes": 215,
+    "triangles": 4740
+  },
+  "operations-centre/service": {
+    "visibleMeshes": 1979,
+    "triangles": 61024
+  },
+  "operations-centre/room": {
+    "visibleMeshes": 2053,
+    "triangles": 62328
+  }
+}
+PASS atlas readiness: reduction guard, static geometry and size over representative scenes.
+PASS Independent suite: check-atlas-readiness.mjs
+PASS OCC builders, legacy routes and public references form a complete contract
+PASS Every promised OCC primary/context has visible equipment or a deliberate process-context alias
+PASS Equipment sidebar lists only physical equipment or places
+PASS OCC geometry contains physical hardware without people or software component proxies
+PASS Room furniture stays fixed across legacy activity links
+PASS The default control room shows fictional shared and local display geometry, not installation details
+PASS Reference room and seated views retain the same desk, workplace and display wall
+PASS Local and remote console arrangements change actual computing hardware
+PASS Physical OCC configurations do not animate application traces or assert failover outcomes
+PASS Desktop cable openings are actual holes and the computer has an installed mounting tray
+PASS Power and both local computer leads pass through the open desktop grommets
+PASS Wall and rack picture distribution are separate from the desk KVM receiver
+PASS Wall-mounted display panels have hardware brackets and no desktop stands
+PASS Assembled SVG display occlusion preserves inspection geometry and restores visibility after every draw
+PASS Monitor, computing, network and UPS assemblies have independently movable internal parts
+PASS OCC inspection names removable hardware and distinguishes local and remote computing
+
+16 passed; 0 failed.
+PASS Independent suite: check-occ.mjs
+PASS point-machine plate: visible rod and lock anchors, stable camera, fitted-cover restoration and unchanged operating phase
+PASS exploration: actual selected-assembly geometry, isolation/technology visibility, production restore order, phase composition, stale-state resets, visible bounds, duplicate-instance tags, 12 perspective fits and below-datum backdrop clearance
+PASS Independent suite: check-exploration.mjs
+PASS contextual comparisons and ordered authored animation stages
+PASS Independent suite: check-comparisons.mjs
+PASS Every study arrangement has finite geometry and all advertised component contexts
+PASS Four independent profiles replace collection, conversion and return without replacing propulsion
+PASS Rolling, spin and slide differ at the wheel while the travel reference is preserved
+PASS Protection modulates the brake; sanding grains arrive from a separate nozzle without forced adhesion recovery
+PASS Brake pads contact opposing disc faces without penetrating the rotor and release in rolling
+PASS Infrastructure intervention changes the drain while preserving a real opening, boundary and bearing observation
+PASS Path loss, shared power loss and identity loss affect different real service connections
+PASS A recording gap survives restored connectivity and separate evidence checks
+PASS A lift outage interrupts the selected route and a separate lift supplies the alternative
+PASS Boarding aid fills the actual platform-to-doorway gap and extends the route
+PASS Configuration matching, test subject and issue disposition change separately
+PASS Narrative wrappers preserve specialist boundaries and explain the selected electrification profile
+12 study checks passed.
+PASS Independent suite: check-studies.mjs
+PASS Processes and people resolve to actual public evidence and component identities
+PASS Every diagram preserves labelled handoffs and reachable rework branches
+PASS Coordination retains parallel responsibilities instead of a false serialized response
+PASS Process outputs distinguish 8 boundaries and grant no operational authority
+PASS GoA distinguishes onboard operating allocation without inferring station staffing
+PASS Rendered roles retain their authored equipment links, related processes and continuing GoA responsibilities
+PASS Train-control routes separate families, functions, devices and current supplier examples
+PASS Reading guides and new source records preserve public provenance and declared scope
+PASS Operations and depot prompts cover precisely the assigned concepts and resolve their evidence
+PASS Every process stage presents a distinct worked example with a folded explanation
+
+10 process/people checks passed; 0 failed. Reviewed 8 processes and 42 steps.
+PASS Independent suite: check-processes.mjs
+PASS electrification: 48 profile/propulsion/view cases; contact alignment; separate AC circuits; braking destination; real internal separation; profile resets; stable anchors.
+PASS Independent suite: check-electrification.mjs
+PASS Six views, public sources, concepts and topology endpoints form a complete contract
+PASS Every new concept and advertised scene context has visible selectable geometry
+PASS Every alternative changes physical geometry and all vertices remain finite
+PASS Static alternatives stay static and motion examples change the visible result
+PASS VX IT front and rear use one cabinet with correct mounting span, independent hinges and fixed payload
+PASS Station rack separates passive fibre, optical module, active board and supply internals
+PASS Separation exposes named physical pieces in the learner inspection contract
+PASS Onboard backbone has two consist interfaces and separate local device spurs
+PASS SCADA indication comes from physical position before input and HMI changes
+PASS SCADA request and relay do not prematurely prove physical position or feedback
+PASS Stale SCADA leaves plant open, interrupts the link and retains a visibly qualified display
+PASS Help-point button, pending call and answered audio are visibly distinct states
+PASS Operational voice changes the equipment without reusing train-control radio IDs
+PASS Passenger source, player and screen update in separate stages
+PASS PA has a distinct powered output and a physically moving speaker cone
+PASS Video capture, removable storage and live/retrieved branches remain distinct
+PASS Lock release precedes leaf motion and only leaf motion separates the door contact
+PASS Manual end state remains visible and playback wraps new teaching cycles at five
+PASS Station contexts retain real internally separable communication and plant assemblies
+
+19 passed; 0 failed.
+PASS Independent suite: check-communications.mjs
+PASS Legacy migration preserves explicit infrastructure and primary component intent
+PASS Public station shell stays out of passenger and vehicle space
+PASS Physical edge is independent of lesson; sensors replace rather than accumulate
+PASS Context vehicle keeps doors and removes unrelated railway subsystems
+PASS Platform, train floor and facade sills share the boarding datum and door centres
+PASS Only platform-side doors move and the transmissions follow leaf travel
+PASS Half-height door opening is clear after the leaves retract
+PASS Leaf closure, bolt engagement and reported lock have distinct physical states
+PASS Sensor evidence, local report and associated camera change in order without deleting the object
+PASS Interspace object fits the real train/facade separation and remains after reporting
+PASS End gate rotates about its hinge and contact separation precedes the report
+PASS Station landings, stairs and cabin align; the moving cabin clears the concourse
+PASS Equipment room is supported and its access opening is not blocked by wall geometry
+PASS New moving assemblies contain finite geometry throughout their authored phases
+PASS Inspection separates actual internal parts without translating the whole mechanism
+PASS Damper common linkage stays attached through full travel and proof follows the end position
+PASS Focused fan and AHU rotations loop without an orientation jump
+PASS Elizabeth screen separates the moving leaves, fixed infill, upper services and over-track duct
+PASS AHU layout and guided tracer preserve filter, coil, fan and liquid boundaries
+PASS JM axial assembly separates rotation, stationary support and through-flow
+PASS Signed transmission travel agrees with each leaf and rollers stay on their guides through 101 poses
+PASS No false closed or locked indication close to a motion threshold
+PASS LiDAR return reaches the object on the trainway side of each possible screen
+PASS Both Elizabeth line apertures remain clear down to the sill in platform and sectional views
+PASS All six damper panels remain inside the frame and clear one another through the sweep
+PASS Pump inlet joins its cover, hydraulic passages align and the shaft drives the impeller in water views only
+PASS Air-handler blades span the hub and the single rotating tip ring in one plane
+PASS All five accessible journeys meet the cabin, platform and train at matching thresholds
+PASS station/platform geometry: 28 physical, configuration and mechanism contracts
+PASS Independent suite: check-station-platform.mjs
+PASS interaction contracts: 77 explained animated states, finite/repeat playback, four crowded-pin viewports, transformer voltage/flux relation and six rectifier conducting intervals
+PASS Independent suite: check-interactions.mjs
+PASS Every new mechanical sequence has finite captions aligned with the player range
+PASS Mechanical motion changes geometry, retains the phase5 endpoint and clamps overrun
+PASS Selected turnout routes carry one wheelset along the corresponding alignment
+PASS Fixed-crossing examples move the wheelset without moving a switch
+PASS Diamond layout separates common and obtuse regions without claiming a wheel passage
+PASS Point drive separates locks, blade travel and A/B correspondence
+PASS Track circuit responds to wheelset shunt and retains occupation until the rear axle clears
+PASS Axle-counter illustration retains cumulative entries and exits after balanced passage
+PASS Balise reference persists after leaving the localized coupling region
+
+9 passed; 0 failed.
+PASS Independent suite: check-motion.mjs
+PASS point-machine stages: movement, locking, returned proof and incomplete travel; indication path preserves other route conditions
+PASS Independent suite: check-point-machine.mjs
+PASS point prediction: shared mechanism truth, three outcomes, arrival before locking, wrong-answer recovery, case/answer/stage invalidation and keyboard reset target
+PASS Independent suite: check-point-learning.mjs
+PASS broad learning: 71 views, 32 tours, 15 anatomy studies, 10 applied studies, 15 interface functions, 8 process maps and 12 roles; shared observations, bounded actions, static steps, control persistence and graph-based continuation
+PASS Independent suite: check-learning-guides.mjs
+PASS Both routes retain two supported wheel treads, an opposite check rail, ordered stages and matching locked settings
+PASS Crossing close-up retains both wheels in the actual viewer camera
+PASS Process and role returns preserve the originating turnout route, close-up and stage
+PASS Independent suite: check-turnout-journey.mjs
+PASS SF7000 trailer: inboard wheelsets, primary laminate and secondary seats retain physical endpoints; frame and brake attachments, contact pads and distinct centre transfer checked at 81 poses.
+PASS Independent suite: check-trailer-bogie.mjs
+PASS cast-coil transformer: three fixed coils, separated cases, closed DC load path and no traversing isolation current marker across 126 positions.
+PASS Independent suite: check-cast-coil-transformer.mjs
+PASS reference-led station lift: separate landing and section, level thresholds, correct door choreography and passenger continuity across 251 positions.
+PASS Independent suite: check-station-lift-reference.mjs
+PASS single-blade damper: separate named case/duct, fixed cover, centred pivot and no air markers through closed or transitioning geometry in 201 poses.
+PASS Independent suite: check-ek-eu-damper.mjs
+PASS Physical identity is deterministic and each picked primitive resolves to its own ancestor
+PASS Selecting one repeated bogie leaves the other assembled and survives same-concept synchronization
+PASS Selection APIs preserve the camera, isolate the selected instance and support silent restoration
+PASS Bearing races, rollers, cage and seals have real distinct geometry and shaft clearance
+PASS Architecture availability keeps active cutaway covers while excluding incompatible hardware
+PASS The whole bogie has a coherent owner recipe while bearing inspections retain their local sequence
+PASS Both axlebox inspections face outward and reveal the rolling set beyond the displaced cover
+PASS A physical ray click selects the actual hit part and returns its persistent instance identity
+PASS Primary and secondary suspension remain distinct, supported interfaces
+PASS Motor rotor clearance, coaxial coupling and 24:12 gear ratio agree with geometry and motion
+PASS LIM input phases, slot insulation and passive reaction layers remain separated by an air gap
+PASS The common brake builder is used on vehicle and has opposed pads that stop at rotor faces
+PASS Fastening inspection removes springs while retaining shoulders on the rail seat datum
+PASS Four point rods remain attached to their own blades and locks engage real openings
+PASS Every new authored lesson resolves its explicit primary references
+PASS Functional paths in a repeated assembly retain local physical targets
+PASS A complete functional path remains available at its explicit external interface
+PASS Physical selection rejects inactive arrangements while retaining covered and isolation-hidden active parts
+PASS Explicit near/far axlebox framing keeps exposed geometry above the measured desktop controls
+PASS 19 mechanical-depth and physical-inspection contracts (GPU rendering not assessed)
+PASS Independent suite: check-depth-mechanics.mjs
+PASS Depth lessons and explicit dependency graphs use valid sources, concepts and destinations
+PASS Power, network, viewing and recording failures remain distinct
+PASS Point identity, units, source time and qualified status survive the invented exchange
+PASS RTU opening precedes module separation and repeated reassembly retains physical datum
+PASS Network connectors have individual identities and power routes do not masquerade as data
+PASS Every newly authored physical path resolves to actual local geometry or an existing external concept
+PASS Each OCC console follows its own input and display hardware
+PASS Removed pump cover reveals real impeller geometry through a clear hydraulic passage
+PASS Supply fan has a real open annular passage, a fixed drive and separate condensate path
+PASS Facade anchors stay outside boarding apertures and fixed guides stay fixed during leaf travel
+PASS Electrical variants preserve phase count and distinct supervisory interfaces
+11 domain depth contracts passed.
+PASS Independent suite: check-domain-depth.mjs
+PASS connected studies: six workspaces, 15 sourced study routes, real starting geometry, stable cross-context membership, architecture-aware hierarchy and searching covered parts
+PASS applied-study integration: eight physical-context destinations, source records, readable plot axes and single-point operating marker
+PASS Independent suite: check-workspaces.mjs
+PASS Every lab has a reachable equipment target, declared controls and explicit source/scope boundaries
+PASS Evaluators are deterministic, preserve input and emit finite chart points at default and adversarial inputs
+PASS Electrical node voltages match the closed-form single-source load case
+PASS All section arrangements conserve current and energy with the explicit return
+PASS An assumed local opening does not remove the second feed through an electrically coupled boundary
+PASS Stale supervisory data changes the record while leaving the physical circuit and diagram unchanged
+PASS A retained electrical observation keeps its values and recorded configuration as physical inputs change
+PASS Fan working point balances all component losses and responds to each selected resistance
+PASS At unchanged resistance, speed, pressure and air power obey the authored similarity relationships
+PASS With zero braking demand the dimensionless wheelset retains pure rolling and constant energy
+PASS Wheel/rail traces respect the force ceiling, nonnegative speeds and dissipative energy balance
+PASS High demand can lock the wheel while the mass moves; the separate release input permits recovery
+PASS Displayed wheel response is stable under a halved integration step without adding distance predictions
+PASS 13 physical-lab contracts: circuit conservation, topology/telemetry independence, fan balance/similarity, bounded wheel dynamics and deterministic accessible data
+PASS Independent suite: check-physical-labs.mjs
+PASS Every lab has an actual explorer destination, independent controls and scoped primary sources
+PASS Uncertainty of a difference accounts for shared calibration covariance without shrinking each record
+PASS Additional repeats reduce random uncertainty while an independent calibration floor remains
+PASS The acoustic curve decays exactly 60 dB per chosen RT60 and keeps noise independent
+PASS A documented radio transfer cannot replace missing access or interrupted fixed transport
+PASS An absent transfer record stays unverified despite observed access, with exact event boundaries
+PASS The collection balance conserves volume without negative storage or an impossible discharge
+PASS Improving drainage cannot erase structural observations or validate an unverified survey datum
+PASS Change impact follows declared edges and distinguishes local evidence from downstream records
+PASS A matching evidence packet does not close an open issue or grant change authority
+PASS Every declared option and numeric endpoint evaluates deterministically without mutating input or producing non-finite values
+Evidence labs: 11 checks passed.
+PASS Independent suite: check-evidence-labs.mjs
+PASS Every route and comparison has an explicit learning representation
+PASS Motion is discoverable by component without giving the whole vehicle fictitious motion
+PASS Bearing ring, cage and roller speeds satisfy both no-slip contacts in the authored radial example
+PASS Information timelines no longer spin unrelated wheelsets
+PASS The installed doorway has a real opening and retains machinery through a body cutaway
+PASS Door pulley travel, leaf hangers, fixed guide, lock and reported proof remain distinct
+PASS Component selection changes the mechanism rather than animating every supporting load
+PASS The compressor has a constant-length rod, piston clearance and a distinct installed air-supply envelope
+PASS Brake study applies opposed pads at rest and restores the release gap
+PASS Plant pump shaft and impeller move together while enclosure and control conclusions remain fixed
+PASS Lift suspension wraps the sheave and preserves total car-to-counterweight rope length
+PASS Infrastructure anatomy retains real openings and supported load interfaces without 3D work records
+PASS Depot vehicle travel and wash-gantry travel now rotate their running wheels at the contact radius
+PASS Removed-door fixture now retains physical pulley, clamp, hanger and rail relationships
+14 component-motion and representation contracts passed (shipping geometry; GPU rendering not assessed).
+PASS Independent suite: check-component-motion.mjs
+PASS Every connection clears components, adjacent parallel lines and other path numbers
+PASS Absent proof and occupied examples withhold the permission arrow
+PASS Every native system diagram and supply profile resolves real endpoints and sources
+PASS Supply diagrams distinguish overhead contact and a fourth-rail return shoe
+PASS Diagram labels identify electrical paths, dependencies and journeys
+PASS Automatic driving does not hide protection intervention behind a universal TCMS route
+PASS Compact communications paths show two-way exchanges and one-way information
+PASS Diagram roles retain important qualifications in the visible drawing
+PASS A missing detector indication withholds the route even when the point locks engage
+PASS Loss of path A changes power requests while retaining the declared station alternative
+PASS Common supply, identity, configuration and recording are separate failure claims
+PASS Lift outage and a boarding gap visibly break different journey interfaces
+PASS Case status is conveyed by text and symbol as well as node/path styling
+PASS OCC hardware dependencies do not infer service availability or automatic failover
+
+14 system-diagram checks passed; 0 failed.
+PASS Independent suite: check-system-diagrams.mjs
+PASS All responsibility domains have real catalog endpoints and explicit information/control boundaries
+PASS Separate, shared-status and integrated patterns change actual interface capability
+PASS Selected fire, PSD, signalling, voice and network summaries retain native control boundaries
+PASS Lost link, local authority and missing feedback give different conclusions
+PASS An absent integration remains absent in every degraded scenario
+PASS Per-function custom allocations preserve all other functions and reject invalid external state
+PASS Every domain/pattern/condition produces a bounded five-stage explanation and usable markup
+PASS Context links select the appropriate functional owner instead of bundling BAS and ventilation
+PASS Legacy I/O lesson identifies a building actuator and preserves an intervening local controller
+PASS Communications equipment SCADA has explicit optional request capabilities and source scope
+
+10 control-interface checks passed; 0 failed.
+PASS Independent suite: check-control-interfaces.mjs
+PASS learning surfaces: production interface-tour mount/teardown, retained lesson and interface state, single active self-check, progress restoration, intended process steps and nonphysical rendering dispatch
+PASS Independent suite: check-learning-surfaces.mjs
+PASS Every static-reading app destination names a real study, view, function, role or process stage
+PASS SCADA, BAS, TVCS and other new control concepts open their distinct Interfaces function
+PASS Work and release concepts leave 3D while bridge, drainage and plant anatomy remain physical
+PASS Component links distinguish evidence, access, movement and acceptance within their process
+PASS Every guide, model comparison and cited component retains the study and its return links
+PASS A reader can choose a handover map or open the specific configuration evidence step
+PASS All process reading summaries retain the actual stage titles and human-readable responsible roles
+PASS The generated source directory retains publisher, explanation and public-use scope for every record
+PASS Reading anchors remain unique and every guide, concept and source jump resolves
+
+Static reading: 9 checks passed; 0 failed. 366 concepts, 317 source scopes, 437 app destinations.
+PASS Independent suite: check-reading.mjs
+PASS Reading lookup: 704 real entries; exact-title ranking, part/function/guide/source queries, filtering, empty results and retained static destinations.
+PASS Reading pagination focus: 18 expansions retain forward keyboard access through the final results.
+PASS Independent suite: check-reading-search.mjs
+PASS discoverability: 10 real destinations, direct part affordance, 11 mapped concepts, five official references and two guided studies.
+PASS Independent suite: check-discoverability.mjs
+
+74 checks passed; 0 failed.
+> railway-anatomy@14.0.0 build
+> node scripts/build-release.mjs
+
+Built Railway Anatomy 14.0.0 (9a3556d7174f0113) in build/
+> railway-anatomy@14.0.0 check:release
+> node scripts/check-release.mjs
+
+PASS release artifact 9a3556d7174f0113: 380 version-consistent local dependencies and identity metadata
