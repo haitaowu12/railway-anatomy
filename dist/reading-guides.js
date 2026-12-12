@@ -1,3 +1,5 @@
+import {studyById} from './study-data.js';
+import {accessNote} from './source-access.js';
 import {STATION_PLATFORM_READING_GUIDES} from './station-platform-data.js';
 import {OCC_READING_GUIDES} from './occ-data.js';
 import {DEPOT_READING_GUIDES} from './depot-data.js';
@@ -63,12 +65,32 @@ const pickIds={
   'track-turnout':[1,3],'track-wheelset':[3],'adhesion-contact':[3],'track-check-rail':[1,3],
   'etcs-onboard':[2],brakes:[2],'platform-screen-door':[4],doors:[4],'vehicle-battery':[4]
 };
-export const readingPicksFor=id=>(pickIds[id]||[]).map(i=>picks[i]);
+export const caseReadingsFor=id=>(pickIds[id]||[]).map(i=>picks[i]);
+export function readingPicksFor(id){
+  const study=studyById.get(id);
+  return [...(study?[study.reading]:[]),...caseReadingsFor(id)];
+}
+const alternatives={
+  EL11:[
+    ['Schunk · Pantograph designs','https://www.schunk-group.com/transit-systems/en/products/pantographs-rail'],
+    ['Schunk · Contact strips','https://www.schunk-group.com/transit-systems/en/products/contact-strip']
+  ],
+  'N-AIRSPRING':[['Google Patents · Same patent and figures','https://patents.google.com/patent/DE202011110308U1/en']],
+  A01:[['EUR-Lex · Boarding aids in the EU accessibility specification','https://eur-lex.europa.eu/eli/reg/2014/1300/2023-09-28/eng']]
+};
+function relatedReadings(id){
+  return (alternatives[id]||[]).map(([label,url])=>'<small>Related reading · <a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a></small>').join('');
+}
 export function readingPicksMarkup(entries,sources,esc){
   const refs=entries.map(p=>[p,sources.get(p.source)]).filter(([,source])=>source);
-  return refs.length?`<aside class="reading-picks"><h3>Read to answer</h3><ul>${refs.map(([pick,source])=>`<li><strong>${esc(pick.question)}</strong><p>${esc(pick.lookFor)}</p><a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.publisher)}: ${esc(source.title)} ↗</a></li>`).join('')}</ul></aside>`:'';
+  return refs.length?`<aside class="reading-picks"><small>Further study</small><h3>Read to answer</h3><ul>${refs.map(([pick,source])=>`<li><strong>${esc(pick.question)}</strong><p>${esc(pick.lookFor)}</p><a href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.publisher)} · ${esc(source.title)} ↗</a>${accessNote(source.id)}${relatedReadings(source.id)}</li>`).join('')}</ul></aside>`:'';
 }
 READING_GUIDES.find(g=>g.id==='point-machine').readingPicks=readingPicksFor('track-point-machine');
 READING_GUIDES.find(g=>g.id==='turnout-wheels').readingPicks=readingPicksFor('track-turnout');
 
 READING_GUIDES.find(g=>g.id==='wheel-rail-response').readingPicks=readingPicksFor('adhesion-contact');
+
+const guideTopic={'understanding-railway-handovers':'occ-duty-handover','people-automation-and-control':'control-responsibilities'};
+for(const g of READING_GUIDES){
+  if(!g.readingPicks?.length)g.readingPicks=readingPicksFor(g.component||guideTopic[g.id]);
+}

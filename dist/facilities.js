@@ -1,3 +1,10 @@
+import {caseFor} from './worked-cases.js';
+import {taskFor} from './facility-exercises.js';
+import {studyPanel} from './study-panel.js';
+import {CONCEPTS,SOURCES} from './catalog.js';
+import {readingPicksFor,readingPicksMarkup} from './reading-guides.js';
+import {accessNote} from './source-access.js';
+const topics=new Map(CONCEPTS.map(c=>[c.id,c])),readings=new Map(SOURCES.map(s=>[s.id,s]));
 import {FACILITIES,byId} from './facility-catalog.js';
 import {DIRECTORY,PLACES,NEXT} from './facility-directory.js';
 import {LEVELS,CONDITIONS,journeyLinks,isShown,snapTime,makeModel} from './facility-model.js';
@@ -43,6 +50,28 @@ $('#place').innerHTML=DIRECTORY.map(([title,list])=>'<optgroup label="'+title+'"
 $('#place').onchange=e=>route('#'+e.target.value);
 $('#search').oninput=e=>menu(e.target.value);
 $('#search').onkeydown=e=>{if(e.key==='Enter')$('#places a')?.click();};
+function activity(entry){
+  const task=taskFor(f.id,entry.id,variant);
+  if(!task)return '';
+  const {concept,time,peer,question,answer}=task;
+  const topic=topics.get(concept);
+  const position=time/1000;
+  const buttons=CONDITIONS.map((label,i)=>{
+    const here=level===5&&scenario===i&&Math.abs(t-position)<.00051;
+    return '<a data-task="'+i+'" href="'+hash(f.id,5,variant,i,position,entry.id)+'" '+(here?'aria-current="step"':'')+'>'+label+'</a>';
+  }).join('');
+  return `<section class="item-task" data-exercise="${entry.id}">
+    <h4>Compare in the model</h4>
+    <p>${esc(question)}</p>
+    <p class="caption">Watch ${esc(entry.label)} alongside ${esc(model.items.get(peer).label)} at ${Number((time/10).toFixed(1))}%.</p>
+    <div class="task-links">${buttons}</div>
+    <details><summary>Explain the comparison</summary><p>${esc(answer)}</p><button data-item="${peer}">Inspect ${esc(model.items.get(peer).label)}</button></details>
+    <details class="item-deeper"><summary>Related principle · ${esc(topic.label)}</summary>
+    <p>${esc(topic.summary)}</p>${studyPanel(concept,{inFacility:true})}
+    ${readingPicksMarkup(readingPicksFor(concept),readings,esc)}
+    <a href="./reading.html#concept-${concept}">Open the full entry →</a></details>
+  </section>`;
+}
 function inspector(){
   const entry=model.items.get(selected);
   for(const b of document.querySelectorAll('#equipment button'))b.setAttribute('aria-pressed',String(b.dataset.item===selected));
@@ -53,7 +82,7 @@ function inspector(){
     const i=Number(a.dataset.level);
     a.href=hash(f.id,i,variant,scenario,level>=4&&i>=4?t:0,i<4?manual:'');
   }
-  $('#inspect').innerHTML=entry?'<h3><span class="number">'+([...model.items.keys()].indexOf(selected)+1)+'</span>'+esc(entry.label)+'</h3><p>'+esc(entry.description)+'</p><button id="zoom-item">Look closer</button><button id="clear-item">Clear</button>':'';
+  $('#inspect').innerHTML=entry?'<h3><span class="number">'+([...model.items.keys()].indexOf(selected)+1)+'</span>'+esc(entry.label)+'</h3><p>'+esc(entry.description)+'</p><button id="zoom-item">Look closer</button><button id="clear-item">Clear</button>'+activity(entry):'';
 }
 function select(id){
   if(!model.items.has(id))return;
@@ -82,6 +111,8 @@ function sample(time){
   $('#prev').disabled=t<=0;$('#next').disabled=t>=1;
   $('#phase').value=Math.round(t*1000);$('#phase').setAttribute('aria-valuetext',(f.scenarios[scenario].steps||f.steps)[i].title+' · '+Math.round(t*100)+'%');
   $('#position').value=Math.round(t*100)+'%';
+  const chosen=$('#inspect [data-task][aria-current]');
+  if(chosen&&chosen.hash!==hash())chosen.removeAttribute('aria-current');
   const live=[];
   for(const [j,b] of Array.from(document.querySelectorAll('#links [data-link]')).entries()){
     const link=model.links[j],active=isShown(link.marker);
@@ -144,6 +175,8 @@ function render(){
   $('#moment').replaceChildren();
   $('#continue').innerHTML=(level<5?'<a class="action" href="'+hash(f.id,level+1,variant,scenario,0,'')+'">Next · '+LEVELS[level+1]+' →</a>':'<a class="action" href="'+hash(f.id,0,variant,0,0,'')+'">Return to site</a>')+
     (level<4?'<a href="'+hash(f.id,4,variant,0,0,'')+'">Follow the journey</a>':'');
+  const exercise=caseFor(f.id);
+  if(exercise)$('#continue').insertAdjacentHTML('beforeend','<a class="case-study-link" href="./cases.html#'+exercise.id+'">Worked case · '+esc(exercise.title)+' →</a>');
   $('#player').hidden=level<4;
   $('.stops').innerHTML=(sc.steps||f.steps).map((s,i)=>'<button data-step="'+i+'">'+(i+1)+' · '+esc(s.title)+'</button>').join('');
   $('#connections').innerHTML=NEXT[f.id].map(next=>'<a href="#'+next+'">'+esc(titleOf(next))+' →</a>').join('')+
@@ -151,7 +184,7 @@ function render(){
     (['control','backup'].includes(f.id)?'<a href="./index.html#processes/incident-coordination/report">Incident coordination ↗</a>':'')+
     (f.id==='station'?'<a href="./index.html?trip=access.0.0#explore/station/accessible-journey/access-entrance/available">Lift outage study ↗</a>':'');
   $('#references').open=false;
-  $('#references ul').innerHTML=f.sources.map(s=>'<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.label)+' ↗</a> · '+esc(s.scope)+'</li>').join('');
+  $('#references ul').innerHTML=f.sources.map((s,i)=>'<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.label)+' ↗</a> · '+esc(s.scope)+accessNote('facility/'+f.id+'/'+i)+'</li>').join('');
   model=makeModel(f,{level,variant,scenario});
   paths=level<4?journeyLinks(f,variant,scenario):model.links;
   stage.load(model);
@@ -169,14 +202,17 @@ function render(){
   $('#fault').hidden=true;
 }
 function enter(){
-  const active=document.activeElement,wasPlace=active?.closest('#places');
+  const active=document.activeElement,fromTask=active?.dataset?.task,wasPlace=active?.closest('#places');
   const key=['case','variant','level'].find(k=>active?.dataset?.[k]!=null);
   const value=active?.dataset?.[key];
   try{
     render();
     if(wasPlace)focusNode($('#places [aria-current]'));
     if(key)focusNode(document.querySelector('[data-'+key+'="'+value+'"]'));
-    if(key!=='case')window.scrollTo(0,0);
+    if(fromTask!=null){
+      focusNode(document.querySelector('[data-task="'+fromTask+'"]'));
+      if(innerWidth<=900)$('#stage').scrollIntoView({block:'start'});
+    }else if(key!=='case')window.scrollTo(0,0);
   }catch(err){
     console.error(err);$('#fault').textContent='The model could not be drawn. Try another facility or switch to Illustrated.';$('#fault').hidden=false;
   }

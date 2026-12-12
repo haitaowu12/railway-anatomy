@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Worked cases · Railway Anatomy</title>
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./facilities.css">
+<link rel="stylesheet" href="./cases.css">
+<script type="module" src="./case-activity.js"></script>
+</head>
+<body>
+<a class="skip" href="#study">Skip to the cases</a>
+<header>
+  <a class="brand" href="./index.html"><img src="./assets/mark.svg" width="34" height="34" alt=""><span><strong>Railway</strong><small>ANATOMY</small></span></a>
+  <nav aria-label="Main navigation"><a href="./index.html">Explore</a><a href="./facilities.html">Facilities</a><a href="./index.html#learn">Learn</a><a href="./cases.html" aria-current="page">Cases</a><a href="./index.html#reference">Field guide</a></nav>
+  <a class="return" href="./reading.html">Reading &amp; sources ↗</a>
+</header>
+<main id="study">
+  <h1>Worked cases</h1>
+  <p id="subtitle">Predict what will change, then test one assumption. All values are illustrative and have no operational authority.</p>
+  <nav id="index" aria-label="Worked cases"><a href="#freshness">Control rooms</a><a href="#supply">Station power</a><a href="#access">Passenger access</a><a href="#air">Tunnel ventilation</a><a href="#allocation">Workshop release</a><a href="#water">Depot water</a></nav>
+  <noscript>Each case shows its starting observation. Enable JavaScript to change the values.</noscript>
+  <article id="freshness" aria-labelledby="freshness-title">
+    <div class="brief">
+      <div class="eyebrow">Case 01 / 06 · Control rooms</div>
+      <h2 id="freshness-title" tabindex="-1">Two screens, one observation</h2>
+      <p class="question">Two desks agree that a breaker is closed. Do they have two independent observations?</p>
+      <p>The main and backup displays take their data from one gateway. Give the example a five-second freshness limit. Both screens repaint every second.</p>
+      <div class="further">
+        <a href="./facilities.html#control/6/default/1/465/hosts">Locate in the model · Operations control centre →</a>
+        <a href="./reading.html#concept-occ-information-quality">Study the related component →</a>
+      </div>
+    </div>
+    <div class="trial">
+      <div class="figure"><svg viewBox="0 0 540 218" role="img" aria-label="Field report → Gateway · 120 s → Two displays. 120 s"><rect x="20" y="70" width="145" height="78" fill="#18365d" rx="6"/><text x="92" y="100" text-anchor="middle" font-weight="600" font-size="16" fill="white">One gateway</text><text x="92" y="129" text-anchor="middle" font-weight="600" font-size="21" fill="white">120 s old</text><path d="M165 109L246 109" stroke="#ad4f08" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M246 54L246 164" stroke="#ad4f08" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M246 54L360 54" stroke="#ad4f08" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M360 54L350 46" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M360 54L350 62" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M246 164L360 164" stroke="#ad4f08" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M360 164L350 156" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M360 164L350 172" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="246" cy="109" r="6" fill="#ad4f08"/><rect x="374" y="26" width="144" height="57" fill="#18365d" rx="6"/><rect x="381" y="33" width="130" height="41" fill="white" rx="3"/><path d="M446 84L446 90" stroke="#18365d" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M426 92L466 92" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><text x="446" y="60" text-anchor="middle" font-weight="600" font-size="18" fill="#ad4f08">Closed</text><rect x="374" y="136" width="144" height="57" fill="#18365d" rx="6"/><rect x="381" y="143" width="130" height="41" fill="white" rx="3"/><path d="M446 194L446 200" stroke="#18365d" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M426 202L466 202" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><text x="446" y="170" text-anchor="middle" font-weight="600" font-size="18" fill="#ad4f08">Closed</text><text x="449" y="19" text-anchor="middle" font-weight="600" font-size="15" fill="#18365d">Main</text><text x="449" y="129" text-anchor="middle" font-weight="600" font-size="15" fill="#18365d">Backup</text><text x="230" y="202" text-anchor="middle" font-weight="600" font-size="17" fill="#ad4f08">Shared report</text></svg></div>
+      <div class="controls" hidden><label for="set-freshness">Age of the last confirmed field report</label>
+     <div class="scale"><input type="range" id="set-freshness" min="0" max="120" step="1" value="120"><output for="set-freshness"></output></div>
+        <div class="choices"><button type="button" data-compare>Try another value</button><button type="button" data-reset>Reset</button></div>
+      </div>
+      <div class="finding" role="status" aria-atomic="true" data-alert="true"><strong>120 s</strong><p>Both displays repeat an old report.</p></div>
+    </div>
+    <div class="debrief">
+      <details><summary>Explain the starting result</summary><p>A new screen refresh can repeat an old sample. At 120 seconds the field report is 24 times the example limit. Agreement cannot establish the present breaker position or identify the fault.</p><h3>What would you check next?</h3><p>Compare the source time and quality with a time-aligned observation independent of that gateway. A historian that copies the same value shares the same blind spot.</p></details>
+      <section><h3>Follow the evidence</h3><a href="https://reference.opcfoundation.org/specs/OPC-10000-8/7.3" rel="noopener noreferrer" target="_blank">OPC Foundation · OPC UA Part 8, §7.3 ↗</a><p>Compare Uncertain_NoCommunicationLastUsable with Bad_NoCommunication. What can the client still show in each case? These are example data semantics. A particular railway may use another protocol.</p></section>
+    </div>
+  </article>
+  <article id="supply" aria-labelledby="supply-title">
+    <div class="brief">
+      <div class="eyebrow">Case 02 / 06 · Station power</div>
+      <h2 id="supply-title" tabindex="-1">Is power missing, or is the report missing?</h2>
+      <p class="question">The supervisory display stops updating. Which local readings would distinguish a supply problem from a reporting problem?</p>
+      <p>Compare three time-aligned records. Independent instruments observe a station supply and one protected output. The communication status refers only to the monitored point.</p>
+      <div class="further">
+        <a href="./facilities.html#plant/6/default/1/220/board">Locate in the model · Station plant rooms →</a>
+        <a href="./reading.html#concept-station-ups">Study the related component →</a>
+      </div>
+    </div>
+    <div class="trial">
+      <div class="figure"><svg viewBox="0 0 540 218" role="img" aria-label="Input · 0 V → Output · 230 V → Report current. Output maintained"><text x="84" y="39" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">Incoming</text><text x="262" y="39" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">Protected</text><text x="457" y="39" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">Monitoring</text><path d="M95 94L267 94" stroke="#ad4f08" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="28" y="68" width="116" height="53" fill="#ad4f08" rx="6"/><text x="86" y="101" text-anchor="middle" font-weight="600" font-size="21" fill="white">0 V</text><rect x="204" y="68" width="116" height="53" fill="#00766f" rx="6"/><text x="262" y="101" text-anchor="middle" font-weight="600" font-size="21" fill="white">230 V</text><path d="M262 122L262 154" stroke="#00766f" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="189" y="153" width="146" height="39" fill="#18365d" rx="6"/><text x="262" y="178" text-anchor="middle" font-weight="600" font-size="16" fill="white">One branch</text><path d="M325 94L331 94" stroke="#2650bb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M339 94L345 94" stroke="#2650bb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M353 94L359 94" stroke="#2650bb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M367 94L373 94" stroke="#2650bb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M381 94L387 94" stroke="#2650bb" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="384" y="64" width="144" height="57" fill="#18365d" rx="6"/><rect x="391" y="71" width="130" height="41" fill="white" rx="3"/><path d="M456 122L456 128" stroke="#18365d" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M436 130L476 130" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><text x="456" y="98" text-anchor="middle" font-weight="600" font-size="18" fill="#2650bb">Current</text><text x="84" y="164" text-anchor="middle" font-weight="600" font-size="16" fill="#ad4f08">Supply</text><text x="456" y="164" text-anchor="middle" font-weight="600" font-size="16" fill="#2650bb">Data</text></svg></div>
+      <div class="controls" hidden><fieldset><legend>Observation set</legend><label><input type="radio" name="supply" value="0" checked> Supply lost</label><label><input type="radio" name="supply" value="1" > Report lost</label><label><input type="radio" name="supply" value="2" > Both lost</label></fieldset>
+        <div class="choices"><button type="button" data-compare>Try another value</button><button type="button" data-reset>Reset</button></div>
+      </div>
+      <div class="finding" role="status" aria-atomic="true" data-alert="false"><strong>Output maintained</strong><p>The incoming supply is absent at the measured point. The protected branch still has voltage.</p></div>
+    </div>
+    <div class="debrief">
+      <details><summary>Explain the starting result</summary><p>The power path and the reporting path have different dependencies. A single supported output does not reveal the backup source, remaining endurance or condition of any other load.</p><h3>What would you check next?</h3><p>Compare time-matched instrument records with the local backup mode, branch load and communication history. The values here are fictional observations.</p></details>
+      <section><h3>Follow the evidence</h3><a href="https://www.railbaltica.org/wp-content/uploads/2026/11/RBDG-MAN-020-0104_DG_RailwayEnergyPart3-NonTractionPowerSupply.pdf#page=10" rel="noopener noreferrer" target="_blank">Rail Baltica · Railway energy, Part 3, Rev. 104, §§3.1 and 3.2.2.1 ↗</a><p>Find the monitored UPS states and the different load classes. Which readings describe stored energy, and which establish availability of the connected service? The requirements apply to this project.</p></section>
+    </div>
+  </article>
+  <article id="access" aria-labelledby="access-title">
+    <div class="brief">
+      <div class="eyebrow">Case 03 / 06 · Passenger access</div>
+      <h2 id="access-title" tabindex="-1">A working alternative for the whole journey</h2>
+      <p class="question">The platform lift is out of service. Does a confirmed accessible taxi finish the job?</p>
+      <p>A passenger needs boarding assistance at the replacement station. Its agreed assistance window ends at 17:30. Change the taxi’s arrival time and compare it with the handover.</p>
+      <div class="further">
+        <a href="./facilities.html#station/6/underground/1/750/lift-b">Locate in the model · Passenger station →</a>
+        <a href="./reading.html#concept-access-assistance">Study the related component →</a>
+      </div>
+    </div>
+    <div class="trial">
+      <div class="figure"><svg viewBox="0 0 540 218" role="img" aria-label="Step-free pickup → Transfer late → Assisted boarding. 30 min late"><rect x="54" y="88" width="144" height="39" fill="#bde6df" rx="0"/><rect x="198" y="88" width="288" height="39" fill="#fbe0c1" rx="0"/><text x="126" y="113" text-anchor="middle" font-weight="600" font-size="17" fill="#00766f">Assistance</text><text x="339" y="113" text-anchor="middle" font-weight="600" font-size="17" fill="#ad4f08">Outside window</text><path d="M54 129L486 129" stroke="#18365d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M198 58L198 140" stroke="#18365d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M54 129L54 139" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><text x="54" y="161" text-anchor="middle" font-weight="600" font-size="16" fill="#18365d">17:00</text><path d="M198 129L198 139" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><text x="198" y="161" text-anchor="middle" font-weight="600" font-size="16" fill="#18365d">17:30</text><path d="M342 129L342 139" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><text x="342" y="161" text-anchor="middle" font-weight="600" font-size="16" fill="#18365d">18:00</text><path d="M486 129L486 139" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><text x="486" y="161" text-anchor="middle" font-weight="600" font-size="16" fill="#18365d">18:30</text><path d="M342 48L342 79" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="342" cy="79" r="7" fill="#ad4f08"/><text x="342" y="36" text-anchor="middle" font-weight="600" font-size="18" fill="#ad4f08">Arrival</text><text x="269" y="202" text-anchor="middle" font-weight="600" font-size="16" fill="#18365d">Allow time to reach the meeting point</text></svg></div>
+      <div class="controls" hidden><label for="set-access">Arrival at the replacement station</label>
+     <div class="scale"><input type="range" id="set-access" min="0" max="90" step="5" value="60"><output for="set-access"></output></div>
+        <div class="choices"><button type="button" data-compare>Try another value</button><button type="button" data-reset>Reset</button></div>
+      </div>
+      <div class="finding" role="status" aria-atomic="true" data-alert="true"><strong>30 min late</strong><p>The passenger arrives after the agreed window. The transfer remains unresolved.</p></div>
+    </div>
+    <div class="debrief">
+      <details><summary>Explain the starting result</summary><p>At 18:00 the arrival misses the agreed window by 30 minutes. Moving the arrival earlier fixes only one timing constraint. The vehicle, pickup location, station route, boarding support, destination assistance and exit must work together for this passenger.</p><h3>What would you check next?</h3><p>Compare the passenger’s needs with current provider confirmations for each handover. A “step-free” label alone leaves timing and assistance open.</p></details>
+      <section><h3>Follow the evidence</h3><a href="https://www.orr.gov.uk/sites/default/files/2025-10/october-2025-accessible-travel-policy-guidance.pdf#page=35" rel="noopener noreferrer" target="_blank">Office of Rail and Road · Accessible Travel Policy guidance, October 2025, A4.6–A4.9 and A6 ↗</a><p>In A4.6, identify how journey time, staffing and accessibility influence an alternative. Which of those facts must be confirmed again after a delay? This is a British policy example.</p></section>
+    </div>
+  </article>
+  <article id="air" aria-labelledby="air-title">
+    <div class="brief">
+      <div class="eyebrow">Case 04 / 06 · Tunnel ventilation</div>
+      <h2 id="air-title" tabindex="-1">A running fan and a reversed air path</h2>
+      <p class="question">The display shows an exhaust request and the motor is running. Which direction is the air moving?</p>
+      <p>Take a 2 m² measurement section. Positive velocity means exhaust in this example. Change the mean velocity normal to the section. The command stays the same.</p>
+      <div class="further">
+        <a href="./facilities.html#ventilation/6/default/1/745/duty">Locate in the model · Tunnel ventilation facility →</a>
+        <a href="./reading.html#concept-tvcs-controller">Study the related component →</a>
+      </div>
+    </div>
+    <div class="trial">
+      <div class="figure"><svg viewBox="0 0 540 218" role="img" aria-label="Exhaust request → Motor runs → ← Reverse. -2 m³/s"><text x="270" y="29" text-anchor="middle" font-weight="600" font-size="18" fill="#18365d">Requested exhaust →</text><rect x="38" y="59" width="464" height="98" fill="#d9e7f7" rx="6"/><path d="M38 59L502 59" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 157L502 157" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="111" cy="108" r="42" fill="#18365d"/><circle cx="111" cy="108" r="37" fill="white"/><path d="M111 108 Q86 93 109 75 Q122 87 111 108" fill="#3267b6" transform="rotate(0 111 108)"/><path d="M111 108 Q86 93 109 75 Q122 87 111 108" fill="#3267b6" transform="rotate(90 111 108)"/><path d="M111 108 Q86 93 109 75 Q122 87 111 108" fill="#3267b6" transform="rotate(180 111 108)"/><path d="M111 108 Q86 93 109 75 Q122 87 111 108" fill="#3267b6" transform="rotate(270 111 108)"/><circle cx="111" cy="108" r="7" fill="#18365d"/><text x="110" y="190" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">Motor runs</text><path d="M378 80L272 80" stroke="#ad4f08" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M272 80L282 72" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M272 80L282 88" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M378 108L272 108" stroke="#ad4f08" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M272 108L282 100" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M272 108L282 116" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M378 136L272 136" stroke="#ad4f08" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M272 136L282 128" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M272 136L282 144" stroke="#ad4f08" stroke-width="4" fill="none" stroke-linecap="round"/><text x="328" y="190" text-anchor="middle" font-weight="600" font-size="19" fill="#ad4f08">Measured flow  -2 m³/s</text></svg></div>
+      <div class="controls" hidden><label for="set-air">Signed mean air velocity</label>
+     <div class="scale"><input type="range" id="set-air" min="-3" max="3" step="0.5" value="-1"><output for="set-air"></output></div>
+        <div class="choices"><button type="button" data-compare>Try another value</button><button type="button" data-reset>Reset</button></div>
+      </div>
+      <div class="finding" role="status" aria-atomic="true" data-alert="true"><strong>-2 m³/s</strong><p>The measured flow opposes the request.</p></div>
+    </div>
+    <div class="debrief">
+      <details><summary>Explain the starting result</summary><p>Multiply section area by signed mean velocity. At −1 m/s the result is −2 m³/s. A command, a rotating motor and a measured air path are separate observations. One section cannot establish conditions throughout a tunnel.</p><h3>What would you check next?</h3><p>Compare calibrated flow readings with time-stamped commands, equipment response and independent observations of direction and opening positions. This example cannot assess smoke clearance or evacuation.</p></details>
+      <section><h3>Follow the evidence</h3><a href="https://www.ntsb.gov/investigations/AccidentReports/Reports/RAR1601.pdf#page=48" rel="noopener noreferrer" target="_blank">NTSB · L’Enfant Plaza accident report RAR-16/01, §3.3.2 ↗</a><p>Find the defective remote control card in the investigation. Why could a successful local start miss the failure to reverse remotely? The calculation above is independent of the incident.</p></section>
+    </div>
+  </article>
+  <article id="allocation" aria-labelledby="allocation-title">
+    <div class="brief">
+      <div class="eyebrow">Case 05 / 06 · Workshop release</div>
+      <h2 id="allocation-title" tabindex="-1">Released work, restricted duty</h2>
+      <p class="question">A wheelset inspection is complete. Does the proposed train duty fit the remaining interval?</p>
+      <p>The illustrative return notice leaves 100 km before a further inspection. Compare duties without an intermediate inspection. These distances are invented for the exercise.</p>
+      <div class="further">
+        <a href="./facilities.html#workshop/6/default/1/900/release">Locate in the model · Rolling-stock workshop →</a>
+        <a href="./reading.html#concept-depot-maintenance-release">Study the related component →</a>
+      </div>
+    </div>
+    <div class="trial">
+      <div class="figure"><svg viewBox="0 0 540 218" role="img" aria-label="Work record → 100 km remain → 140 km duty. 40 km over"><text x="269" y="26" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">Example distance until reinspection</text><rect x="44" y="78" width="450" height="37" fill="#d7e4f4" rx="6"/><rect x="44" y="78" width="250" height="37" fill="#00766f" rx="6"/><rect x="294" y="78" width="100" height="37" fill="#ad4f08" rx="0"/><path d="M294 72L294 128" stroke="#18365d" stroke-width="3" fill="none" stroke-linecap="round"/><text x="294" y="149" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">100 km</text><text x="44" y="149" text-anchor="middle" font-weight="600" font-size="16" fill="#18365d">0</text><text x="493" y="149" text-anchor="middle" font-weight="600" font-size="16" fill="#18365d">180</text><circle cx="394" cy="97" r="7" fill="white"/><text x="394" y="63" text-anchor="middle" font-weight="600" font-size="16" fill="#ad4f08">140 km</text><text x="264" y="195" text-anchor="middle" font-weight="600" font-size="19" fill="#ad4f08">Interval exceeded by 40 km</text></svg></div>
+      <div class="controls" hidden><label for="set-allocation">Planned duty distance</label>
+     <div class="scale"><input type="range" id="set-allocation" min="40" max="180" step="5" value="140"><output for="set-allocation"></output></div>
+        <div class="choices"><button type="button" data-compare>Try another value</button><button type="button" data-reset>Reset</button></div>
+      </div>
+      <div class="finding" role="status" aria-atomic="true" data-alert="true"><strong>40 km over</strong><p>The proposed distance exceeds the example interval.</p></div>
+    </div>
+    <div class="debrief">
+      <details><summary>Explain the starting result</summary><p>A 140 km duty exceeds 100 km remaining by 40 km. A completed inspection addresses its stated scope. The maintenance record, return decision and subsequent allocation answer separate questions.</p><h3>What would you check next?</h3><p>Match the component identifier to the inspection record, its scope and calibration evidence. Compare the current restrictions and accumulated distance with the complete planned duty.</p></details>
+      <section><h3>Follow the evidence</h3><a href="https://www.era.europa.eu/sites/default/files/2026-02/guidance%20on%20ecm%20certification%20process%20-%20version%2010.0%20%282025%29.pdf?t=1793526672#page=37" rel="noopener noreferrer" target="_blank">European Union Agency for Railways · Guidance on ECM certification process, version 10, §4.14.2 ↗</a><p>Follow the restriction from the maintenance record to the information passed to the operator. What would a planning system need to retain? This is an example of the European framework.</p></section>
+    </div>
+  </article>
+  <article id="water" aria-labelledby="water-title">
+    <div class="brief">
+      <div class="eyebrow">Case 06 / 06 · Depot water</div>
+      <h2 id="water-title" tabindex="-1">Captured water and reused water</h2>
+      <p class="question">If the wash system captures 80% of applied water, how much can we say was actually reused?</p>
+      <p>Of 1,000 L applied, 800 L reach collection. Tank inventories are unchanged for this interval. Divide the collected stream between reuse and a separate outflow. The 200 L collection gap stays fixed.</p>
+      <div class="further">
+        <a href="./facilities.html#drainage/6/default/1/630/treatment">Locate in the model · Depot utilities and drainage →</a>
+        <a href="./reading.html#concept-depot-water-recovery">Study the related component →</a>
+      </div>
+    </div>
+    <div class="trial">
+      <div class="figure"><svg viewBox="0 0 540 218" role="img" aria-label="1,000 L applied → 800 L captured → 700 L reused. 70% reused"><text x="94" y="30" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">Applied</text><text x="264" y="30" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">Collected</text><text x="442" y="30" text-anchor="middle" font-weight="600" font-size="17" fill="#18365d">Reused</text><rect x="44" y="51" width="100" height="110" fill="#2650bb" rx="6"/><rect x="214" y="51" width="100" height="22" fill="#f4ca97" rx="0"/><rect x="214" y="73" width="100" height="88" fill="#2650bb" rx="0"/><rect x="392" y="73" width="100" height="88" fill="#d7e4f4" rx="0"/><rect x="392" y="84" width="100" height="77" fill="#00766f" rx="0"/><path d="M155 199L116 199" stroke="#2650bb" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M116 199L126 191" stroke="#2650bb" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 199L126 207" stroke="#2650bb" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M330 375L116 375" stroke="#00766f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M116 375L126 367" stroke="#00766f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 375L126 383" stroke="#00766f" stroke-width="4" fill="none" stroke-linecap="round"/><text x="94" y="188" text-anchor="middle" font-weight="600" font-size="19" fill="#18365d">1,000 L</text><text x="264" y="188" text-anchor="middle" font-weight="600" font-size="19" fill="#18365d">800 L</text><text x="442" y="188" text-anchor="middle" font-weight="600" font-size="19" fill="#00766f">700 L</text><text x="264" y="66" text-anchor="middle" font-weight="600" font-size="14" fill="#ad4f08">200 L gap</text></svg></div>
+      <div class="controls" hidden><label for="set-water">Collected water reused</label>
+     <div class="scale"><input type="range" id="set-water" min="0" max="800" step="25" value="700"><output for="set-water"></output></div>
+        <div class="choices"><button type="button" data-compare>Try another value</button><button type="button" data-reset>Reset</button></div>
+      </div>
+      <div class="finding" role="status" aria-atomic="true" data-alert="false"><strong>70% reused</strong><p>100 L leave the collected stream by the other outlet. The 200 L collection gap still needs investigation.</p></div>
+    </div>
+    <div class="debrief">
+      <details><summary>Explain the starting result</summary><p>With 700 L reused, the capture fraction is 800 ÷ 1,000 and the reuse fraction is 700 ÷ 1,000. The other 100 L are accounted for separately. Carry-off, losses or measurement discrepancies could contribute to the 200 L gap.</p><h3>What would you check next?</h3><p>Compare meter intervals, tank levels and residuals records. Water volume tells us nothing about treatment quality. Independent sample results and applicable acceptance conditions are essential.</p></details>
+      <section><h3>Follow the evidence</h3><a href="https://assets.metrolinx.com/image/upload/v1738255786/Documents/Engineering/Rail_maintenance_and_storage_facilities_standard.pdf#page=74" rel="noopener noreferrer" target="_blank">Metrolinx · Rail Maintenance & Storage Facilities Standard, §5.10.41 ↗</a><p>Compare the final rinse with streams that require further treatment. Which concerns are about water quality, and which are about the disposal of retained material?</p></section>
+    </div>
+  </article>
+</main>
+</body>
+</html>

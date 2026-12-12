@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {CONCEPTS,SOURCES} from '../dist/catalog.js';
 import {NETWORK_DESTINATIONS,NETWORK_EXPLORER_LABELS} from '../dist/network-data.js';
 import {VIEWS} from '../dist/model.js';
-import {READING_GUIDES,readingPicksFor,readingPicksMarkup} from '../dist/reading-guides.js';
+import {READING_GUIDES,caseReadingsFor,readingPicksFor,readingPicksMarkup} from '../dist/reading-guides.js';
 
 const ids=new Set(CONCEPTS.map(c=>c.id)), sources=new Map(SOURCES.map(s=>[s.id,s]));
 assert.deepEqual(new Set(Object.keys(NETWORK_EXPLORER_LABELS)),new Set(Object.keys(NETWORK_DESTINATIONS)));
@@ -21,7 +21,8 @@ const targets=['track-point-machine','track-point-detection','interlocking','tra
 let unique=new Set();
 for(const id of targets){
   assert.ok(ids.has(id),id);
-  const picks=readingPicksFor(id);
+  const picks=caseReadingsFor(id);
+  assert(picks.every(p=>readingPicksFor(id).includes(p)));
   assert.ok(picks.length,id);
   for(const p of picks){
     assert.ok(p.question.endsWith('?')&&p.lookFor.length>30&&sources.has(p.source),id);

@@ -1,3 +1,5 @@
+import {generateCases} from './generate-cases.mjs';
+import {studyPanel} from '../dist/study-panel.js';
 import {accessNote} from '../dist/source-access.js';
 import {domainForView} from '../dist/navigation.js';
 import {fieldNotes,additionalSources} from '../dist/field-notes.js';
@@ -71,9 +73,9 @@ function concept(id,d){
   const c=parts.get(id),url=destination(id);
   const label=url.includes('#processes')?'Explore the process':url.includes('#interfaces')?'Explore the interfaces':'Open '+VIEWS[viewFor(id)].label;
   return `${entry('concept-'+id,'concept',c.label,d.label)}<details><summary>${esc(c.label)}</summary>
-  <p><strong>${esc(c.summary)}</strong></p>${action(url,label)}
+  <p><small>Essentials</small><br><strong>${esc(c.summary)}</strong></p>${action(url,label)}
   ${c.details.map(t=>`<p>${esc(t)}</p>`).join('')}${c.caveat?`<p class="scope">${esc(c.caveat)}</p>`:''}
-  ${fieldNotes(c,esc,ids=>links(ids))}
+  ${studyPanel(id)}${fieldNotes(c,esc,ids=>links(ids))}
   ${readingPicksMarkup(readingPicksFor(id),sourceMap,esc)}${links(additionalSources(c))}${related(relatedFor(c))}</details></article>`;
 }
 function area(d){
@@ -125,7 +127,7 @@ function example([source,id,title,observation]){
 const shelves=[['guides','System guides',guides.length],['examples','Case readings',cases.length],['processes','People & processes',processes.length],['technology','Technology choices'],['architectures','Control architectures',ARCHITECTURES.length],['references','Public sources',publishers.length]];
 const navItem=([anchor,label,count])=>`<a href="#${anchor}">${esc(label)}${count?`<span>${count}</span>`:''}</a>`;
 const topics=[['point-machine','./switch-specimen/assembly.jpg','How do points lock?'],['detection-evidence','./studio/mounted-wheel-head.jpg','Is the track clear?'],['electrification-chain','./studio/traction-transformer.jpg','Where does power flow?']];
-const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading & sources · Railway Anatomy</title><link rel="icon" href="./assets/mark.svg?v=open-atlas"><link rel="stylesheet" href="./style.css?v=open-atlas"><link rel="stylesheet" href="./reading.css"><link rel="stylesheet" href="./field-notes.css"></head><body>
+const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading & sources · Railway Anatomy</title><link rel="icon" href="./assets/mark.svg?v=open-atlas"><link rel="stylesheet" href="./style.css?v=open-atlas"><link rel="stylesheet" href="./reading.css"><link rel="stylesheet" href="./field-notes.css"><link rel="stylesheet" href="./component-study.css"></head><body>
 <a href="#start" class="skip">Skip to reading</a>
 <header class="site-header"><a class="brand" href="./index.html"><img src="./assets/mark.svg?v=open-atlas" width="34" height="34" alt=""><span><strong>Railway</strong><small>ANATOMY</small></span></a>
 <a id="find-reading" hidden href="#reading-query">Search</a><a href="#contents">Contents</a><a href="./index.html">Explore →</a></header>
@@ -133,7 +135,7 @@ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 <nav id="contents" aria-label="Reading contents"><h2>Contents</h2>${shelves.map(navItem).join('')}
 <h2>Components & functions</h2>${DOMAINS.map(d=>navItem(['domain-'+d.id,d.label,d.parts.length])).join('')}</nav>
 <div id="start">
-<h1>Reading & sources</h1><p><a href="./facilities.html">Study facilities from site layout to operating scenarios →</a></p><p>Explore ${CONCEPTS.length} concepts and ${publishers.length} public references. Follow a guide into the model or trace a claim back to its source.</p>
+<h1>Reading & sources</h1><p><a href="./facilities.html">Study facilities from site layout to operating scenarios →</a> · <a href="./cases.html">Try six worked cases →</a></p><p>Explore ${CONCEPTS.length} concepts and ${publishers.length} public references. Follow a guide into the model or trace a claim back to its source.</p>
 <section id="reading-search" class="reading-search" aria-label="Find a reading entry" hidden><div class="reading-search-fields">
 <label for="reading-query">Search the directory<input type="search" id="reading-query" placeholder="Try axle counter or SkyTrain" autocomplete="off" aria-controls="reading-results" aria-describedby="reading-status"></label>
 <label for="reading-kind">Look in<select id="reading-kind"><option value="all">All entries</option><option value="concept">Components & functions</option><option value="guide">System guides</option><option value="case">Case readings</option><option value="process">People & processes</option><option value="architecture">Technology & control</option><option value="source">Public sources</option></select></label>
@@ -162,3 +164,4 @@ ${[...alphabet].map(([letter,groups])=>`<h3 id="publisher-${esc(letter)}">${esc(
 <p>These studies teach railway principles. They cannot establish compliance, equipment ratings or authority to operate or maintain a railway.</p><p>${jump('start','Back to reading')} · <a href="./index.html">Return to Railway Anatomy →</a></p></div></main><script type="module" src="./reading-search.js"></script></body></html>`;
 await writeFile(new URL('../dist/reading.html',import.meta.url),html);
 console.log(`Generated reading directory: ${CONCEPTS.length} concepts, ${publishers.length} public references.`);
+await generateCases();

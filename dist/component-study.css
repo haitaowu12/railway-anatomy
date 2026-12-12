@@ -1,0 +1,47 @@
+.component-study,.item-task{--study-blue:#1b47ad;--study-ink:#132d50;--study-muted:#445e7c;--study-border:#cbdcf0;--study-green:#066760;color:var(--study-ink);font-size:15px;line-height:1.51;min-width:0;overflow-wrap:anywhere;text-align:left}
+.component-study,.item-task{border-top:1px solid var(--study-border);margin:16px 0 12px;padding-top:12px}
+.component-study :is(h3,h4),.item-task h4{font-size:16px;line-height:1.3;margin:0 0 7px;letter-spacing:-.015em;color:var(--study-ink)}
+.component-study p,.item-task p{margin:6px 0 10px;max-width:75ch;font-size:inherit;line-height:1.52}
+.component-study details,.item-task details{background:#f3f7fc;border:1px solid var(--study-border);border-radius:9px;padding:0 12px;margin:10px 0}
+.component-study summary,.item-task summary{font-size:14px;font-weight:600;cursor:pointer;color:var(--study-blue);padding:10px 0;line-height:1.45}
+.component-study .experiment .outcome{background:white;margin:10px 0 12px}
+.component-study .study-prompt,.component-study .study-focus,.item-task .study-prompt{color:var(--study-green);font-size:14px;font-weight:600;margin:9px 0 2px}
+.component-study .study-notes{display:block;font-size:13px;font-weight:600;color:var(--study-muted);margin:8px 0}
+.study-notes span{font-weight:400}
+.component-study textarea{display:block;box-sizing:border-box;margin-top:4px;min-height:65px;width:100%;background:white;border:1px solid #adbfda;border-radius:7px;padding:6px 8px;resize:vertical;color:var(--study-ink);font:inherit;font-size:16px}
+.study-path{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0!important;margin:4px 0 14px!important;gap:14px;counter-reset:none}
+.study-path li{position:relative;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:flex-start;text-align:center;min-width:0;padding:9px 4px!important;margin:0!important;background:#fff;border:1px solid #a7bfdf;border-radius:7px;color:#23446b;font-weight:600;font-size:13px;line-height:1.32}
+.study-path li b{background:#254ca6;color:#fff;border-radius:50%;display:grid;place-items:center;font-size:12px;width:23px;height:23px}
+.study-path li+li:before{content:"→";position:absolute;right:100%;top:calc(50% - 10px);width:16px;text-align:center;font-size:14px;color:#264b90}
+.component-study .experiment:has(.outcome[open]) .changed{background:#fff1d7;color:#723509;border-color:#a85704}
+.component-study .experiment:has(.outcome[open]) .changed b{background:#904109}
+.facility-study,.case-study-link{display:inline-block;font-weight:600;font-size:14px;color:#194cae;margin:5px 12px 0 0}
+.item-task a{font-weight:600;color:var(--study-blue)}
+.item-task .task-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.item-task .task-links a{display:inline-block;color:#fff!important;background:var(--study-blue);padding:8px 12px;border-radius:6px}
+.item-task .task-links a[aria-current]{background:#07635d}
+.item-task .component-study{padding-top:11px;margin-top:12px}
+.reading-picks small{display:block;font-size:13px;color:#495e77;margin:4px 0}
+.component-study{container-type:inline-size}
+@container (max-width: 370px){
+  .study-path{grid-template-columns:1fr}
+  .study-path li{flex-direction:row;gap:9px;padding:7px 9px!important;text-align:left}
+  .study-path li+li:before{content:"↓";left:12px;right:auto;top:-17px;height:14px}
+  .study-path li b{flex:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .experiment[open] .study-path li{animation:study-trace 780ms ease-out both}
+  .experiment[open] .study-path li:nth-child(2){animation-delay:550ms}
+  .experiment[open] .study-path li:nth-child(3){animation-delay:1100ms}
+  .outcome[open] .study-focus{animation:study-trace .55s ease-out}
+}
+@keyframes study-trace{0%{box-shadow:0 0 0 transparent}38%{box-shadow:0 0 0 3px #079791;transform:translateY(-2px)}100%{box-shadow:none;transform:none}}
+@media print{.study-notes{display:none!important}.component-study details>*{display:block}.component-study,.item-task{break-inside:avoid}}
+.item-task .reading-picks{display:block;padding:10px;background:white;border-radius:6px}
+.item-task .reading-picks ul{margin:0;padding-left:16px}
+.item-task .reading-picks h3{font-size:16px;margin:4px 0}
+.lesson-readings{overflow-wrap:anywhere}
+.lesson-readings .reading-picks{border:0;margin:0;padding:0}
+.lesson-readings .reading-picks>small,.lesson-readings .reading-picks>h3{display:none}
+.lesson-readings h4{margin:12px 0 8px;font-size:15px}
+.lesson-readings section+section{margin-top:14px;border-top:1px solid #cbdcf0}
