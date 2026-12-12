@@ -21,7 +21,7 @@ for(const [view,variant] of routes){
   });
   metrics[view]={meshes,triangles};
   if(process.argv.includes('--metrics-only'))continue;
-  if(view==='depot-yard'){
+  if(view==='depot-yard'||view==='depot-overview'){
     const hall=scene.getObjectByName('yard-through-shed');
     assert(hall,'regular Yard must display the revised shed');
     const span=boxOf(hall.getObjectByName('inspection-hall-structure'));
@@ -36,6 +36,20 @@ for(const [view,variant] of routes){
     const floor=pit.getObjectByName('hall-pit-floor');
     assert(boxOf(floor).max.y<-.40,'pit is recessed');
     const parked=boxOf(train), front=boxOf(portal);
+    if(view==='depot-overview'){
+      const vehicleZ=train.getWorldPosition(new THREE.Vector3()).z;
+      for(const opening of named(hall,'open-track-portal')){
+        const x=opening.getWorldPosition(new THREE.Vector3()).x;
+        for(const trackZ of [vehicleZ,vehicleZ-3.02]){
+          const corridor=new THREE.Box3(new THREE.Vector3(x-.2,.25,trackZ-1.10),new THREE.Vector3(x+.2,2.70,trackZ+1.10));
+          for(const child of opening.children)assert(!boxOf(child).intersectsBox(corridor),child.name+' fouls hall approach');
+        }
+      }
+      viewer.setCutaway(true);draw();
+      assert.equal(hall.getObjectByName('removable-inspection-hall-roof').visible,false);
+      assert(hall.visible);
+      continue;
+    }
     viewer.setVariant('hall-arrival');viewer.setPhase(0);draw();
     assert(boxOf(train).max.x<front.min.x,'nose starts outside');
     const bases=[];
@@ -66,18 +80,26 @@ for(const [view,variant] of routes){
   assert.equal(named(hall,'open-track-portal').length,2);
   const shedRoof=scene.getObjectByName('removable-inspection-hall-roof');
   assert(shedRoof.visible);
-  const train=hall.parent.children.find(n=>n.name===(view==='railway'?'overview-train-silhouette':'fictional-depot-vehicle'));
+  const train=hall.parent.children.find(n=>n.name===('overview-train-silhouette'));
   const center=hall.getWorldPosition(new THREE.Vector3());
   // Use the explicit demonstrator envelope as the lower bound, even if
   // an equipment variant happens not to show a stationary vehicle.
   assert(train,view+' displays the reference vehicle');
   const trainBox=boxOf(train);
-  const halfWidth=Math.max(view==='railway'?.58:.80,trainBox?(trainBox.max.z-trainBox.min.z)/2:0);
-  const clearTop=Math.max(center.y+(view==='railway'?1.55:2.30),trainBox?.max.y||0);
+  const halfWidth=Math.max(.58,trainBox?(trainBox.max.z-trainBox.min.z)/2:0);
+  const clearTop=Math.max(center.y+1.55,trainBox?.max.y||0);
+  // The central pier is between the two roads. Check both portals on
+  // each actual rail centreline, including the road without a parked set.
+  const tracks=[0,1].map(i=>boxOf(scene.getObjectByName('overview-road-'+i)).getCenter(new THREE.Vector3()).z);
+  assert(tracks[1]-tracks[0]>2*halfWidth);
+  assert(Math.abs(trainBox.getCenter(new THREE.Vector3()).z-tracks[0])<.02,'parked vehicle is on the first road');
   for(const end of named(hall,'open-track-portal')){
+    assert.equal(named(end,'portal-jamb').length,3);
     const x=end.getWorldPosition(new THREE.Vector3()).x;
-    const opening=new THREE.Box3(new THREE.Vector3(x-.2,center.y+.11,center.z-halfWidth),new THREE.Vector3(x+.2,clearTop,center.z+halfWidth));
-    for(const child of end.children) assert(!boxOf(child).intersectsBox(opening),view+' / '+(child.name||'header or fascia'));
+    for(const z of tracks){
+      const opening=new THREE.Box3(new THREE.Vector3(x-.2,center.y+.11,z-halfWidth),new THREE.Vector3(x+.2,clearTop,z+halfWidth));
+      for(const child of end.children) assert(!boxOf(child).intersectsBox(opening),view+' / '+(child.name||'header or fascia'));
+    }
   }
   viewer.setCutaway(true);draw();
   assert.equal(shedRoof.visible,false);

@@ -71,7 +71,7 @@ for(const t of [pointIndicationDiagram('detector-missing'),scada('stale').topolo
   const html=topologyMarkup(t,null);
   const broken=t.edges.filter(e=>e.status==='unavailable');
   assert(broken.length>0);
-  const svg=[...html.matchAll(/<g data-topology-edge="(\d+)" class="is-unavailable">.*?<path ([^>]+)>/gs)];
+  const svg=[...html.matchAll(/<g data-topology-edge="(\d+)" class="is-unavailable">.*?<path (class="topology-path[^>]+)>/gs)];
   assert.equal(svg.length,broken.length);
   for(const [,i,path] of svg){
     assert.equal(t.edges[i].status,'unavailable');

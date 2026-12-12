@@ -1,0 +1,35 @@
+.lesson-visual {
+  margin: 16px 0;
+  inline-size: 100%;
+  max-inline-size: 465px;
+  color: #193454;
+  border-radius: 12px;
+  border: 1px solid #c8d7ed;
+  background: #f6f9ff;
+  padding: 12px;
+  contain: inline-size;
+  box-sizing: border-box;
+}
+.lesson-visual fieldset {min-inline-size:0; margin:0; padding:0; border:0}
+.lesson-visual legend {font-size:.875rem; font-weight:600; line-height:1.35; color:#263e64; margin:0 0 9px; padding:0}
+.lesson-visual .lv-choices {display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; border-radius:9px; background:#e5edf9}
+.lesson-visual .lv-choices label {position:relative; display:flex; align-items:stretch; cursor:pointer; margin:0; padding:0; min-inline-size:0}
+.lesson-visual .lv-choices input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.lesson-visual .lv-choices span {display:flex;align-items:center;justify-content:center;width:100%;border-radius:6px;min-height:39px;padding:4px;box-sizing:border-box;font-size:.875rem;font-weight:600;line-height:1.2;color:#314b75;text-align:center}
+.lesson-visual .lv-choices input:checked + span {color:#fff;background:#244fc0;box-shadow:0 1px 3px #263c6226}
+.lesson-visual .lv-choices input:focus-visible + span {outline:3px solid #a64710;outline-offset:2px}
+.lesson-visual .lv-choices input:hover:not(:checked) + span {background:#f4f7fd}
+.lesson-visual .lv-view svg {display:block; width:100%; height:auto; margin:6px 0; overflow:visible}
+.lesson-visual .lv-view svg text {font-family:inherit; font-size:13.5px; font-weight:600; letter-spacing:0}
+.lesson-visual .lv-caption {font-size:.94rem; line-height:1.45; text-align:left; color:#273e60}
+.lesson-visual .lv-view-1 {display:none}
+.lesson-visual:has(input[value="1"]:checked) .lv-view-0 {display:none}
+.lesson-visual:has(input[value="1"]:checked) .lv-view-1 {display:block}
+@supports not selector(:has(*)) {
+ .lesson-visual .lv-choices{display:none}
+ .lesson-visual .lv-view-1{display:block}
+}
+@media print {
+ .lesson-visual .lv-choices{display:none}
+ .lesson-visual .lv-view{display:block !important}
+}

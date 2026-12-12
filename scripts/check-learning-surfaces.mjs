@@ -1,3 +1,4 @@
+import {lessonVisual} from '../dist/lesson-visuals.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {VIEWS,defaultVariant,cutawayFor} from '../dist/model.js';
@@ -19,7 +20,7 @@ import {platformAnimationFor} from '../dist/station-platform-data.js';
 // focus visibility and the interface explorer's own interaction/rendering.
 const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
 function between(start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert(a>=0&&b>a,`Production marker changed: ${start}`);return source.slice(a,b);}
-const dependencies={VIEWS,defaultVariant,cutawayFor,CONCEPTS,TOURS,PROCESS_VIEWS,PROCESS_REDIRECTS,processFor,processStepFor,renderProcessPage,representationFor,systemDiagram,electricalStudy,getInterfaceContext,normalizeControlState,normalizeTechnology,technologyForView,technologyForComponent,normalizeElectrification,canAnimate,animationFor,platformAnimationFor};
+const dependencies={lessonVisual,VIEWS,defaultVariant,cutawayFor,CONCEPTS,TOURS,PROCESS_VIEWS,PROCESS_REDIRECTS,processFor,processStepFor,renderProcessPage,representationFor,systemDiagram,electricalStudy,getInterfaceContext,normalizeControlState,normalizeTechnology,technologyForView,technologyForComponent,normalizeElectrification,canAnimate,animationFor,platformAnimationFor};
 const harness=new Function(...Object.keys(dependencies),`
   let state={page:'explore',view:'vehicle',domain:'vehicle',component:'carbody',variant:'default',technology:{propulsion:'lim',control:'radio'},sink:'train'},returnContext=null,interfaceExplorer=null,occExplorer=null,historyMode='replace',loadingViewer=false;
   let mounts=0,destroys=0,occMounts=0,occDestroys=0,feedback=null;const writes=[],viewerCalls=[];

@@ -1,7 +1,13 @@
+import {studyFigure} from './journey-figures.js';
 import {JOURNEYS,tripAt,tripKey,stepConfiguration} from './journeys.js';
 
-// Scalable illustrations for the three studies. All motion is optional.
+// Scalable illustrations for the studies. All motion is optional.
 const artwork={
+  depot:`<path d="M5 39H232M5 45H232M58 39Q68 39 78 26T100 13H232M58 45Q68 45 78 32T100 19H232M80 45Q91 45 101 57T124 69H232M80 39Q91 39 101 51T124 63H232"/>
+   <path d="M134 26V6H204V26Z" fill="white"/><path d="M140 26V11H198V26M140 17H198M38 30V54"/>
+   <path class="circuit" d="M5 42H58Q68 42 78 29T100 16H232"/>
+   <path class="solid" d="M148 62H188V70H148Z"/>`,
+
   traction:`<path d="M6 54h230M6 62h230M28 71h170v-9M21 54V15h28v39M21 36h28M35 36v18"/>
     <path class="circuit" d="M35 36v12h90v-6M160 53v18H28V55"/>
     <g class="train"><path fill="white" d="M96 44V21q0-6 6-6h68q8 0 11 6l7 14v9Z"/>
@@ -49,7 +55,7 @@ export function renderTrip(state,host,aside,esc){
     <h2 tabindex="-1">${esc(step.question)}</h2>
     ${step.choices?`<div class="journey-options">${step.choices.map((label,n)=>`<button data-trip="${key(i,(code&~(1<<i))|(n<<i))}" aria-pressed="${Boolean(code&(1<<i))===Boolean(n)&&same}">${esc(label)}</button>`).join('')}</div>`:''}
     ${!same?`<p>You changed the arrangement. Return to the study case to follow its explanation.</p><button class="trip-restore" data-trip="${state.trip}">Restore this case</button>`:
-    `<p>${esc(step.observation)}</p>
+    `${studyFigure(state.trip)}<p>${esc(step.observation)}</p>
     <details ${step.terminal?'open':''}><summary>${step.terminal?'Why this route stops':'What can you conclude?'}</summary><p>${esc(step.conclusion)}</p></details>`}
     ${controls}`;
   if(aside.dataset.key!==stamp||!aside.firstChild){aside.dataset.key=stamp;aside.innerHTML=copy;}

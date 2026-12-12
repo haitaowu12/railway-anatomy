@@ -1,0 +1,66 @@
+/* Keep the same figure beside equipment and before a full-width diagram. */
+#trip-copy:not([hidden]){display:block;margin:0 0 14px}
+#trip-copy .trip-figure{margin:12px 0;min-width:0;background:#f3f7fe;border:1px solid #dae4f8;border-radius:12px;overflow:hidden;}
+.trip-drawing{padding:8px 4px 4px;max-width:530px;margin:auto}
+.trip-drawing svg,.depot-schematic svg{width:100%;display:block;font-family:inherit;font-weight:600;font-variant-numeric:tabular-nums}
+.trip-figure figcaption{font-size:14px;line-height:1.42;padding:9px 12px;color:#213c61;background:#e7effe;border-top:1px solid #dbe5f8}
+.trip-keyframes:not([hidden]){display:flex;gap:4px;flex-wrap:wrap;padding:6px}
+#trip-copy .trip-keyframes button{flex:auto;padding:6px 5px;background:#fff;min-height:35px;font-size:13px;letter-spacing:-.1px;line-height:1.18;font-variant-numeric:tabular-nums}
+#trip-copy .trip-keyframes button[aria-pressed="true"]{background:#224bbe;color:white}
+#trip-copy .trip-keyframes button:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+#trip-copy .journey-actions{justify-content:space-between}
+#trip-copy h2{line-height:1.28}
+#explorer-page:has(#trip-copy:not([hidden])) .journey-question{display:none}
+#trip-copy details{margin-top:3px}
+#trip-copy .eyebrow{color:#405f99}
+@media(min-width:1101px) {
+ #explorer-page:not(.connections-mode):not(.model-expanded) .observation-layout:has(#trip-copy:not([hidden])){grid-template-columns:minmax(0,1fr) clamp(340px,26vw,420px)}
+}
+@media(max-width:1100px) {
+ .observation-layout:has(#trip-copy:not([hidden])){display:flex;flex-direction:column}
+ .observation-layout:has(#trip-copy:not([hidden])) .observation-rail{display:contents}
+ #trip-copy:not([hidden]){order:-1;padding:14px;margin:0}
+ #trip-copy:not([hidden]) ~ :is(#learning-guide,#motion-entry,#point-current){padding:12px 14px}
+ .observation-layout:has(#trip-copy:not([hidden])) .visual-workbench{min-width:0}
+}
+@media(min-width:721px) and (max-width:1100px){
+ #trip-copy:not([hidden]):has(figure){display:grid;grid-template-columns:1fr 1fr;gap:0 23px;align-items:start}
+ #trip-copy .trip-figure{grid-column:1;grid-row:1/8;margin:0}
+}
+.connections-mode .observation-layout:has(#trip-copy:not([hidden])),.model-expanded .observation-layout:has(#trip-copy:not([hidden])){display:flex;flex-direction:column}
+:is(.connections-mode,.model-expanded) .observation-layout:has(#trip-copy:not([hidden])) .observation-rail{display:contents}
+:is(.connections-mode,.model-expanded) #trip-copy:not([hidden]){order:-1;padding:16px;margin:0}
+:is(.connections-mode,.model-expanded) #trip-copy:not([hidden]) ~ #learning-guide{padding:15px}
+@media(min-width:1101px){
+ :is(.connections-mode,.model-expanded) #trip-copy:not([hidden]):has(figure){display:grid;grid-template-columns:minmax(325px,41%) 1fr;gap:0 30px;align-items:start;padding:18px 24px}
+ :is(.connections-mode,.model-expanded) #trip-copy .trip-figure{grid-column:1;grid-row:1/8;margin:0}
+}
+@media(max-width:720px){
+ #trip-copy:not([hidden]) .eyebrow{display:none}
+ #trip-copy:not([hidden]) h2{margin-top:0}
+ #trip-copy .journey-options{margin:9px 0 0}
+ #trip-copy .trip-keyframes button{min-height:39px}
+ .trip-drawing{max-width:412px}
+}
+#yard-plan h2{font-size:19px;line-height:1.2;letter-spacing:-.02em;margin:2px 0 10px}
+#yard-plan p{font-size:14px;color:#415674;line-height:1.45;margin:10px 0 12px}
+#yard-plan{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+#yard-plan .trip-figure{margin:0;background:#f4f7fe;border-radius:12px;border:1px solid #d9e3f7;overflow:hidden}
+.depot-routes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px 6px 9px}
+.depot-routes button,#trip-copy .depot-routes button{min-height:38px;background:white;color:#254bb0;font-weight:600;font-size:14px;line-height:1.1;padding:7px 1px;border-radius:7px;border:1px solid var(--line)}
+.depot-routes button[aria-pressed=true],#trip-copy .depot-routes button[aria-pressed=true],#yard-plan .depot-start{background:#214abb;color:#fff;border-color:#214abb}
+.depot-routes button[data-road="W"][aria-pressed=true],#trip-copy button[data-road="W"][aria-pressed=true]{background:#007672;border-color:#007672}
+.depot-routes button[data-road^="S"][aria-pressed=true],#trip-copy button[data-road^="S"][aria-pressed=true]{background:#a14610;border-color:#a14610}
+#yard-plan .depot-start{font-size:14px;font-weight:600;min-height:42px;border-radius:8px;padding:8px 12px;width:100%}
+@media(min-width:1101px){
+ #explorer-page:not(.model-expanded) .observation-layout:has(#yard-plan:not([hidden])){grid-template-columns:minmax(0,1fr) clamp(330px,25vw,406px)}
+}
+/* In the pit comparison the two case switches have the same meaning.
+   Retain the journey choices next to the drawing and the comparison dialog. */
+#explorer-page:has([data-journey-figure^="depot.3."]) .arrangement-bar{display:none}
+@media(max-width:720px){
+ #explorer-page:has(#trip-copy:not([hidden])) #location-trail,
+ #explorer-page:has(#trip-copy:not([hidden])) #return-context{display:none}
+ #explorer-page:has(#trip-copy:not([hidden])) .workspace-heading{margin:6px 0;gap:4px}
+ #trip-strip:not([hidden]){scroll-margin-top:8px}
+}

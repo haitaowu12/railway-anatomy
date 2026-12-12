@@ -18,6 +18,7 @@ async function open(browser,url){
 async function journeys(browser){
   const p=await open(browser,'index.html');
   const {JOURNEYS,tripAt}=await import('../dist/journeys.js');
+  const {journeyFrame}=await import('../dist/journey-figures.js');
   await p.locator('#viewer canvas').first().waitFor();
   async function check(key){
     const {step}=tripAt(key);
@@ -28,6 +29,30 @@ async function journeys(browser){
     assert.equal(await p.locator('#trip-copy h2').innerText(),step.question,key);
     assert.equal(await p.locator('#trip-strip [aria-current=step]').getAttribute('data-trip'),key);
     assert.equal(await p.locator('#trip-copy .trip-restore').count(),0,key);
+    const figure=p.locator('#trip-copy [data-journey-figure="'+key+'"]');
+    assert(await figure.locator('svg[role=img]').isVisible(),key+' missing figure');
+    assert.equal(await figure.locator('svg').getAttribute('aria-label'),step.question);
+    if(step.view==='depot-overview'){
+      const visited=new Set();
+      for(const road of ['H1','S1','S2','W','S3','H2']){
+        await figure.locator('[data-road="'+road+'"]').click();
+        assert.equal(await figure.locator('button[aria-pressed=true]').getAttribute('data-road'),road);
+        assert.equal(await figure.locator('figcaption a[href$="#page=27"]').count(),road==='W'?1:0);
+        visited.add(await figure.locator('figcaption').textContent());
+      }
+      assert.equal(visited.size,6);
+    }
+    const {frames}=journeyFrame(key);
+    if(frames.length){
+      await figure.locator('.trip-keyframes:visible').waitFor();
+      assert.equal(await figure.locator('[data-study-moment]').count(),frames.length,key);
+      for(const [fraction] of [frames[0],frames.at(-1)]){
+        const control=figure.locator('[data-study-moment="'+fraction+'"]');
+        await control.click();
+        assert.equal(await control.getAttribute('aria-pressed'),'true',key+' at '+fraction);
+        assert.equal(await figure.locator('figcaption').textContent(),journeyFrame(key,fraction).caption,key);
+      }
+    }
     assert.equal(await p.locator('#model-error').isVisible(),false,key);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),key);
   }
@@ -59,6 +84,7 @@ async function journeys(browser){
       if(!j.stages[i].choices)continue;
       const alt=j.id+'.'+i+'.'+(1<<i);
       await p.locator('#trip-copy .journey-options [data-trip="'+alt+'"]').click();
+      if(journeyFrame(key).frames.length)assert.equal(await p.locator('#trip-copy [data-study-moment="1"]').getAttribute('aria-pressed'),'true',alt+' retain position');
       await check(alt);
       if(j.id==='points'&&i===1){
         await p.locator('#trip-strip [data-trip="points.2.2"]').click();

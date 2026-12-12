@@ -7,7 +7,7 @@ export function buildReferenceRack(parent,api,E){
   const root=E.inspect(part(parent,'telecom-rack'),'Rittal VX IT 5310.118',{description:'42U enclosure with one vented front door and two vented rear leaves. The installed equipment is illustrative.',sources:source});
   root.name='vx-reference-rack';root.scale.setScalar(2.5);root.userData.explorationAssembly='telecom-rack';
   const {width:w,height:h,depth:d,railSpacing,levelSpacing,units,unitPitch}=VX_IT_5310118;
-  const textured=mat(0x30333b,.69,.22), graphite=mat(0x23262e,.69,.18), steel=mat(0x9ba4af,.42,.5), vents=mat(0x717984,.58,.42), amber=mat(0xdba86e,.56,.14), violet=mat(0xa794db,.58,.12);
+  const textured=mat(0x536579,.65,.22), graphite=mat(0x354152,.64,.18), steel=mat(0xc5ced7,.42,.5), vents=mat(0x879eb5,.58,.42), amber=mat(0xffbd54,.56,.14), violet=mat(0xc4adff,.58,.12);
   const led=new THREE.MeshBasicMaterial({color:0xf2c081});
   const frame=mark(root,'vx-frame','42U cabinet and side panels','The cabinet has nominal 600 × 2000 × 1200 mm outside dimensions.');
   for(const y of [.035,h-.035])box(frame,[w,.07,d],textured,[0,y,0]);
@@ -101,10 +101,13 @@ export function buildReferenceConsole(parent,api,E){
   }
   for(let j=0;j<2;j++)for(let i=0;i<3;i++)display(wall,1.54,.79,(i-1)*1.585,2.20+j*.827,-2.94,i+3*j);
   const desk=mark(root,'noc-task-desk','Task desk and local monitors','The near displays and input devices belong to the operator desk; they are distinct from the common wall.');
+  // Bring the keyboard and local display tops down relative to the
+  // fixed eye point. Shorten the legs so their feet still meet the floor.
+  desk.position.y=-.31;
   box(desk,[4.35,.085,1.18],white,[0,1.08,.45]);
   box(desk,[4.14,.1,.14],oak,[0,1.056,1.033]);
   for(const x of [-1.84,1.84]){
-    box(desk,[.103,.99,.25],alloy,[x,.51,.51]);box(desk,[.14,.08,1.03],navy,[x,.045,.51]);
+    box(desk,[.103,.66,.25],alloy,[x,.68,.51]);box(desk,[.14,.08,1.03],navy,[x,.35,.51]);
   }
   box(desk,[3.6,.255,.068],navy,[0,.90,.029]);
   const monitors=E.inspect(part(desk,'occ-task-display'),'Local task monitors',{sources:refs,description:'The desk monitor bank is near the seated operator and below the shared wall.'});

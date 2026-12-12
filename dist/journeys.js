@@ -80,10 +80,31 @@ const access = [
       conclusion:'The example bridges the local gap. It does not establish a usable route at the destination or resolve the lift outage in the earlier example.'}})
 ];
 
+const depot = [
+  scene('Reception','depot-yard','depot-reception','reception','Where does an arriving train wait?',
+    'Move the train across the depot boundary. Compare its leading end with the first split in the track.',
+    'The train stops on reception before the shared approach branches. Occupying this road and having permission for an onward move are separate questions.'),
+  scene('Routes','depot-overview','depot-layout','layout','Which paths share the same approach?',
+    'Trace the route to workshop road H2. Compare the wash road and stabling sidings. Start the comparison from reception each time.',
+    'The workshop route separates before the wash and stabling routes split. The drawing shows physical connections. It cannot establish a clear route or a safe movement.'),
+  scene('Portal','depot-yard','depot-maintenance-road','hall-arrival','What fits through the shed doors?',
+    'This separate movement starts on the straight H2 approach. Use Portal and Stop to follow the same vehicle through the opening.',
+    'A clear opening depends on the vehicle envelope and everything beside and above it. This example shows placement without proving a clearance margin.'),
+  scene('Pit length','depot-train-fit','depot-train-fit','short','Does the pit reach the leading axle?',
+    'In this two-car example, go to the stop position. Compare the leading axle centre with the end of the recessed work area.',
+    'Both axles of the leading bogie go beyond the short pit. Check the working length below the train separately from the building envelope.',
+    {choices:['Short pit','Long pit'],alt:{variant:'long',question:'What changes when the hall and pit are longer?',
+      observation:'Move to the same stop position. The axle spacing is unchanged. Look for the two outermost axles relative to the pit ends.',
+      conclusion:'All eight axle centres are now over the pit. That checks one dimension. Access to the work, protection and the stopping tolerance need separate evidence.'}}),
+  scene('Access','depot-maintenance','depot-inspection-pit','inspection','What supports the train above an open pit?',
+    'Locate the head of each rail and the support beneath it. Trace the load down either side of the opening. Compare the work floor with the side walkways.',
+    'The wheel load passes through the rails to the supporting structure. The pit gives access below the train. Its presence says nothing about whether work may begin.')
+];
 export const JOURNEYS=[
   {id:'traction',title:'From permission to braking',subtitle:'Follow the energy through a DC railway.',stages:run},
   {id:'points',title:'Through a junction',subtitle:'Can a locked point still lack proof?',stages:points},
-  {id:'access',title:'A lift out of service',subtitle:'Trace a step-free trip across systems.',stages:access}
+  {id:'access',title:'A lift out of service',subtitle:'Trace a step-free trip across systems.',stages:access},
+  {id:'depot',title:'Inside the depot',subtitle:'Trace a train from reception to the inspection pit.',stages:depot}
 ];
 export function tripAt(key){
   if(typeof key!=='string')return null;

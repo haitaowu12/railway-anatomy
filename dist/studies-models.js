@@ -279,11 +279,13 @@ export function buildStudyView(id,api){
 
   if(id==='accessible-journey'){
     deck(22,13,[0,-.1,0]);
+    // Keep the path distinct from the slab and cabin under both renderers.
+    const wayfinding=new THREE.MeshBasicMaterial({color:0x008055,depthTest:false,transparent:true,opacity:.97});
     const entrance=part(root,'access-entrance',[-8,0,2]);
     box(entrance,[4,.08,5],P.paper,[0,-.039,0]);
     for(const z of [-1.6,1.6])box(entrance,[.2,2.5,.2],P.blue,[-1.5,1.25,z]);
     box(entrance,[.24,.24,3.4],P.blue,[-1.5,2.5,0]);
-    const gate=part(root,'access-gate',[-5,0,2]);
+    const gate=part(root,'access-gate',[-6.5,0,2]);
     for(const z of [-1.25,1.25]){
       box(gate,[1.3,1.1,.5],P.blue,[0,.55,z]);
       box(gate,[.6,.6,.08],P.green,[.34,.65,Math.sign(z)]);
@@ -296,6 +298,18 @@ export function buildStudyView(id,api){
     const rise=3.45;
     box(root,[10.1,.30,5.7],mat(0x708b88),[2.95,rise-.15,.10]).name='accessible-platform-deck';
     for(const x of [-1.65,7.55])for(const z of [-2.2,2.50])box(root,[.28,3.15,.28],M.steel,[x,1.575,z]);
+    // Protect the raised edges while leaving both lift thresholds, the
+    // stair opening and the train doorway free of rails.
+    const guards=group(root,'accessible-platform-guards');
+    function edge(x,z,u,v){
+      const n=Math.ceil(Math.hypot(u-x,v-z)/1.25);
+      for(let i=0;i<=n;i++)box(guards,[.045,.96,.045],P.blue,[x+(u-x)*i/n,rise+.48,z+(v-z)*i/n]);
+      for(const h of [.48,.96])box(guards,[Math.abs(u-x)+.05,.045,Math.abs(v-z)+.05],P.blue,[(x+u)/2,rise+h,(z+v)/2]);
+    }
+    edge(-2.06,2.91,3.09,2.91);edge(4.91,2.91,7.96,2.91);
+    edge(7.96,-2.71,7.96,2.91);edge(-2.06,-.82,-2.06,1.08);
+    edge(-2.06,-2.71,-2.06,-2.18);
+    box(root,[10.02,.025,.20],P.amber,[2.95,rise+.013,-2.47]);
     const lift=group(root,'lift-and-route-context'),lifts=[];
     for(const [x,z,name,turn]of [[-3,2,'near-lift',true],[4,3.85,'alternate-lift',false]]){
       const shaft=group(part(lift,'access-lift',[x,0,z]),name);
@@ -305,13 +319,24 @@ export function buildStudyView(id,api){
       if(turn)cabin.rotation.y=Math.PI/2;
       box(cabin,[1.55,.15,1.8],P.green,[0,.075,0]).name='accessible-car-floor';
       for(const dx of [-.735,.735])box(cabin,[.08,2,1.78],P.blue,[dx,1.15,0]).name='accessible-car-wall';
-      lifts.push({shaft,cabin});
+      const screen=group(shaft,name.replace('-lift','-landing-screen'));
+      const landing=box(screen,[1.6,2,.055],M.glass,turn?[.85,rise+1,0]:[0,rise+1,-.85]);
+      if(turn)landing.rotation.y=Math.PI/2;
+      box(landing,[1.58,.09,.065],P.amber);
+      lifts.push({shaft,cabin,screen});
     }
     const outage=crossed(lifts[0].shaft,'near-lift-outage',[0,2.2,1],1.4);
     const stairs=group(root,'stairs-retained');
     for(let n=0;n<16;n++){
       const h=rise*(n+1)/16;
       box(stairs,[.30,h,1.3],M.edge,[-6.75+n*.30,h/2,-1.5]).name='accessible-stair-tread';
+    }
+    for(const z of [-2.13,-.87]){
+      for(const n of [0,5,10,15]){
+        const y=rise*(n+1)/16;
+        box(stairs,[.05,.91,.05],M.steel,[-6.75+n*.30,y+.455,z]);
+      }
+      tube(stairs,[[-6.75,rise/16+.91,z],[-2.25,rise+.91,z]],.041,M.steel,{straight:true});
     }
     const info=part(root,'access-information',[-7.8,0,.32]);
     cabinet(info,'route-information-display',[0,0,0],1.7,1.8);
@@ -322,12 +347,26 @@ export function buildStudyView(id,api){
     cylinder(audio,.07,.04,P.violet,[0,-.14,.055],[Math.PI/2,0,0],12);
     const strip=group(info,'tactile-approach',[7.8,0,-.32]);
     for(let x=-9.55;x<-3.95;x+=.28)box(strip,[.24,.025,.27],P.amber,[x,.013,2.50]);
-    const assistance=part(root,'access-assistance',[-6,0,4.5]);
+    const assistance=part(root,'access-assistance',[-6.5,0,4.5]);
     cabinet(assistance,'passenger-help-point',[0,0,0],.6,1.4);
     cabinet(assistance,'assistance-position',[13,0,0],1,1.6);
     const boarding=part(root,'access-boarding',[6,3.34,0]);
     const doorway=group(boarding,'vehicle-doorway',[0,0,-3.6]);
     box(doorway,[3,.22,1.8],P.blue,[0,0,-.10]).name='accessible-train-floor';
+    // The doorway is a transverse vehicle sample. Its underframe, wheelsets
+    // and track section stay together for each illustrated gap size.
+    const guideway=group(doorway,'boarding-track-section',[0,0,-.18]);
+    box(guideway,[4.6,.26,1.82],P.ballast,[0,-1.27,0]);
+    for(const x of [-1.65,1.65])box(guideway,[.28,1.94,1.53],M.steel,[x,-2.37,0]);
+    for(const z of [-.61,.61])box(guideway,[4.6,.16,.10],M.steel,[0,-1.06,z]).name='boarding-rail';
+    box(guideway,[2.84,.20,1.42],P.dark,[0,-.21,0]);
+    for(const x of [-.90,.90]){
+      cylinder(guideway,.08,1.44,M.steel,[x,-.65,0],[Math.PI/2,0,0],12);
+      for(const z of [-.61,.61]){
+        cylinder(guideway,.33,.13,P.blue,[x,-.65,z],[Math.PI/2,0,0],24).name='boarding-wheel';
+        box(guideway,[.15,.36,.11],M.steel,[x,-.48,z*.66]);
+      }
+    }
     for(const x of [-1.45,1.45]){
       box(doorway,[.12,2.7,2],P.paper,[x,1.4,0]);
       box(doorway,[.14,.65,1.1],M.glass,[x,1.7,-.15]);
@@ -340,16 +379,18 @@ export function buildStudyView(id,api){
     const bridge=box(boarding,[1.9,.12,1.125],P.green,[0,.05,-3.3125]);
     bridge.name='boarding-bridge-plate';
     const gap=crossed(boarding,'boarding-gap-marker',[0,.25,-3.3125],.9);
-    trace(entrance,'entrance-to-gate',[[-1.5,.3,0],[3,.3,0]],P.green);
-    trace(lift,'near-step-free-route',[[-5,.3,2],[-3,.3,2],[-3,3.65,2],[6,3.65,2],[6,3.65,-2.5]],P.green,{active:s=>!['outage','alternative'].includes(s.variant)});
-    trace(lift,'route-before-unavailable-lift',[[-5,.3,2],[-4.1,.3,2]],P.green,{active:s=>s.variant==='outage'});
-    trace(lift,'alternate-step-free-route',[[-5,.3,2],[-4.1,.3,2],[-4.1,.3,5.6],[4,.3,5.6],[4,.3,3.85],[4,3.65,3.85],[4,3.65,1],[6,3.65,1],[6,3.65,-2.5]],P.green,{active:s=>s.variant==='alternative'});
-    trace(boarding,'level-boarding-route',[[0,.31,-2.5],[0,.31,-3.6]],P.green,{active:s=>['available','alternative'].includes(s.variant)});
-    trace(boarding,'assisted-boarding-route',[[0,.31,-2.5],[0,.31,-4.675]],P.green,{active:s=>s.variant==='aid-placed'});
+    trace(entrance,'entrance-to-gate',[[-1.5,.3,0],[1.5,.3,0]],wayfinding);
+    trace(lift,'near-step-free-route',[[-6.5,.3,2],[-3,.3,2],[-3,3.65,2],[6,3.65,2],[6,3.65,-2.5]],wayfinding,{active:s=>!['outage','alternative'].includes(s.variant)});
+    trace(lift,'route-before-unavailable-lift',[[-6.5,.3,2],[-4.1,.3,2]],wayfinding,{active:s=>s.variant==='outage'});
+    trace(lift,'alternate-step-free-route',[[-6.5,.3,2],[-4.88,.3,2],[-4.88,.3,5.6],[4,.3,5.6],[4,.3,3.85],[4,3.65,3.85],[4,3.65,1],[6,3.65,1],[6,3.65,-2.5]],wayfinding,{active:s=>s.variant==='alternative'});
+    trace(boarding,'level-boarding-route',[[0,.31,-2.5],[0,.31,-3.6]],wayfinding,{active:s=>['available','alternative'].includes(s.variant)});
+    trace(boarding,'assisted-boarding-route',[[0,.31,-2.5],[0,.31,-4.675]],wayfinding,{active:s=>s.variant==='aid-placed'});
     trace(assistance,'help-information-path',[[0,1,0],[0,1,1.6],[13,1,1.6],[13,1,0]],P.violet,{active:s=>['outage','aid-required'].includes(s.variant)});
     updates.push(s=>{
       const failed=['outage','alternative'].includes(s.variant),needsAid=['aid-required','aid-placed'].includes(s.variant);
       outage.visible=failed;message.visible=failed||needsAid;
+      lifts[0].screen.visible=failed;
+      lifts[1].screen.visible=s.variant!=='alternative';
       lifts[0].cabin.position.y=failed?-.15:rise-.15;
       lifts[1].cabin.position.y=s.variant==='alternative'?rise-.15:-.15;
       doorway.position.z=needsAid?-4.675:-3.6;

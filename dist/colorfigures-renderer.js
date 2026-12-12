@@ -66,7 +66,10 @@ export class ColorfiguresRenderer {
   }
   setSize(width,height){this.width=Math.max(1,width);this.height=Math.max(1,height);if(this.raster){const w=Math.round(this.width*this.pixelRatio),h=Math.round(this.height*this.pixelRatio);if(this.domElement.width!==w)this.domElement.width=w;if(this.domElement.height!==h)this.domElement.height=h;}else this.domElement.setAttribute('viewBox',`0 0 ${this.width} ${this.height}`);}
   setPixelRatio(value){this.pixelRatio=Math.min(2,value||1);this.setSize(this.width,this.height);}
-  setClearColor(){}
+  setClearColor(value){
+    this.background='#'+new T.Color(value).getHexString();
+    this.domElement.style.background=this.background;
+  }
   setQuality(value){this.quality=value;}
   getContext(){return {getExtension:()=>null};}
   dispose(){this.disposed=true;this.orderCache=null;this.orderGraph={};this.cache=new WeakMap();this.drawCache=new WeakMap();this.domElement.replaceChildren();}

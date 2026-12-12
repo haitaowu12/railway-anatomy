@@ -13,7 +13,7 @@ export const STATION_VIEWS = {
   'edge-screen-study': {camera:[5.5,4.3,15],target:[0,2.05,.6],distance:16},
   'air-handler-section': {camera:[7,5,12],target:[0,1.3,0],distance:14},
   'station-plant': { camera: [18, 13, 21], target: [0, 1.4, 0], distance: 36 },
-  'tunnel-ventilation': { camera: [15, 12, 18], target: [0, 2.1, 0], distance: 34 },
+  'tunnel-ventilation': { camera: [17, 14, 17], target: [0, 2.1, 2.8], distance: 34 },
   'jm-axial-fan': {camera:[5.1,2.4,5.3],target:[0,1.43,0],distance:9.0},
   'ventilation-unit': { camera: [8, 6, 9], target: [0, 1.65, 0], distance: 18 },
   'station-networks': { camera: [18, 13, 22], target: [0, 1.3, .7], distance: 38 },
@@ -22,7 +22,7 @@ export const STATION_VIEWS = {
 
 export const STATION_FOCUS = {
   all: { camera: [32, 24, 34], target: [0, 3.2, -.5], distance: 59, group: 'station-spatial-context' },
-  passenger: { camera: [22, 15, 25], target: [-1, 3.1, .1], distance: 39, group: 'station-passenger-area' },
+  passenger: { camera: [16, 13, 28], target: [0, 3.1, .1], distance: 39, group: 'station-spatial-context' },
   equipment: { camera: [22, 15, 16], target: [11.1, 6.55, -1.45], distance: 21, group: 'supported-equipment-room' },
 };
 export const STATION_GEOMETRY = Object.freeze({
@@ -97,30 +97,68 @@ export function buildStationView(id, api) {
     return g;
   }
   function route(parent, points, kind, showFor = null, options = {}) {
-    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+    const vectors=points.map(p=>new THREE.Vector3(...p));
+    const curve=options.rigid?new THREE.CurvePath():new THREE.CatmullRomCurve3(vectors);
+    if(options.rigid)for(let i=1;i<vectors.length;i++)curve.add(new THREE.LineCurve3(vectors[i-1],vectors[i]));
     const color = routeColors[kind], isAir = kind === 'air';
     const vertices = [];
     // Explicit segments remain dashed in both WebGL and SVG projection.
-    for (let i = 0; i < 36; i++) {
+    if(options.rigid)for(let i=1;i<vectors.length;i++)vertices.push(vectors[i-1],vectors[i]);
+    else for (let i = 0; i < 36; i++) {
       if ((kind === 'data' || kind === 'event') && i % 2) continue;
       vertices.push(curve.getPoint(i / 36), curve.getPoint((i + 1) / 36));
     }
     const line = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(vertices),
-      new THREE.LineBasicMaterial({ color, transparent: true, opacity: isAir ? .42 : .62, depthTest: false }));
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity: isAir ? .75 : .86, depthTest: false }));
     line.renderOrder = 15; parent.add(line);
     const marks = [];
     for (let i = 0; i < (isAir ? 3 : 4); i++) {
-      const geometry = isAir ? new THREE.ConeGeometry(.075, .25, 6) :
-        kind === 'data' || kind === 'event' ? new THREE.OctahedronGeometry(.06) : new THREE.SphereGeometry(.06, 6, 4);
-      const mark = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, depthTest: false }));
+      const geometry = isAir ? new THREE.ConeGeometry(.125, .34, 6) :
+        kind === 'data' || kind === 'event' ? new THREE.OctahedronGeometry(.145) : new THREE.SphereGeometry(.115, 8, 6);
+      const mark = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, depthTest: false, depthWrite:false, transparent:true, toneMapped:false }));
       mark.renderOrder = 16; parent.add(mark); marks.push(mark);
     }
     routes.push({ curve, line, marks, kind, showFor, options });
     return line;
   }
   function pipes(parent, points, radius = .065, material = paint.water) {
-    tube(parent, points, radius, material, { segments: 14 });
-    for (const p of [points[0], points.at(-1)]) cylinder(parent, radius * 1.45, .04, M.steel, p, [Math.PI / 2, 0, 0], 12);
+    // Each straight run follows its two fittings. A free spline through a
+    // riser and horizontal header can miss every intermediate head.
+    const up=new THREE.Vector3(0,1,0);
+    for(let i=1;i<points.length;i++){
+      const a=new THREE.Vector3(...points[i-1]),b=new THREE.Vector3(...points[i]);
+      const axis=b.clone().sub(a).normalize();
+      const span=cylinder(parent,radius,a.distanceTo(b),material,a.clone().lerp(b,.5).toArray(),null,12);
+      span.quaternion.setFromUnitVectors(up,axis);
+      span.name='rigid-pipe-span';
+      if(i===1||i===points.length-1){
+        const end=i===1?a:b;
+        const flange=cylinder(parent,radius*1.28,.036,M.steel,end.toArray(),null,12);
+        flange.quaternion.copy(span.quaternion);
+      }
+      if(i<points.length-1)mesh(parent,new THREE.SphereGeometry(radius*1.06,12,8),material,b.toArray());
+    }
+  }
+  function sprinklerBranch(parent,skid,heads,height,scale){
+    const branch=part(parent,'sprinkler-system');
+    const at=([x,y,z])=>[skid.position.x+x*skid.scale.x,skid.position.y+y*skid.scale.y,skid.position.z+z*skid.scale.z];
+    const valve=at([1.5,1.68,0]),z=valve[2];
+    const riser=valve[0]+.55;
+    const header=group(branch,'sprinkler-feed-and-header');
+    const path=[valve,[riser,valve[1],z],[riser,height,z],[heads[0]-.2,height,z]];
+    pipes(header,path,.078);
+    for(const x of heads){
+      cylinder(branch,.064,.22,M.steel,[x,height-.11,z],null,10).name='sprinkler-drop';
+      cylinder(branch,.094,.19,paint.water,[x,height,z],[0,0,Math.PI/2],12);
+      const head=sprinkler(branch,[x,height-.22,z],scale);
+      head.children[0].name='sprinkler-inlet';
+    }
+    for(const x of [heads[0]-.10,riser]){
+      box(branch,[.068,height-.05,.068],paint.trim,[x,(height+.05)/2,z-.39]);
+      box(branch,[.068,.068,.39],paint.trim,[x,height,z-.195]);
+    }
+    route(parent,[[1.9,.69,.8],[1.9,.69,0],[.65,.69,0],[.65,1.68,0]].map(at).concat(path),
+      'water',['water'],{moving:false,rigid:true}).name='sprinkler-water-path';
   }
   function room(parent, at, width, depth, height = 2.8) {
     const g = group(parent, 'illustrative-equipment-bay', at);
@@ -344,14 +382,15 @@ export function buildStationView(id, api) {
     E.paths(g,[{id:'pump-fluid',label:'Fluid through the pump',description:'Fluid enters along the shaft axis, passes through the impeller eye and vanes, then reaches the outlet through the collecting casing.',steps:[{label:'Inlet',nodeName:'pump-inlet-interface'},{label:'Impeller',nodeName:'pump-impeller'},{label:'Casing',nodeName:'pump-hydraulic-section'},{label:'Outlet',nodeName:'pump-discharge-interface'}],sources:['DP04']},{id:'pump-drive',label:'Drive and sealing',description:'The motor transmits torque through the coupling and shaft to the impeller. The seal limits leakage around the shaft.',steps:[{label:'Motor',nodeName:'pump-motor'},{label:'Shaft and coupling',nodeName:'pump-drive-shaft'},{label:'Seal',nodeName:'pump-shaft-seal'},{label:'Impeller',nodeName:'pump-impeller'}],sources:['DP04']}]);
     // Mechanical motion is a cutaway demonstration, never an alarm-driven start.
     animations.push(state => { const angle=['station-plant','fire-systems'].includes(id)&&variant(state)==='water'?Math.PI*4*Math.max(0,Math.min(1,state.phase/5)):0;impeller.rotation.x=shaft.rotation.x=angle; });
-    pipes(g, [[1.18, .69, 0], [1.7, .69, 0], [1.9, .7, .8]], .11);
-    pipes(g, [[.65, 1.05, 0], [.65, 1.65, 0], [1.5, 1.68, 0]], .11);
+    pipes(g, [[1.18, .69, 0], [1.9, .69, 0], [1.9, .69, .8]], .11);
+    pipes(g, [[.65, 1.05, 0], [.65, 1.68, 0], [1.5, 1.68, 0]], .11);
     cylinder(g, .17, .07, paint.pale, [.98, 1.83, .05], [Math.PI / 2, 0, 0], 12);
     box(g, [.016, .11, .013], paint.black, [.98, 1.83, .1], [0, 0, -.6]);
     const valve = group(g, 'fire-water-valve', [1.48, 1.68, 0]);
     box(valve, [.2, .24, .24], M.steel); cylinder(valve, .025, .3, M.steel, [0, .24, 0], null, 8);
     mesh(valve, torus(.16, .025, 4, 12), paint.fire, [0, .42, 0], [Math.PI / 2, 0, 0]);
-    box(g, [.52, 1.03, .32], paint.fire, [-1.72, .61, -.23]);
+    box(g,[.58,.06,.46],M.steel,[-1.72,.095,-.23]);
+    box(g, [.52, 1.03, .32], paint.fire, [-1.72, .64, -.23]);
     screen(g, .34, .22, [-1.72, .86, -.05], C.service);
     return g;
   }
@@ -609,9 +648,12 @@ export function buildStationView(id, api) {
       box(landing,[.17,.28,.10],paint.black,[1.33,y+1.12,1.10]);
       diode(landing,[1.33,y+1.12,1.17]);
     }
-    const drive=part(g,'station-lift-drive',[0,rise+2.48,0]);
+    const drive=part(g,'station-lift-drive',[0,rise+2.72,0]);
     drive.userData.explorationAssembly='station-lift-drive';
     drive.userData.labelAnchor=new THREE.Vector3(.32,0,0);
+    // Bear on the side frames, clear of both the upper car roof and the ropes.
+    for(const x of [-.74,-.26])box(drive,[.09,.12,2.1],M.steel,[x,-.30,0]);
+    for(const z of [-1.05,1.05])box(drive,[2.23,.12,.08],M.steel,[0,-.30,z]);
     const machine=group(drive,'lift-traction-machine',[-.46,0,-.64]);
     cylinder(machine,.25,.55,M.teal,[0,0,0],[0,0,Math.PI/2],16);machine.userData.explorationLabel='Traction machine';explode(machine,[-.5,.45,-.35]);
     cylinder(drive,.065,.22,M.steel,[-.12,0,-.64],[0,0,Math.PI/2],12);
@@ -620,7 +662,7 @@ export function buildStationView(id, api) {
     box(sheave,[.02,.55,.03],paint.pale,[.145,0,0]);sheave.userData.explorationLabel='Traction sheave';explode(sheave,[0,.45,.5]);
     const counterweight=E.inspect(group(g,'lift-counterweight',[0,rise+.5,-1.0]),'Guided counterweight',{sources:['SP01'],description:'The counterweight moves in the opposite direction to the car, reducing the load the motor must lift.'});
     for(let i=0;i<7;i++)box(counterweight,[1.25,.12,.16],M.core,[0,i*.13,0]);
-    const ropes=[],counterRopes=[],top=rise+2.48;
+    const ropes=[],counterRopes=[],top=rise+2.72;
     for(const x of [-.7,.7]){const rail=E.inspect(box(g,[.045,rise+1.8,.045],M.steel,[x,(rise+1.8)/2,-1]),'Fixed counterweight guide',{sources:['SP01']});rail.name='lift-counterweight-guide';}
     for(const x of [-.09,.09]){
       const rope=E.inspect(cylinder(g,.013,1,M.steel,[x,0,-.28],null,6),'Car-side suspension rope',{sources:['SP01'],description:'This vertical branch shortens as the car rises.'});rope.name='lift-car-suspension-rope';ropes.push(rope);
@@ -780,11 +822,19 @@ export function buildStationView(id, api) {
     for(const x of [-14.7,-8.1,7.0,14.7])for(const z of [-2.6,2.2])
       cylinder(passenger,.12,S.concourse-S.platform-.22,paint.trim,[x,(S.concourse+S.platform-.22)/2,z],null,12);
     const rail=(a,b,y,z)=>{
-      for(let x=a;x<=b;x+=1.1)cylinder(passenger,.027,.94,M.steel,[x,y+.47,z],null,8);
+      const count=Math.ceil((b-a)/1.1);
+      for(let i=0;i<=count;i++)cylinder(passenger,.027,.94,M.steel,[a+(b-a)*i/count,y+.47,z],null,8);
       tube(passenger,[[a,y+.97,z],[b,y+.97,z]],.035,M.steel,{straight:true,segments:6});
     };
     rail(-16.2,-5.4,S.concourse,2.75);rail(3.0,16.2,S.concourse,2.75);
     rail(-5.4,3.0,S.concourse,-1.85);
+    rail(-16.2,16.2,S.concourse,-3.08);
+    // Guard the exposed return edges, leaving the stair landing open.
+    for(const [x,a,b] of [[3.03,-1.85,2.75],[-5.43,-1.85,-1.48],[-5.43,.38,2.75]]){
+      const n=Math.ceil((b-a)/1.1);
+      for(let i=0;i<=n;i++)cylinder(passenger,.027,.94,M.steel,[x,S.concourse+.47,a+(b-a)*i/n],null,8);
+      tube(passenger,[[x,S.concourse+.97,a],[x,S.concourse+.97,b]],.035,M.steel,{straight:true,segments:6});
+    }
     stairFlight(passenger,[1.8,S.platform,-.55],-1,S.concourse-S.platform,7.2,1.75);
     liftContext(passenger,S.liftAt);
     // The equipment room is completely supported by the eastern concourse.
@@ -814,19 +864,24 @@ export function buildStationView(id, api) {
     for(const x of [-11.6,-7.0,8.0,13.6]){
       const mount=group(passenger,'soffit-device-bracket',[x,4.68,1.35]);
       box(mount,[.055,.5,.055],M.steel,[0,.25,0]);
-      box(mount,[1.25,.07,.07],M.steel,[.38,0,0]);
+      box(mount,[1.61,.07,.07],M.steel,[.20,0,0]);
       speaker(mount,[0,-.25,0],.82);
       cameraDevice(mount,[.78,-.16,-.05]);
-      emergencyLight(mount,[.27,-.27,.12]);
+      box(mount,[.04,.20,.04],M.steel,[-.27,.4,-.30]);
+      box(mount,[.04,.17,.04],M.steel,[-.57,-.085,0]);
+      emergencyLight(mount,[-.57,-.27,0]);
       detector(mount,[-.27,.30,-.30]);
     }
     const centralFrame=group(passenger,'platform-device-support-frame',[2.4,S.platform,0]);
     for(const z of [-2.45,2.45])box(centralFrame,[.10,3.37,.10],paint.trim,[0,1.685,z]);
     box(centralFrame,[.11,.12,5.0],M.steel,[0,3.42,0]);
     speaker(centralFrame,[0,3.08,.72],.82);cameraDevice(centralFrame,[0,3.12,-.45]);
+    box(centralFrame,[.05,.2,.05],M.steel,[0,3.28,1.35]);
+    box(centralFrame,[.05,.15,.05],M.steel,[0,3.315,-.45]);
     emergencyLight(centralFrame,[0,3.09,1.35]);detector(centralFrame,[0,3.33,-1.12]);
     for(const x of [-10.3,10.3]){
-      box(passenger,[.055,1.03,.055],M.steel,[x,4.62,1.95]);
+      box(passenger,[.055,.38,.055],M.steel,[x,4.99,1.89]);
+      box(passenger,[1.19,.05,.065],M.steel,[x,4.80,1.89]);
       display(passenger,[x,4.03,1.95]);
     }
     box(passenger,[.06,1.45,.06],M.steel,[-12.8,6.1,.9]);
@@ -846,10 +901,15 @@ export function buildStationView(id, api) {
     shaft.userData.labelAnchor=new THREE.Vector3(.7,6.85,.6);
     for(const x of [-.7,.7])box(shaft,[.13,7.5,1.35],paint.concrete,[x,3.75,0]);
     box(shaft,[1.53,7.5,.13],paint.concrete,[0,3.75,-.68]);
-    for(let y=6.8;y<7.45;y+=.16)box(shaft,[1.25,.055,.16],paint.trim,[0,y,.68],[-.35,0,0]);
+    box(shaft,[1.53,7.07,.12],paint.concrete,[0,3.535,.68]);
+    for(const x of [-.495,.495])box(shaft,[.37,.43,.12],paint.concrete,[x,7.285,.68]);
+    for(let z=-.56;z<.6;z+=.14)box(shaft,[1.38,.055,.10],paint.trim,[0,7.49,z],[-.35,0,0]);
     const ventilationConnection=group(equipment,'supported-service-duct');
-    box(ventilationConnection,[.62,.42,5.3],paint.trim,[15.55,7.3,-5.1]);
-    for(const z of [-6.5,-4.1])box(ventilationConnection,[.07,7.08,.07],M.steel,[16.1,3.54,z]);
+    // Bridge the running line from the shaft to the mezzanine. Neither
+    // short bearing post extends down through the platform or track.
+    box(ventilationConnection,[.62,.42,4.78],paint.trim,[15.55,7.3,-4.94]).name='station-duct-crossing';
+    box(ventilationConnection,[.68,.14,4.9],M.steel,[15.55,7.02,-4.90]).name='station-duct-girder';
+    box(ventilationConnection,[.13,1.55,.13],M.steel,[15.55,6.175,-2.65]).name='station-duct-bearing';
     route(spatial,[[9.1,7.0,-1.9],[6.2,7.0,-1.9],[6.2,4.8,1.95],[10.3,4.1,1.95]],'data',['all','passenger'],{moving:false});
     route(spatial,[[9.1,6.8,-1.9],[14.4,6.8,-1.9],[14.4,2.4,1.65],[13.8,2.4,1.65]],'data',['all','passenger'],{moving:false});
     route(spatial,[[15.55,7.3,-8],[15.55,7.3,-2.55],[11.1,7.5,-2.55]],'air',['equipment'],{moving:false});
@@ -865,47 +925,74 @@ export function buildStationView(id, api) {
     duct(hvac, [0, 2.6, -1.7], [4.8, .5, .73]);
     basController(root, [-1.65, .1, 1.85], .72);
     sensor(root, [.3, 2.97, -1.7], true);
-    pump(root, [6.4, .1, -.2], .95);
+    for(const x of [-2.2,2.2])box(hvac,[.09,2.30,.6],M.steel,[x,1.20,-1.7]);
+    const skid=pump(root, [6.4, .05-.065*.95, -.2], .95);
     firePanel(root, [8.75, .12, -1.35], .8);
-    const pipe = part(root, 'sprinkler-system');
-    pipes(pipe, [[7.8, 1.7, -.2], [8, 2.35, -.2], [8, 3.45, -.2], [5, 3.45, -.2]], .07);
-    for (const x of [5.2, 6.4, 7.6]) sprinkler(pipe, [x, 3.35, -.2]);
+    sprinklerBranch(root,skid,[5.2,6.4,7.6],3.45,1);
     route(root, [[-8.1, 1.95, -.85], [-6.85, 2.25, -.8], [-5.5, 1.8, -.8]], 'power', ['electrical']);
     route(root, [[-5.5, .6, -.7], [-6.7, .35, .6], [-7.55, 1.5, 1.85]], 'power', ['electrical']);
     route(root, [[-7.1, 1.3, 1.9], [-6.4, 1.9, 2.1], [-5.15, 1.9, 1.6]], 'power', ['electrical']);
     route(root, [[-2.8, 1.2, -.25], [-1.4, 1.2, -.25], [.5, 1.2, -.25], [2.8, 1.2, -.25]], 'air', ['air']);
     route(root, [[.3, 2.95, -1.7], [-.8, 3.1, .4], [-1.65, 1.2, 2]], 'data', ['air']);
-    route(root, [[8.2, .8, .6], [7.3, .8, .05], [7.05, 1.5, -.2], [8, 3.4, -.2], [5.2, 3.4, -.2]], 'water', ['water'], { moving: false });
   } else if (id === 'tunnel-ventilation') {
-    slab(root, 22, 12, [0, 0, 1.4]);
-    makeTrack(root, 20, { detail: false });
-    arch(root, [-9.1, .04, 0], 2.25, 1.1); arch(root, [9.1, .04, 0], 2.25, 1.1);
-    for (const z of [-2.25, 2.25]) box(root, [18, .6, .16], paint.concrete, [0, .3, z]);
-    const tunnelShell = group(root, 'tunnel-section-shell');
-    box(tunnelShell, [17.7, .15, 3.8], paint.concrete, [0, 3.35, 0]); shell(tunnelShell); explode(tunnelShell, [0, 1.2, 0]);
-    const shaft = part(root, 'tunnel-shaft', [3.25, 0, 5.1]);
-    box(shaft, [.15, 7.1, 2.35], paint.concrete, [-1.1, 3.55, 0]);
-    // An actual opening in the rear wall admits the branch duct. The near
-    // side and front become removable faces, exposing the connected air volume.
-    box(shaft, [2.35, 1.2, .15], paint.concrete, [0, .6, -1.18]);
-    box(shaft, [2.35, 3.55, .15], paint.concrete, [0, 5.325, -1.18]);
-    const shaftFace = group(shaft, 'shaft-front-cutaway');
-    box(shaftFace, [2.35, 7.1, .15], paint.concrete, [0, 3.55, 1.18]);
-    box(shaftFace, [.15, 7.1, 2.35], paint.concrete, [1.1, 3.55, 0]); shell(shaftFace);
-    for (const z of [-1.18, 1.18]) box(shaft, [.07, 7.1, .07], M.steel, [1.1, 3.55, z]);
-    for (let y = 6.2; y < 7.05; y += .19) box(shaft, [2.15, .06, .26], M.steel, [0, y, 1.26], [-.25, 0, 0]);
-    slab(root, 4.3, 4.2, [3.25, 1.12, 3.4]);
-    const branch = duct(root, [3.25, 2.42, 2.5], [5.25, 2.2, 2.2], 'tunnel-shaft'); branch.rotation.y = Math.PI / 2;
-    axialFan(root, [3.25, 2.42, 3.1], 1.05);
-    damper(root, [3.25, 2.42, 1.4], .85);
-    sensor(root, [1.9, 3.7, 3.35], true);
-    basController(root, [6.5, .15, 4], .85);
+    slab(root,22,14,[0,0,2.8]);
+    makeTrack(root,20,{detail:false});
+    // Raised spring line. The two end rings and the removable vault share
+    // the same inner profile, leaving a continuous clear running volume.
+    const spring=3.65, cx=3.25, cz=7.75, axis=2.42, floor=1.16;
+    for(const x of [-9.1,9.1])arch(root,[x,spring,0],2.45,1.1);
+    const tunnelShell=group(root,'tunnel-section-shell');
+    arch(tunnelShell,[0,spring,0],2.45,17.10);
+    for(const x of [-9.1,9.1])for(const z of [-2.35,2.35])
+      box(root,[1.1,spring,.2],paint.concrete,[x,spring/2,z]).name='portal-pier';
+    box(root,[17.1,.58,.2],paint.concrete,[0,.29,-2.35]);
+    box(tunnelShell,[17.1,spring-.58,.2],paint.concrete,[0,(spring+.58)/2,-2.35]);
+    for(const [a,b] of [[-8.55,cx-1.19],[cx+1.19,8.55]]){
+      box(root,[b-a,.58,.2],paint.concrete,[(a+b)/2,.29,2.35]);
+      box(tunnelShell,[b-a,spring-.58,.2],paint.concrete,[(a+b)/2,(spring+.58)/2,2.35]);
+    }
+    box(root,[2.38,floor,.2],paint.concrete,[cx,floor/2,2.35]);
+    shell(tunnelShell);explode(tunnelShell,[0,1.2,0]);
+
+    const shaft=part(root,'tunnel-shaft',[cx,0,cz]);
+    // The branch mouth interrupts the rear wall. The upper grille is the outlet.
+    box(shaft,[.15,7.1,2.35],paint.concrete,[-1.23,3.55,0]);
+    box(shaft,[2.61,floor,.15],paint.concrete,[0,floor/2,-1.18]).name='shaft-mouth-sill';
+    box(shaft,[2.61,7.1-spring,.15],paint.concrete,[0,(7.1+spring)/2,-1.18]).name='shaft-mouth-head';
+    const shaftFace=group(shaft,'shaft-front-cutaway');
+    box(shaftFace,[2.61,7.1,.15],paint.concrete,[0,3.55,1.18]);
+    box(shaftFace,[.15,7.1,2.35],paint.concrete,[1.23,3.55,0]);shell(shaftFace);
+    for(const z of [-1.18,1.18])box(shaft,[.07,7.1,.07],M.steel,[1.23,3.55,z]);
+    for(let z=-1.04;z<1.1;z+=.20)
+      box(shaft,[2.48,.065,.14],M.steel,[0,7.08,z],[-.25,0,0]).name='shaft-outlet-grille';
+
+    const end=cz-1.18, start=2.25, mid=(start+end)/2;
+    const plant=group(root,'ventilation-side-chamber');
+    slab(plant,3.9,end-start-.10,[cx,1.065,mid]);
+    for(const x of [cx-1.55,cx+1.55])for(const z of [2.65,6.16])
+      box(plant,[.22,.9,.22],paint.concrete,[x,.50,z]);
+    const branch=duct(plant,[cx,axis,mid],[end-start,2.475,2.32],'tunnel-shaft');
+    branch.rotation.y=Math.PI/2;
+    axialFan(plant,[cx,axis,5],1.05);
+    damper(plant,[cx,axis,2.80],.85);
+    // Blank around the damper frame and fan ring to avoid showing an open
+    // bypass. The side mechanism remains accessible outside the branch.
+    for(const sign of [-1,1]){
+      box(plant,[2.3,.46,.08],M.steel,[cx,axis+sign*1.0,2.8]);
+      box(plant,[.10,1.56,.08],M.steel,[cx+sign*1.10,axis,2.8]);
+    }
+    const baffle=new THREE.Shape();
+    baffle.moveTo(-1.14,-1.06);baffle.lineTo(1.14,-1.06);baffle.lineTo(1.14,1.21);baffle.lineTo(-1.14,1.21);baffle.closePath();
+    const bore=new THREE.Path();bore.absarc(0,0,1.00,0,Math.PI*2,true);baffle.holes.push(bore);
+    mesh(plant,new THREE.ExtrudeGeometry(baffle,{depth:.045,bevelEnabled:false}),paint.trim,[cx,axis,5.59]);
+    sensor(plant,[2.17,3.83,4.1],true);
+    basController(root,[6.5,.05,4],.85);
     const objective = part(root, 'smoke-control');
     const boundary = new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(-8, .4, -1.6), new THREE.Vector3(-4.1, 2.7, 1.6)), C.warning);
     boundary.material.depthTest = false; boundary.renderOrder = 14; objective.add(boundary);
     animations.push(state => { objective.visible = variant(state) === 'smoke-objective'; });
-    route(root, [[-8.5, 1.4, .25], [-2, 1.7, .25], [3.25, 2.42, .35], [3.25, 2.42, 3.1], [3.25, 3.3, 5.1], [3.25, 7.5, 5.1]], 'air');
-    route(root, [[1.9, 3.72, 3.3], [5.3, 4.2, 4.5], [6.5, 1.5, 4.2]], 'data', ['normal']);
+    route(root,[[-8.5,1.4,.25],[-2,1.7,.25],[2.4,axis,.55],[cx,axis,2.25],[cx,axis,2.8],[cx,axis,5],[cx,axis,6.57],[cx,3.2,cz],[cx,7.5,cz]],'air');
+    route(root,[[2.17,3.83,4.1],[5.3,4.2,4.5],[6.5,1.5,4.2]],'data',['normal']);
     // No smoke propagation or changed fan command is generated by the objective overlay.
   } else if (id === 'ventilation-unit') {
     const fan = group(root, 'fan-mechanism-alternative'); slab(fan, 5.2, 5.6); axialFan(fan, [0, 1.8, .2], 1.45);
@@ -933,6 +1020,8 @@ export function buildStationView(id, api) {
     box(radio, [.17, .65, .12], paint.pale, [0, 1.85, .02]);
     const buildingBay = slab(root, 5.4, 3.7, [7, .1, -2]);
     basController(buildingBay, [-.8, .1, 0], .9);
+    box(buildingBay,[.09,1.56,.09],M.steel,[1.35,.83,-.12]);
+    for(const y of [1.4,.62])box(buildingBay,[.08,.065,.26],M.steel,[1.35,y,-.01]);
     sensor(buildingBay, [1.35, 1.4, .15]);
     const actuator = part(buildingBay, 'bas-actuator', [1.35, .62, .15]);
     box(actuator, [.4, .32, .33], paint.fire); cylinder(actuator, .035, .48, M.steel, [0, -.31, 0], null, 8);
@@ -965,22 +1054,27 @@ export function buildStationView(id, api) {
     const support = group(flss, 'notification-post');
     for (const x of [-.8, 1.2]) box(support, [.09, 3.3, .09], M.steel, [x, 1.65, -.62]);
     box(support, [2.8, .08, .1], M.steel, [.1, 3.25, -.62]);
-    pump(flss, [6, .15, -.2], 1.05);
-    const sprinklerPipe = part(flss, 'sprinkler-system');
-    pipes(sprinklerPipe, [[7.55, 1.9, -.2], [8, 2.1, -.2], [8, 3.6, -.2], [4.2, 3.6, -.2]], .085);
-    for (const x of [4.5, 6, 7.5]) sprinkler(sprinklerPipe, [x, 3.48, -.2], 1.2);
+    box(support,[.06,.75,.06],M.steel,[.45,2.875,-.62]);
+    box(support,[.06,.08,.32],M.steel,[.45,2.5,-.46]);
+    box(support,[.06,.06,.98],M.steel,[-.2,3.25,-.13]);
+    box(support,[.06,.17,.06],M.steel,[-.2,3.19,.3]);
+    const skid=pump(flss,[6,.05-.065*1.05,-.2],1.05);
+    sprinklerBranch(flss,skid,[4.5,6,7.5],3.6,1.2);
     // Enlarged, closed thermal head makes the mechanism inspectable without
     // opening every head or implying that detection electrically trips it.
-    sprinkler(flss, [5.2, 1.8, 1.85], 2.3);
+    const stand=group(flss,'closed-head-display');
+    box(stand,[1.14,.075,.91],M.steel,[5.2,.0875,1.65]);
+    box(stand,[.075,1.91,.075],M.steel,[5.2,1.08,1.26]);
+    box(stand,[.075,.075,.65],M.steel,[5.2,2.015,1.565]);
+    sprinkler(stand,[5.2,1.8,1.85],2.3);
     const egress = part(flss, 'station-egress');
-    box(egress, [4.4, .045, .72], paint.floor, [0, .17, 1.85]);
+    box(egress, [4.4, .14, .72], paint.floor, [0, .12, 1.85]);
     for (const x of [-1.75, 1.75]) cylinder(egress, .025, .85, M.steel, [x, .6, 2.21], null, 8);
     tube(egress, [[-1.75, 1.03, 2.21], [1.75, 1.03, 2.21]], .027, M.steel, { segments: 8 });
     route(flss, [[-5.7, 3.25, -.5], [-6.7, 3, .3], [-6.9, 1.6, .3]], 'event', ['detect']);
     route(flss, [[-5.03, 1.45, .17], [-6, 1.2, .7], [-6.9, 1.6, .3]], 'event', ['detect']);
     route(flss, [[-6.9, 1.6, .3], [-3.8, 2.5, .8], [-.8, 2.5, -.2]], 'event', ['notify']);
     route(flss, [[1.2, 1.5, .5], [2.1, 2.3, 1.2], [2.4, 2.8, 1.6]], 'data', ['notify']);
-    route(flss, [[8, .9, .7], [6.65, .85, -.2], [6.65, 1.9, -.2], [8, 3.6, -.2], [4.5, 3.6, -.2]], 'water', ['water'], { moving: false });
   }
 
   // Give the viewer's first camera fit the same alternative that the initial

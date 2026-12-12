@@ -128,7 +128,10 @@ export function createViewer(container, callbacks = {}) {
   };
   const groundMaterial = compatibility ? new THREE.MeshBasicMaterial({color:C.background, toneMapped:false}) : new THREE.ShadowMaterial({color:0x24313d, opacity:.28});
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), groundMaterial);
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -.27; ground.receiveShadow = true; ground.renderOrder = -1000; scene.add(ground);
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -.27; ground.receiveShadow = true; ground.renderOrder = -1000;
+  // Only Studio casts shadows. In the illustrated renderer the finite
+  // shadow plane would contribute an inked horizon in an empty background.
+  ground.visible = !compatibility; scene.add(ground);
   const grid = new THREE.GridHelper(80, 40, 0xdde4f1, 0xdde4f1);
   grid.position.y = -.255; grid.renderOrder = -900;
   grid.material.transparent = true; grid.material.opacity = .06;
@@ -463,12 +466,15 @@ export function createViewer(container, callbacks = {}) {
       for(let x=from+.25;x<to;x+=1.5) box(loop,[.075,.045,.09],M.dark,[x,.225,z]);
     }
     tube(loop, [[to,.25,-.43],[to,.25,.43]], .016, M.signal, {straight:true,segments:2});
-    const controller = part(g, 'loop-interface', [from+.45,0,-2]);
+    // Separate the cabinet and its foundation from the end catenary support.
+    const controllerX=from+1.45;
+    const controller = part(g, 'loop-interface', [controllerX,0,-2]);
+    box(controller,[.86,.325,.85],M.deck,[0,-.1075,0]).name='loop-interface-plinth';
     box(controller,[.65,1.25,.45],M.core,[0,.68,0]);
     for(let y=.35;y<1.1;y+=.25){box(controller,[.48,.15,.04],M.signal,[0,y,.25]);box(controller,[.3,.05,.012],M.dark,[0,y,.277]);}
     const lid=group(controller,'removable-loop-interface-door');
     box(lid,[.6,1.15,.035],M.white,[0,.68,.31]);shell(lid);explode(lid,[0,0,.6]);
-    tube(g,[[from+.45,.35,-1.8],[from+.45,.26,-1.15],[from,.25,-.43]],.018,M.dark,{segments:5});
+    tube(g,[[controllerX,.35,-1.8],[controllerX,.26,-1.15],[from,.25,-.43]],.018,M.dark,{segments:5});
     registerAnimator(s=>{g.visible=controlTechnology(s,context)==='loop';});
     g.visible = !['cbtc-network','etcs','signalling','interlocking','train-detection'].includes(context);
     return g;
@@ -480,11 +486,12 @@ export function createViewer(container, callbacks = {}) {
   function makeSelectedControlEquipment(parent, length, context) {
     if (!['system','guideway','bogie','vehicle','control','communications'].includes(context)) return;
     const arrangements = {};
-    const x = -length / 2 + .7, z = -2.05;
+    const x = -length / 2 + 1.55, z = -2.05;
     const hasSeparateWayside = ['control','communications'].includes(context);
     function equipmentBox(host, component, at, height = 1.25) {
       const p = part(host, component, at);
       box(p, [.72,.1,.65], M.edge, [0,.05,0]);
+      box(p,[.86,.27,.95],M.deck,[0,-.135,0]).name='control-plinth';
       box(p, [.58,height,.46], M.core, [0,height/2+.1,0]);
       for (let y=.3;y<height;y+=.28) box(p,[.44,.13,.035],M.signal,[0,y,.25]);
       const door=group(p, 'control-equipment-cover');
@@ -496,6 +503,7 @@ export function createViewer(container, callbacks = {}) {
     function radioMast(host) {
       const p=part(host,'wayside-radio',[x,0,z]);
       box(p,[.64,.12,.64],M.edge,[0,.06,0]);
+      box(p,[.80,.27,.95],M.deck,[0,-.135,0]).name='radio-plinth';
       cylinder(p,.05,2.7,M.steel,[0,1.47,0],null,10);
       for(const side of [-1,1])box(p,[.17,.63,.14],M.white,[side*.2,2.55,.04]);
       box(p,[.36,.4,.28],M.core,[0,.7,.1]);
@@ -504,6 +512,7 @@ export function createViewer(container, callbacks = {}) {
     function signalPost(host, sx) {
       const p=part(host,'lineside-signal',[sx,0,z]);
       box(p,[.56,.1,.55],M.edge,[0,.05,0]);
+      box(p,[.72,.27,.95],M.deck,[0,-.135,0]).name='signal-plinth';
       cylinder(p,.045,1.8,M.steel,[0,1,0],null,10);
       roundedPanel(p,.38,1.0,.19,M.dark,[0,2.17,0],.06);
       // Unlit aspects identify the equipment without issuing a route indication.
@@ -643,6 +652,7 @@ export function createViewer(container, callbacks = {}) {
     const poles=part(overhead,'overhead-support');
     for(const x of [-half,half]){
       box(poles,[.65,.16,.65],M.edge,[x,-.05,-2.15]);
+      box(poles,[.82,.14,1],M.deck,[x,-.20,-2.09]).name='contact-support-plinth';
       box(poles,[.12,6.2,.12],M.steel,[x,3.1,-2.15]);
       // Support the live cantilever through insulators on both links.
       for(const [y,endZ,endY] of [[5.93,.24,5.93],[5.33,-.54,5.93]]){
@@ -1393,7 +1403,8 @@ export function createViewer(container, callbacks = {}) {
   }
   {
     const root = startModel('guideway'); makeTrack(root, 9, { detail: true, section: true });
-    makeDisconnect(root, [-3.3, -.06, 2.05]);
+    const disconnect=makeDisconnect(root, [-3.3, -.06, 2.05]);
+    box(disconnect,[1.20,.17,1.05],M.deck,[0,-.125,.05]).name='disconnect-plinth';
     const primary = makePrimary(root, [0, .48, 0], 2.1, true); explode(primary, [0, .8, 0]);
     makeCollector(root, [.6, 0, 0]);
     const roofContext=group(root,'roof-collection-context');
@@ -1705,7 +1716,7 @@ export function createViewer(container, callbacks = {}) {
     'communications-network/rack-rear': {group:'vx-reference-rack',camera:[-.9,4,-9],target:[0,2.65,0],bounds:{min:[-1.6,0,-2.35],max:[1.6,5.1,1.6]}},
     'operations-centre/room': {group:'occ-room-exhibit',camera:[10.2,5.3,12],target:[0,1.9,-.6],bounds:{min:[-6,-.08,-4.8],max:[6.02,4.23,3.75]}},
     'occ-workplace/room-reference': {group:'noc-reference-console',camera:[7,5.4,11],target:[0,1.6,0]},
-    'occ-workplace/seat-reference': {group:'noc-reference-console',camera:[0,1.46,1.83],target:[0,1.84,-2.90],seated:true},
+    'occ-workplace/seat-reference': {group:'noc-reference-console',camera:[0,1.46,1.83],target:[0,1.48,-2.90],seated:true,monitorBank:true},
     'ek-eu-damper/air-path': {group:'generic-damper-plate',camera:[9.5,6.0,8.6],target:[0,1.2,0]},
     'station-lift-reference/landing': {group:'lift-photo-landing',camera:[2.7,1.64,5.94],target:[-1.1,1.31,.78],seated:true},
     'station-lift-reference/section': {group:'lift-teaching-section',camera:[10.6,6.9,10.5],target:[-.2,2.9,1.25]},
@@ -1714,7 +1725,19 @@ export function createViewer(container, callbacks = {}) {
     'substation-building/gallery': {group:'substation-gallery',camera:[10.4,1.72,.43],target:[-6.1,1.52,0],seated:true},
     'edge-screen-study/platform': {group:'elizabeth-screen-exhibit',camera:[8,4.5,15],target:[0,2,0]},
     'edge-screen-study/section': {group:'elizabeth-screen-exhibit',camera:[14,8,-9],target:[0,2,0]},
+    'depot-yard/reception': {camera:[-47,10.8,8],target:[-40,.9,-4.2],bounds:{min:[-51.5,.1,-6.3],max:[-29.4,2.63,-.6]}},
+    'depot-yard/handover': {camera:[5,11,15],target:[11,1,2.6],bounds:{min:[3,.1,-1],max:[20.5,2.6,7.8]}},
+    'depot-yard/dispatch': {camera:[4,12,15],target:[10,1,-.8],bounds:{min:[1,.1,-4.1],max:[20.5,2.6,2.7]}},
     'depot-yard/hall-arrival': {group:'yard-through-shed',seated:true,camera:[-20.1,3.75,-9.85],target:[-7.65,1.95,-14.25]},
+    'depot-condition/stationary': {camera:[-2,4,12],target:[-2,1.25,0],bounds:{min:[-5.7,.09,-1.4],max:[6.85,3.2,4.7]}},
+    'depot-workshop/ndt': {camera:[-9,6,8],target:[0,2.55,0],bounds:{min:[-1.72,1.32,-2],max:[2,3.7,3.15]}},
+    'depot-workshop/wheelset': {camera:[-9,6,8],target:[0,2.55,0],bounds:{min:[-1.6,1.32,-2.1],max:[2,3.7,2.1]}},
+    'depot-workshop/lathe': {camera:[-3.6,2.7,13],target:[-3.55,1.5,0],bounds:{min:[-5.2,.11,-1.4],max:[-1.7,3.5,1.4]}},
+    'depot-maintenance/wheel-lathe': {camera:[-3.6,2.7,13],target:[-3.55,1.5,0],bounds:{min:[-5.2,.11,-1.4],max:[-1.7,3.5,1.4]}},
+    'depot-maintenance/jacks': {camera:[2,3.6,16],target:[0,2.9,.1],bounds:{min:[-5.8,1.3,-1.6],max:[5.8,5.93,1.9]}},
+    'depot-maintenance/lifting': {camera:[-2.9,6,15],target:[-2.95,1.8,1.7],bounds:{min:[-6,.05,-1.6],max:[1.7,4.4,5.8]}},
+    'depot-maintenance/inspection': {camera:[27,13,10],target:[0,2,0],bounds:{min:[-10.5,.05,-3.5],max:[10.5,5.7,3.5]}},
+    'depot-workshop/bogie': {camera:[10,9,15],target:[0,2,0],bounds:{min:[-6.7,1.35,-3.5],max:[6,5.8,4.6]}},
     'depot-workshop/u2000': {group:'u2000-reference',camera:[4.7,4.9,8.25],target:[0,1.4,.12],bounds:{min:[-3.15,.28,-1.58],max:[3.15,2.87,2.18]}},
     'depot-workshop/cartridge': {group:'cartridge-axle-exhibit',camera:[3.4,4.4,7],target:[0,2.5,0]},
     'depot-components/sliding-plug': {group:'sliding-plug-door-rig',camera:[7,5,11],target:[0,2,0]},
@@ -1744,6 +1767,9 @@ export function createViewer(container, callbacks = {}) {
     camera.clearViewOffset(); camera.zoom=1; camera.updateProjectionMatrix();
     const seat = !nodes && !state.focused && !state.isolation && viewFocus();
     if(seat?.seated){
+      // Keep the whole local bank and wall in one sightline from the eye
+      // point. The screen width limits horizontal field on narrow displays.
+      if(seat.monitorBank)camera.zoom=Math.min(.5,camera.aspect*.27);
       camera.position.set(...seat.camera);controls.target.set(...seat.target);
       controls.minDistance=.4;controls.maxDistance=22;camera.far=60;camera.updateProjectionMatrix();
       return true;
@@ -1751,7 +1777,7 @@ export function createViewer(container, callbacks = {}) {
     const authored = !nodes && !state.focused && !state.isolation && viewFocus()?.bounds;
     const bounds = authored ? new THREE.Box3(new THREE.Vector3(...authored.min),new THREE.Vector3(...authored.max)) : (!nodes && plateBounds) || visibleBounds(nodes||frameRoots());
     const fit = fitPerspectiveBounds(bounds, { direction: camera.position.clone().sub(controls.target),
-      up: camera.up, fov: camera.fov, aspect: camera.aspect, padding:state.view==='railway'?1.05:1.16 });
+      up: camera.up, fov: camera.fov, aspect: camera.aspect, padding:['railway','depot-overview'].includes(state.view)?1.05:1.16 });
     if (!fit) return false;
     if (!compatibility) {
       const center=bounds.getCenter(new THREE.Vector3()),span=Math.max(2,bounds.getSize(new THREE.Vector3()).length()*.62);
@@ -1993,11 +2019,11 @@ export function createViewer(container, callbacks = {}) {
     const config = VIEW[state.view], target = new THREE.Vector3(...config.target);
     const d = new THREE.Vector3(...config.camera).distanceTo(target);
     controls.target.copy(target);
-    camera.position.copy(target).add(state.view==='axle-disc-brake'&&id==='side' ? new THREE.Vector3(d, d*.09, 0) : id === 'top' ? (['depot-train-fit','cast-coil-transformer'].includes(state.view)?new THREE.Vector3(0,d,.001):new THREE.Vector3(.001,d,.001)) : id === 'rear' ? new THREE.Vector3(0, d * .23, -d) : new THREE.Vector3(0, d * (state.view==='mark-v-consist'?.04:.17), d));
-    fitToView(state.view==='turnout'&&state.turnoutDetail?turnoutFrameRoots():undefined); controls.update(); requestRender();
+    camera.position.copy(target).add(state.view==='axle-disc-brake'&&id==='side' ? new THREE.Vector3(d, d*.09, 0) : id === 'top' ? (['depot-train-fit','cast-coil-transformer','depot-overview','depot-yard'].includes(state.view)?new THREE.Vector3(0,d,.001):new THREE.Vector3(.001,d,.001)) : id === 'rear' ? new THREE.Vector3(0, d * .23, -d) : new THREE.Vector3(0, d * (state.view==='mark-v-consist'?.04:.17), d));
+    fitToView(state.view==='turnout'&&state.turnoutDetail?turnoutFrameRoots():state.view==='depot-yard'?[models.get(state.view).root]:undefined); controls.update(); requestRender();
   }
   function frameVariant() {
-    if (!['station', 'platform-interface','edge-screen-study','communications-network','operations-centre','occ-workplace','rail-fastening','depot-workshop','substation-building','cast-coil-transformer','station-lift-reference','ek-eu-damper'].includes(state.view)) return false;
+    if (!['station', 'platform-interface','edge-screen-study','communications-network','operations-centre','occ-workplace','depot-maintenance','depot-condition','depot-yard','rail-fastening','depot-workshop','substation-building','cast-coil-transformer','station-lift-reference','ek-eu-damper'].includes(state.view)) return false;
     resetCamera(); return true;
   }
   function resize() {
@@ -2147,6 +2173,11 @@ export function createViewer(container, callbacks = {}) {
     setTurnoutDetail(value){const next=Boolean(value);if(next!==Boolean(state.turnoutDetail)){state.turnoutDetail=next;animateModel();requestRender();}},
     frameTurnout,
     setScenario(value) { state.scenario=typeof value==='string'?value:'nominal'; animateModel(); updateSelection(); requestRender(); },
+    traceDepotRoad(id) {
+      if(state.view!=='depot-overview'||!models.get(state.view)?.root.getObjectByName('trace-'+id))return false;
+      if(state.depotRoad!==id){state.depotRoad=id;animateModel();requestRender();}
+      return true;
+    },
     setSignals(value) { state.signals=Boolean(value);animateModel();requestRender(); },
     focusComponent: frameSelection,
     setCameraPreset,

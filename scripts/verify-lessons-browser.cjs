@@ -13,6 +13,19 @@ async function runLesson(page, lesson) {
   await prompt.locator('textarea').fill(marker);
   const phase = page.locator('#phase');
   const before = await phase.inputValue();
+  const sketch=page.locator('[data-lesson-sketch="'+id+'"]:visible');
+  const choicesInSketch=sketch.locator('input[type=radio]');
+  assert.equal(await choicesInSketch.count(),2,id);
+  await choicesInSketch.first().focus();
+  for(const [key,index] of [['ArrowRight',1],['ArrowLeft',0]]){
+    await page.keyboard.press(key);
+    assert(await choicesInSketch.nth(index).isChecked(),id);
+    assert.equal(await sketch.locator('.lv-caption:visible').getAttribute('id'),
+      await choicesInSketch.nth(index).getAttribute('aria-describedby'),id);
+    assert.equal(await sketch.locator('svg:visible').count(),1,id);
+    assert.equal(await page.locator('.answer-choice input:checked').count(),0,id);
+    assert.equal(await phase.inputValue(),before,id);
+  }
   const launchButton = prompt.locator('[data-launch-lesson]');
   await launchButton.click();
   if (launch.kind === 'compare') {

@@ -1,3 +1,5 @@
+import {lessonVisual} from './lesson-visuals.js';
+import {updateStudyFigure,renderYardPlan,selectRoad} from './journey-figures.js';
 import {accessNote} from './source-access.js';
 import {tripAt,readTrip,stepConfiguration} from './journeys.js';
 import {renderTrip,tripCards} from './journey-ui.js';
@@ -410,6 +412,11 @@ function startTrip(key){
   if(!stage)return;
   $('#journey-dialog').close();
   const study=stepConfiguration(key);
+  // Compare two arrangements at the same instant, including the stop
+  // position in the pit study and the missing detector at end of travel.
+  const previous=tripAt(state.trip);
+  const hold=previous?.trip.id===stage.trip.id&&previous.i===stage.i&&stage.step.choices&&viewer
+    ?phaseFraction(viewer.getPhase()):null;
   const domain=domainForView(study.view,DOMAINS)?.id;
   const presentation=stage.step.presentation||preferredPresentation(study.view,study.variant);
   if(!state.trip)returnContext={...routeState(state),returnContext};
@@ -418,6 +425,7 @@ function startTrip(key){
     workspace:null,allInstances:false,studyId:null,turnoutDetail:false,pointPhase:0};
   lastSequenceKey='';configurationEffect='';allComponents=false;
   historyMode='push';render(true);
+  if(hold!==null&&canAnimateState())seekSequence(hold);
   requestAnimationFrame(()=>{
     $('#trip-copy h2')?.focus({preventScroll:true});
     $('#trip-strip').scrollIntoView({block:'start',behavior:'instant'});
@@ -489,6 +497,11 @@ function renderNavigation(){
   $('#choose-journey').hidden=!overview||lesson;
   state.trip=readTrip(state,state.trip);
   renderTrip(state,$('#trip-strip'),$('#trip-copy'),safe);
+  renderYardPlan($('#yard-plan'),state);
+  if(state.view==='depot-overview'){
+    const trace=$('#trip-copy [data-road][aria-pressed=true],#yard-plan [data-road][aria-pressed=true]');
+    viewer?.traceDepotRoad?.(trace?.dataset.road||(state.variant==='night'?'S2':'H2'));
+  }
   $('#explorer-page').classList.toggle('is-overview',overview);
   $('#jump-parts').textContent=overview?'Places':isConnections()?'Components':'Parts';
   $('#jump-quiz').hidden=!lesson;$('#jump-reading').hidden=lesson||overview;
@@ -632,6 +645,7 @@ function updateMotionGuide(){
   if(isPhysicalJourney()&&!viewer)return;
   const guide=canAnimateState()?guideForState():null,phase=viewer?.getPhase?.()||0;
   const fraction=phaseFraction(phase);
+  if(state.trip)updateStudyFigure($('#trip-copy [data-journey-figure]'),fraction,Boolean(viewer)&&canAnimateState(),!!state.turnoutDetail);
   renderLearningGuide(fraction);
   const playing=viewer?.getPlaying?.()||false,stopped=state.playing&&!playing;
   if(isPointJourney()&&state.view==='switch-drive'){state.pointPhase=fraction;updatePointState(fraction);if(stopped)writeHash();}
@@ -760,11 +774,11 @@ function renderLesson(){
   const lessonHost=isInterfaceTour()?$('#interface-lesson'):isProcessPage()?$('#process-lesson'):$('#lesson-detail');if(!lessonHost)return;
   for(const host of $$('#lesson-detail,#process-lesson,#interface-lesson'))if(host!==lessonHost)host.replaceChildren();
   if(isPhysicalJourney()){
-    lessonHost.innerHTML=`<div class="lesson-body point-check">${isTurnoutJourney()?'<nav class="journey-connections" aria-label="Connected studies"><button data-point-start data-point-end="'+(state.variant==='diverging'?'B':'A')+'">Inspect the selected point setting →</button></nav>':''}<h2>Check your understanding</h2><div class="question"><h3 id="quiz-title">${safe(t.question)}</h3><fieldset aria-labelledby="quiz-title">${t.choices.map((v,i)=>`<label class="answer-choice"><input type="radio" name="quiz-answer" value="${i}" ${quizSelections[t.id]===i?'checked':''}><span>${safe(v)}</span></label>`).join('')}</fieldset><button class="check-answer" id="check-answer">Check understanding</button><div id="quiz-feedback" role="status" tabindex="-1" hidden></div></div><nav class="lesson-nav" aria-label="Continue learning"><button id="previous-lesson" ${state.lesson===0?'disabled':''}>← Previous</button><button data-page="learn-index">All lessons</button><button id="next-lesson">${state.lesson===TOURS.length-1?'Finish & explore':'Next tour →'}</button></nav>${sourceChips([...new Set(t.sourceConcepts.flatMap(id=>parts.get(id).sources))],true)}</div>`;
+    lessonHost.innerHTML=`<div class="lesson-body point-check">${isTurnoutJourney()?'<nav class="journey-connections" aria-label="Connected studies"><button data-point-start data-point-end="'+(state.variant==='diverging'?'B':'A')+'">Inspect the selected point setting →</button></nav>':''}${lessonVisual(t)}<h2>Check your understanding</h2><div class="question"><h3 id="quiz-title">${safe(t.question)}</h3><fieldset aria-labelledby="quiz-title">${t.choices.map((v,i)=>`<label class="answer-choice"><input type="radio" name="quiz-answer" value="${i}" ${quizSelections[t.id]===i?'checked':''}><span>${safe(v)}</span></label>`).join('')}</fieldset><button class="check-answer" id="check-answer">Check understanding</button><div id="quiz-feedback" role="status" tabindex="-1" hidden></div></div><nav class="lesson-nav" aria-label="Continue learning"><button id="previous-lesson" ${state.lesson===0?'disabled':''}>← Previous</button><button data-page="learn-index">All lessons</button><button id="next-lesson">${state.lesson===TOURS.length-1?'Finish & explore':'Next tour →'}</button></nav>${sourceChips([...new Set(t.sourceConcepts.flatMap(id=>parts.get(id).sources))],true)}</div>`;
     if(quizSelections[t.id]!==undefined)showFeedback(quizSelections[t.id]===t.answer);return;
   }
   const actionContext=isInterfaceTour()?'Explore the interfaces':isProcessPage()?'Explore the process':isConnections()?'Explore the diagram':'Try it in the model';
-  lessonHost.innerHTML=`<div class="lesson-body"><button class="back-guide" data-explore-component="${state.component}">← Explore freely</button><p class="part-kicker">Guided tour ${state.lesson+1} / ${TOURS.length}</p><h3 tabindex="-1">${safe(t.title)}</h3><p>${safe(t.explanation)}</p>${state.component!==t.component?`<div class="selected-in-tour"><strong>${safe(parts.get(state.component).label)}</strong><p>${safe(parts.get(state.component).summary)}</p><button data-explore-component="${state.component}">Open component explanation →</button></div>`:''}<div class="try-action"><strong>${actionContext}</strong>${safe(t.actionText)}<button id="lesson-action">${safe(t.actionLabel)} ↗</button></div><div class="question"><h4 id="quiz-title">${safe(t.question)}</h4><fieldset aria-labelledby="quiz-title">${t.choices.map((v,i)=>`<label class="answer-choice"><input type="radio" name="quiz-answer" value="${i}" ${quizSelections[t.id]===i?'checked':''}><span>${safe(v)}</span></label>`).join('')}</fieldset><button class="check-answer" id="check-answer">Check understanding</button><div id="quiz-feedback" role="status" tabindex="-1" hidden></div><p class="practice-note">Optional self-check. Retry or move on at any time. Progress stays on this device.</p></div>${sourceChips([...new Set(t.sourceConcepts.flatMap(id=>parts.get(id).sources))])}<div class="lesson-nav"><button id="previous-lesson" ${state.lesson===0?'disabled':''}>← Previous</button><button id="next-lesson">${state.lesson===TOURS.length-1?'Finish & explore':'Next tour →'}</button></div></div>`;
+  lessonHost.innerHTML=`<div class="lesson-body"><button class="back-guide" data-explore-component="${state.component}">← Explore freely</button><p class="part-kicker">Guided tour ${state.lesson+1} / ${TOURS.length}</p><h3 tabindex="-1">${safe(t.title)}</h3>${lessonVisual(t)}<p>${safe(t.explanation)}</p>${state.component!==t.component?`<div class="selected-in-tour"><strong>${safe(parts.get(state.component).label)}</strong><p>${safe(parts.get(state.component).summary)}</p><button data-explore-component="${state.component}">Open component explanation →</button></div>`:''}<div class="try-action"><strong>${actionContext}</strong>${safe(t.actionText)}<button id="lesson-action">${safe(t.actionLabel)} ↗</button></div><div class="question"><h4 id="quiz-title">${safe(t.question)}</h4><fieldset aria-labelledby="quiz-title">${t.choices.map((v,i)=>`<label class="answer-choice"><input type="radio" name="quiz-answer" value="${i}" ${quizSelections[t.id]===i?'checked':''}><span>${safe(v)}</span></label>`).join('')}</fieldset><button class="check-answer" id="check-answer">Check understanding</button><div id="quiz-feedback" role="status" tabindex="-1" hidden></div><p class="practice-note">Optional self-check. Retry or move on at any time. Progress stays on this device.</p></div>${sourceChips([...new Set(t.sourceConcepts.flatMap(id=>parts.get(id).sources))])}<div class="lesson-nav"><button id="previous-lesson" ${state.lesson===0?'disabled':''}>← Previous</button><button id="next-lesson">${state.lesson===TOURS.length-1?'Finish & explore':'Next tour →'}</button></div></div>`;
   if(quizSelections[t.id]!==undefined)showFeedback(quizSelections[t.id]===t.answer);
 }
 function showFeedback(correct,choice=quizSelections[TOURS[state.lesson].id]){
@@ -1101,6 +1115,10 @@ document.addEventListener('click',event=>{
   }
   else if(b.hasAttribute('data-close-trips'))$('#journey-dialog').close();
   else if(b.hasAttribute('data-trip-focus'))showTarget('#trip-copy h2');
+  else if(b.dataset.road){
+    selectRoad(b.closest('figure'),b.dataset.road);
+    if(state.view==='depot-overview')viewer?.traceDepotRoad?.(b.dataset.road);
+  }
   else if(b.dataset.trip)startTrip(b.dataset.trip);
   else if(b.hasAttribute('data-leave-trip')){historyMode='push';state.trip=null;returnToContext();}
   else if(b.dataset.topic!==undefined){const heading=$('#topic-'+b.dataset.topic);heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
@@ -1148,6 +1166,7 @@ document.addEventListener('click',event=>{
   else if(b.dataset.component){const nodeId=b.dataset.connectionNode;selectComponent(b.dataset.component,{primary:Boolean(b.closest('#search-results'))});if(nodeId)focusVisible(`[data-connection-node="${nodeId}"]`);}
   else if(b.dataset.source)openSources(b.dataset.source);
   else if(b.dataset.camera){labelLayoutKey='';viewer?.setCameraPreset(b.dataset.camera);syncControls();updateLabels();}
+  else if(b.dataset.studyMoment!==undefined)seekSequence(Number(b.dataset.studyMoment));
   else if(b.dataset.motionPhase!==undefined){seekSequence(Number(b.dataset.motionPhase));if(isPhysicalJourney()&&matchMedia('(max-width:740px)').matches)$('#point-current').scrollIntoView({block:'start',behavior:'instant'});}
   else if(b.id==='quick-step'){
     if(!canAnimateState()||!viewer)return;

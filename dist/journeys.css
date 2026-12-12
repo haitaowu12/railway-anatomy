@@ -79,3 +79,10 @@
   .journey-question{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 13px 10px;color:var(--accent);font-size:14px;line-height:1.4;text-align:left;border-top:1px solid var(--line)}
   .journey-question span{font-size:18px}
 }
+.j-depot{--theme:#98426a;--tint:#fae7ee}
+@media(min-width:741px){
+ .journey-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .journey-card{display:grid;grid-template-columns:minmax(105px,39%) 1fr}
+ .journey-card svg{height:100%;align-self:stretch}
+ .journey-card>span{padding:15px 13px}
+}

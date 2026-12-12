@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {layoutTopology} from '../dist/topology-layout.js';
+import {pointIndicationDiagram} from '../dist/point-machine.js';
 import assert from 'node:assert/strict';
 import {systemDiagram,DIAGRAM_VIEWS,dependencyState,journeyState} from '../dist/system-diagrams.js';
 import {topologyMarkup,topologyPresentation} from '../dist/topology-ui.js';
@@ -16,6 +18,59 @@ function validate(d,key){
   for(const id of d.sources||[])assert(knownSources.has(id),`${key}: unknown source ${id}`);
   const html=topologyMarkup(d,null);assert(!html.includes('undefined'));assert(!html.includes('NaN'));assert(!html.includes('Infinity'));
 }
+
+check('Every connection clears components, adjacent parallel lines and other path numbers',()=>{
+  const range=(segment,axis)=>[segment[axis],segment[axis+'0']].sort((a,b)=>a-b);
+  function inspect(d,key){
+    const {lines,positions,width,height}=layoutTopology(d);
+    assert.equal(lines.length,d.edges.length,key);
+    for(const [i,line] of lines.entries()){
+      const tag=key+' connection '+(i+1),e=d.edges[i];
+      // The label has a radius of 12. Clearance includes neighbouring strokes
+      // and the radii of the previously assigned labels.
+      assert(line.badge.score>=13,tag+' number obscures a line or number');
+      const endpoint=(node,[x,y])=>{
+        const p=positions.get(node);
+        assert(x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h,tag+' misses '+node);
+      };
+      endpoint(e.from,line.pts[0]);endpoint(e.to,line.pts.at(-1));
+      for(const s of line.segments){
+        const [left,right]=range(s,'x'),[top,bottom]=range(s,'y');
+        assert(left===right||top===bottom,tag+' diagonal');
+        assert(left>=0&&right<=width&&top>=0&&bottom<=height,tag+' clipped');
+        for(const [id,n] of positions)assert(right<=n.x||left>=n.x+n.w||bottom<=n.y||top>=n.y+n.h,tag+' crosses '+id);
+        const axis=left===right?'x':'y',along=axis==='x'?'y':'x';
+        const [a,b]=range(s,along);
+        for(const other of lines.slice(i+1))for(const t of other.segments){
+          if(t[axis]!==t[axis+'0']||Math.abs(s[axis]-t[axis])>=8)continue;
+          const [c,f]=range(t,along);
+          assert(b<c||a>f,tag+' shares a lane');
+        }
+      }
+    }
+  }
+  for(const [view,definition] of Object.entries(VIEWS)){
+    for(const variant of definition.variants||[{id:'default'}]){
+      for(const profile of view==='electrification'?ELECTRIFICATION_CHOICES:[{}]){
+        const d=variant.topology||systemDiagram({view,variant:variant.id,electrification:profile.id},definition);
+        if(d)inspect(d,[view,variant.id,profile.id].filter(Boolean).join('/'));
+      }
+    }
+  }
+  for(const variant of ['proved','unproved'])inspect(pointIndicationDiagram(variant),'point indication/'+variant);
+});
+
+check('Absent proof and occupied examples withhold the permission arrow',()=>{
+  for(const [view,variant] of [['interlocking','unproved'],['interlocking','detector-missing'],['signalling','occupied']]){
+    const d=systemDiagram({view,variant},VIEWS[view]);
+    assert.equal(d.nodes.find(n=>n.id==='output').status,'unavailable');
+    const i=d.edges.findIndex(e=>e.to==='output');
+    assert.equal(d.edges[i].status,'unavailable');
+    const markup=topologyMarkup(d,null).split('<g data-topology-edge="'+i+'"')[1].split('</g>')[0];
+    assert.match(markup,/Permission withheld/);
+    assert.doesNotMatch(markup,/marker-(start|end)/);
+  }
+});
 
 check('Every native system diagram and supply profile resolves real endpoints and sources',()=>{
   for(const view of DIAGRAM_VIEWS)for(const v of VIEWS[view].variants||[{id:'default'}])validate(systemDiagram({view,variant:v.id},VIEWS[view]),`${view}/${v.id}`);

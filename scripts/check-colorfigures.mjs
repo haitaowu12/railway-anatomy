@@ -157,3 +157,12 @@ test('approaching a face clips its near corner without dropping the visible surf
   r.dispose();
  }
 });
+
+test('the illustrated canvas and SVG keep the requested clear colour',()=>{
+  for(const raster of [false,true]){
+    const r=new ColorfiguresRenderer({raster});
+    r.setClearColor(0xf8faff);
+    assert.equal(r.background,'#f8faff');
+    assert.equal(r.domElement.style.background,r.background);
+  }
+});

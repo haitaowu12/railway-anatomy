@@ -12,13 +12,13 @@ I work in the railway industry, and I often see graduates arrive with strong eng
 
 I built Railway Anatomy to make that picture easier to explore. You can start with a familiar place or piece of equipment, look inside it, and follow the relationships into other systems. I hope it gives young professionals a useful starting point, and helps experienced practitioners see beyond their own discipline, compare explanations and share what they know.
 
-## What to try in the v11 review build
+## What to try in the 11.1 review build
 
-Start in **Explore → Journeys** or **Learn**. The three journeys connect models that usually sit in separate disciplines. Select **Detector missing** in **Through a junction** and check the route output. Compare the two energy destinations in **From permission to braking**. Follow an unavailable lift from a broken connection to the boarding gap in **A lift out of service**.
+Start in **Explore → Journeys** or **Learn**. The four illustrated journeys connect models across disciplines. In **Inside the depot**, trace six roads and compare two pit lengths at one stopping position. Select **Detector missing** in **Through a junction** and check the route output. Compare the two energy destinations in **From permission to braking**. Follow an unavailable lift from a broken connection to the boarding gap in **A lift out of service**.
 
 Every component has **What to trace** and **What to check**. Use the first to locate a relationship in the model and the second to decide what evidence would justify a conclusion. The reading directory works with JavaScript disabled.
 
-[Review guide, examples and limits](docs/V11.md) · [See the model in motion](docs/v11/motion.mp4)
+[11.1 visual guide and all 174 captures](docs/V11-1.md) · [11.0 review](docs/V11.md) · [See the model in motion](docs/v11/motion.mp4)
 
 ## Start with a question
 
@@ -173,7 +173,7 @@ The [content and navigation review](docs/CONTENT-REVIEW.md) records confirmed de
 | Information and electrical diagrams | `dist/communications-data.js`, `topology-ui.js`, `electrical-explainers.js` |
 | Playback and pins | `dist/interaction-state.js`, `motion-guides.js`, `turnout-journey.js` |
 | People and process diagrams | `dist/process-data.js`, `process-extensions.js`, `process-ui.js` |
-| System journeys | `dist/journeys.js`, `journey-ui.js`, `journeys.css` |
+| System journeys | `dist/journeys.js`, `journey-ui.js`, `journey-figures.js`, `lesson-visuals.js` |
 | Component observations and evidence | `dist/review-*.js`, `field-notes.js`, `source-access.js`, `*-sources.js` |
 | Learning and reading | `dist/tours.js`, `reading-guides.js`, `reading-search.js`, `reading.html`, `scripts/generate-reading.mjs` |
 | Checks | `scripts/check-site.mjs` and the focused `scripts/check-*.mjs` suites |

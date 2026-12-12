@@ -176,9 +176,9 @@ check('Train fit uses one vehicle and approach, with two different open pit enve
 
 check('Yard reception and dispatch vehicles roll on separate roads while work handover stays fixed',()=>{
   for(const [variant,name,start,end,z] of [
-    ['reception','yard-reception-vehicle',-2,5,-4.2],
-    ['dispatch','yard-dispatch-vehicle',9,6,-.8],
-    ['handover','handover-stationary-vehicle',6,6,2.5],
+    ['reception','yard-reception-vehicle',-46.8,-38,-4.2],
+    ['dispatch','yard-dispatch-vehicle',12,8.5,-.8],
+    ['handover','handover-stationary-vehicle',11.7,11.7,2.6],
   ]){
     for(const [phase,x] of [[0,start],[5,end],[0,start]]){
       const record=setScene('depot-yard',variant,{phase});
@@ -432,16 +432,16 @@ check('Roll-by measurement uses fixed sensors and activates only during vehicle 
 });
 check('Yard work handover changes the destination and retains a separate stationary work boundary',()=>{
  const record=setScene('depot-yard','reception',{phase:0});
- const blades=namedVisible(record,'yard-switch-blade');assert.equal(blades.length,6);
+ const blades=namedVisible(record,'yard-switch-blade');assert.equal(blades.length,10);
  assert(blades.every(n=>n.rotation.y===0));
  setScene('depot-yard','handover',{phase:0});
- const selected=blades.filter(n=>n.rotation.y!==0);assert.equal(selected.length,2);assert(selected.every(n=>n.userData.roadIndex===1));
+ const selected=blades.filter(n=>n.rotation.y!==0);assert.deepEqual(selected.map(n=>n.userData.junction).sort(),['S-entry','S-entry','S2-return','S2-return']);
  const train=namedVisible(record,'handover-stationary-vehicle')[0];assert(train);
  const pose=train.position.clone();assert(namedVisible(record,'separate-work-road-boundary').length);
  assert((record.parts.get('depot-personnel-protection')||[]).some(visible));
  setScene('depot-yard','handover',{phase:5});assert.deepEqual(train.position.toArray(),pose.toArray());
  setScene('depot-yard','dispatch');assert.equal(namedVisible(record,'handover-stationary-vehicle').length,0);
- assert(blades.filter(n=>n.rotation.y!==0).every(n=>n.userData.roadIndex===0),'Departure uses the handover destination');
+ assert.deepEqual(blades.filter(n=>n.rotation.y!==0).map(n=>n.userData.junction).sort(),['S-entry','S-entry','S1-return','S1-return']);
 });
 check('Shared brake fixture contacts the annular friction faces, retains pushrod contact, and releases',()=>{
  const record=setScene('depot-components','brakes',{phase:0});

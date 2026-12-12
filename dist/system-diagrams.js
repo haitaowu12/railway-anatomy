@@ -93,13 +93,18 @@ export function systemDiagram(state,definition={}) {
     node('wayside','Wayside control functions','zone-controller','Wayside','Uses relevant train and route information'),
     node('routes','Route protection','interlocking','Wayside','Separate route and point conditions'),
   ],[edge('localization','onboard','Position information with its defined confidence'),edge('onboard','radio','Train reports and received movement information','both'),edge('radio','wayside','Control-message exchange; transport is not the decision','both'),edge('routes','wayside','Route conditions through the selected interface')]);
-  if(view==='signalling'||view==='interlocking')return diagram(view==='interlocking'?'Request, physical movement, proof and route output':'Detection and route protection',description,[
+  if(view==='signalling'||view==='interlocking'){
+    const occupied=variant==='occupied',withheld=pointUnproved||occupied;
+    const output=node('output','Signal / route output','lineside-signal','Operating interface',withheld?'Permissive condition for the requested route':'Meaning depends on the signalling design');
+    const explanation=occupied?'Follow the occupied indication from train detection to the interlocking. This example requires that section to be clear, so the interlocking withholds permission for the requested route.':description;
+    return diagram(view==='interlocking'?'Request, physical movement, proof and route output':'Detection and route protection',explanation,[
     node('request','Route request','ats','Operating interface','A request, not proved conditions'),
     node('logic','Interlocking','interlocking','Route protection',pointUnproved?'Proof incomplete':'Evaluates relevant conditions'),
     node('points','Point mechanism','point-machine','Field equipment','Movement is distinct from indication'),
     node('detection','Train detection','train-detection','Field equipment',variant==='occupied'?'Occupied example':'Defined detection input'),
-    node('output','Signal / route output','lineside-signal','Operating interface','Meaning depends on the signalling design'),
-  ],[edge('request','logic','Request is evaluated against route conditions'),edge('logic','points','Point movement command'),edge('points','logic',pointUnproved?'Required position/locking proof is absent':'Separate position and locking proof'),edge('detection','logic','Defined occupancy or clear indication'),edge('logic','output',pointUnproved||variant==='occupied'?'The selected example withholds the permissive condition':'The interlocking evaluates the represented route conditions')]);
+    withheld?status(output,false,'Permission withheld'):output,
+  ],[edge('request','logic','Request is evaluated against route conditions'),edge('logic','points','Point movement command'),pointUnproved?status(edge('points','logic','Required position/locking proof is absent'),false,'Proof missing'):edge('points','logic','Separate position and locking proof'),edge('detection','logic',occupied?'Occupied indication received':'Defined occupancy or clear indication'),withheld?status(edge('logic','output','The selected example withholds the permissive condition'),false,'Permission withheld'):edge('logic','output','The interlocking evaluates the represented route conditions')]);
+  }
   if(view==='etcs') {
     if(variant==='level-2')return diagram('ETCS Level 2 uses radio and position references',description,[
       node('route','Interlocking','interlocking','Infrastructure','Relevant route information'),node('rbc','Radio Block Centre','rbc','Infrastructure','Generates defined movement information'),

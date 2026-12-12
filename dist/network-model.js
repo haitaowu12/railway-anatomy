@@ -4,7 +4,7 @@ import {facilityDetails} from './site-facility-detail.js';
  * relationship overlays. Routes, circuits and links are explanatory, not a
  * surveyed layout, signalling design or quantitative operating simulation. */
 export const NETWORK_VIEWS = {
-  railway: {camera: [23, 52, 67], target: [0, .6, 1.2], distance: 83}
+  railway: {camera: [18, 64, 60], target: [5.25, .6, 3.3], distance: 83}
 };
 
 export function buildNetworkView(id, api) {
@@ -33,20 +33,26 @@ export function buildNetworkView(id, api) {
   const traceSteps = [0,.30,.65,1].map(at=>({at}));
   const runningBlue=mat(0x1265e7,.46,.12), runningRed=mat(0xeb4e38,.46,.12);
   const foundation = part(root, 'network-overview');
-  const base = box(foundation, [63, .32, 33], palette.land, [0,-.3,1]); base.renderOrder=-110;
-  // The terminal berth extends beyond the main board. The trains retain their
-  // original length, and now fit past the junction before the buffer stop.
-  const apron=box(foundation,[10.5,.32,5.6],palette.land,[36.75,-.3,-3.5]);
-  apron.renderOrder=-110;
-  F.road(foundation,0,-12.5,60,2.8);
+  const base = box(foundation, [73.5, .32, 39], palette.land, [5.25,-.3,3.5]); base.renderOrder=-110;
+  F.road(foundation,5.25,-12.5,73.5,2.8);
   const edging=mat(0x969383,.96,0), pavement=mat(0xbdb8ad,.91,.02);
   for(const z of [-14.26,-10.69]){
-    box(foundation,[60,.021,.72],pavement,[0,.008,z]).renderOrder=-109;
-    box(foundation,[60,.015,.14],edging,[0,.018,z-.32]).renderOrder=-108;
+    box(foundation,[73.5,.021,.72],pavement,[5.25,.008,z]).renderOrder=-109;
+    box(foundation,[73.5,.015,.14],edging,[5.25,.018,z-.32]).renderOrder=-108;
   }
-  F.road(foundation,15,16.7,27,1.2);
+  F.road(foundation,5.25,21.72,73.5,1.36);
+  // A landside access lane reaches the control office, then the depot.
+  // The depot strip lies on the raised hardstanding, not below its surface.
+  const entryRoad=group(foundation,'vehicle-access-road');
+  box(entryRoad,[1.58,.025,10.28],F.asphalt,[-24.5,.03,15.92]);
+  box(entryRoad,[1.58,.025,7.85],F.asphalt,[-2,.070,17.12]);
+  for(let x=-21;x<-13;x+=1.34){
+    box(entryRoad,[1.30,.025,2.50],F.asphalt,[x,.03,15.16]);
+    box(entryRoad,[.045,.012,2.50],F.paint,[x-.61,.049,15.16]);
+  }
+  box(entryRoad,[5.9,.025,2.16],F.asphalt,[-20.8,.03,17.49]);
   box(foundation,[63,.08,.12],palette.concrete,[0,-.1,-15.5]);
-  box(foundation,[63,.08,.12],palette.concrete,[0,-.1,17.5]);
+  box(foundation,[73.5,.08,.12],palette.concrete,[5.25,-.1,22.9]);
 
   function line(parent, points, material, radius=.065) {
     return tube(parent, points, radius, material, {segments:Math.max(8,points.length*6)});
@@ -61,7 +67,9 @@ export function buildNetworkView(id, api) {
     }
   }
   function curveTrack(parent, points) {
-    const route=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),false,'catmullrom',.12);
+    const route=Array.isArray(points)
+      ? new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),false,'catmullrom',.12)
+      : points;
     for(let i=0;i<24;i++) {
       const a=route.getPoint(i/24), b=route.getPoint((i+1)/24), middle=a.clone().add(b).multiplyScalar(.5);
       box(parent,[a.distanceTo(b)+.06,.11,1.1],palette.roadbed,[middle.x,.015,middle.z],[0,-Math.atan2(b.z-a.z,b.x-a.x),0]);
@@ -74,9 +82,9 @@ export function buildNetworkView(id, api) {
     for(const dz of [-.34,.34]){
       const rails = Array.from({length:25},(_,i)=>{
         const u=i/24,p=route.getPointAt(u),v=route.getTangentAt(u);
-        return [p.x-v.z*dz,.196,p.z+v.x*dz];
+        return [p.x-v.z*dz,.178,p.z+v.x*dz];
       });
-      line(parent,rails,palette.rail,.034);
+      line(parent,rails,palette.rail,.034).m.name=dz<0?'rail-left':'rail-right';
     }
     return route;
   }
@@ -151,25 +159,31 @@ export function buildNetworkView(id, api) {
       box(shelter,[2.65,.93,.025],palette.glass,[0,.54,sign*.05]);
       for(const dx of [-1.33,-.44,.44,1.33])box(shelter,[.04,1.03,.055],F.zinc,[dx,.52,sign*.065]);
       box(shelter,[1.35,.052,.26],F.zinc,[0,.38,-sign*.12]);
-      const stairs=group(deck,'access-from-footbridge',[-2.62,.41,0]);
+      const stairs=group(deck,'access-from-footbridge',[-3.295,.41,0]);
       // The three spans are symbolic, but no step or deck crosses the running gauge.
-      for(let i=0;i<12;i++)box(stairs,[.29,.12,.6],palette.concrete,[-3.03+i*.269,i*.156,.05]);
+      for(let i=0;i<12;i++)box(stairs,[.226,.14,.6],palette.concrete,[-2.468+i*.224,i*.17,.05]);
       for(const side of [-1,1]){
         const zz=.05+side*.32;
-        for(const t of [0,4,8,11])box(stairs,[.03,.61,.03],F.zinc,[-3.03+t*.269,t*.156+.31,zz]);
-        line(stairs,[[-3.03,.61,zz],[-.071,2.326,zz]],F.zinc,.016);
+        for(const t of [0,4,8,11])box(stairs,[.03,.61,.03],F.zinc,[-2.468+t*.224,t*.17+.31,zz]);
+        line(stairs,[[-2.468,.61,zz],[-.004,2.48,zz]],F.zinc,.016);
       }
-      const landing=group(stop,'circulation-tower',[-2.67,0,sign*3.15]);
+      const landing=group(stop,'circulation-tower',[-2.64,0,sign*3.15]);
       box(landing,[1.28,.29,1.07],palette.concrete,[0,.19,0]);
-      for(const dx of [-.62,.62])for(const dz of [-.5,.5])box(landing,[.091,2.85,.082],palette.steel,[dx,1.51,dz]);
+      for(const dx of [-.62,.62])for(const dz of [-.50,.50]){
+        if(dx<0&&sign*dz<0)continue;
+        box(landing,[.091,2.85,.082],palette.steel,[dx,1.51,dz]);
+      }
       box(landing,[1.14,2.44,.032],palette.glass,[0,1.52,sign*.49]);
       box(landing,[1.31,.095,1.13],F.zinc,[0,2.99,0]);
     }
     const bridge=group(stop,'transverse-footbridge',[-2.64,0,0]);
     box(bridge,[1.23,.14,6.65],palette.concrete,[0,2.28,0]);
+    // The stair flights enter the west face. Leave a clear opening at
+    // each landing, including in the glazing and the intermediate posts.
     for(const dx of [-.575,.575]){
-      box(bridge,[.03,.72,6.42],palette.glass,[dx,2.72,0]);
-      for(let z=-3.12;z<=3.13;z+=.62)box(bridge,[.043,.75,.045],F.zinc,[dx,2.72,z]);
+      const extent=dx<0?2.16:3.21;
+      box(bridge,[.03,.72,extent*2],palette.glass,[dx,2.72,0]).name='bridge-glazing';
+      for(let z=-extent;z<=extent+.001;z+=extent/5)box(bridge,[.043,.75,.045],F.zinc,[dx,2.72,z]);
     }
     const bridgeRoof=group(bridge,'footbridge-roof');
     box(bridgeRoof,[1.39,.12,6.83],palette.roof,[0,3.15,0]);
@@ -227,7 +241,8 @@ export function buildNetworkView(id, api) {
     }
     const marks=[];
     // A violet diamond locates a link without implying a command direction.
-    const count=dashed?1:Math.max(1,Math.round(curve.getLength()/13));
+    const branch=['depot-access','workshop-road'].includes(name);
+    const count=branch?0:dashed?1:Math.max(1,Math.round(curve.getLength()/13));
     for(let i=0;i<count;i++){
       const geometry=dashed?new THREE.OctahedronGeometry(.48):new THREE.ConeGeometry(.46,1.02,6);
       const mark=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color,transparent:true,depthTest:layerName==='movement',depthWrite:false,toneMapped:false}));
@@ -258,38 +273,59 @@ export function buildNetworkView(id, api) {
   // WebGL routes. Power and information traces still float above the scene.
   if(!studio)vehicles.traverse(node=>{node.renderOrder=17;});
 
+  // A compressed ladder with distinct toes. The same centreline creates
+  // the rail pair, ties and route overlay. The individual turnout study
+  // shows blade and crossing detail omitted at whole-railway scale.
   const depot=part(root,'network-depot');
-  const depotPad=box(depot,[28,.16,13],palette.concrete,[15,-.015,9.8]);depotPad.renderOrder=-102;
-  const access=[[-10,.16,-2],[-6,.16,-.6],[-2,.16,4.6],[3,.16,7.8],[7,.16,8]];
-  curveTrack(depot,access);
-  const yardBed=box(depot,[25,.025,10.8],F.gravel,[16,.078,10.7]);yardBed.renderOrder=-99;
-  const frontage=box(depot,[14.4,.03,2.21],F.concrete,[20.55,.084,8.0]);frontage.renderOrder=-97;
-  for(let x=14.2;x<27.5;x+=1.8)box(depot,[1.1,.012,.042],F.paint,[x,.104,8.91]);
-  // Each fan is attached to the access road. Spaces between the roads reveal
-  // the separate maintenance, wash and stabling functions at a glance.
-  for(const z of [6,10,12.5,15])curveTrack(depot,[[5,.16,8],[7,.16,8],[10,.16,z],[13,.16,z]]);
-  for(const z of [6,10])straightTrack(depot,15,20.5,z);
-  for(const x of [8,16,24])F.lighting(depot,x,16.0,2.9);
-  for(const x of [3,8,13,18,23,28])box(depot,[.07,.58,.07],palette.steel,[x,.34,16.3]);
-  box(depot,[25,.07,.06],palette.steel,[15.5,.63,16.3]);
-  building(depot,[4,.08,11.6],[2.4,1.45,2.2]);
-
-  depot.userData.labelAnchor=[4,1.58,11.6];
   const maintenance=part(root,'network-maintenance');
-  maintenance.userData.labelAnchor=[21,3.35,6];
-  const hall=group(maintenance,'maintenance-hall',[21,0,6]);
-  const hallRoof=F.serviceHall(hall,11.3,3.45,3.3,[0],{detailPit:false});
+  const stabling=part(root,'network-stabling');
+  const depotPad=box(depot,[44,.16,18.35],palette.concrete,[17,-.025,11.48]);depotPad.renderOrder=-102;
+  const yardBed=box(depot,[37,.025,7.9],F.gravel,[20,.058,16.48]);yardBed.renderOrder=-99;
+  const trackPoint=(x,z)=>new THREE.Vector3(x,.16,z);
+  const align=(owner,name,curve)=>{
+    const item=group(owner,name);
+    curveTrack(item,curve);
+    return curve.getPoints(12).map(p=>[p.x,.35,p.z]);
+  };
+  const entryLine=new THREE.CubicBezierCurve3(trackPoint(-11.98,-2),trackPoint(-8,-2),trackPoint(-7,1.60),trackPoint(-4,3.40));
+  const access=align(depot,'overview-depot-lead',entryLine);
+  const finish=38, roads=[4.75,7.45,10.5,13.5,16.25,19];
+  const toes=roads.map(z=>trackPoint(-4+(z-roads[0])/.60,z-1.35));
+  const workshopPath=[];
+  for(const [i,z] of roads.entries()){
+    const owner=i<3?maintenance:stabling;
+    const lead=toes[i];
+    if(i<roads.length-1)align(depot,'overview-ladder-'+i,new THREE.LineCurve3(lead,toes[i+1]));
+    const end=trackPoint(lead.x+4.5,z);
+    const curve=new THREE.QuadraticBezierCurve3(lead,trackPoint(lead.x+2.25,z),end);
+    const bend=align(depot,'overview-turnout-'+i,curve);
+    if(!i)workshopPath.push(...bend,[27,.35,z]);
+    const road=group(owner,'overview-road-'+i);
+    straightTrack(road,finish-end.x,(end.x+finish)/2,z);
+    const stop=group(owner,'overview-stop-'+i);
+    buffers(stop,finish-.30,z);
+  }
+  for(const x of [5,14,23,32,38])F.lighting(depot,x,20.3,2.9);
+  for(let x=0;x<=38;x+=6)box(depot,[.07,.58,.07],palette.steel,[x,.34,20.6]);
+  box(depot,[36,.07,.06],palette.steel,[18,.63,20.6]);
+  const yardOffice=building(depot,[-2,.06,12],[2.7,1.45,2.2]);
+  box(yardOffice,[.62,.95,.08],palette.teal,[0,.49,1.22]);
+  depot.userData.labelAnchor=[-2,1.58,12];
+  maintenance.userData.labelAnchor=[23,3.9,6.1];
+  const hall=group(maintenance,'maintenance-hall',[23,0,6.1]);
+  const hallRoof=F.serviceHall(hall,12.5,5.67,3.3,[-1.35,1.35],{detailPit:false});
   shell(hallRoof);explode(hallRoof,[0,2,0]);
-  train(hall,[0,.03,0],5.7);
-  const wash=group(maintenance,'wash-gantry',[17,0,10]);
+  if(!studio)hallRoof.traverse(node=>{node.renderOrder=18;});
+  const inside=train(hall,[0,.03,-1.35],5.7);
+  if(!studio)inside.traverse(node=>{node.renderOrder=17;});
+  // Enough straight track for the complete set on either side of the wash.
+  const wash=group(maintenance,'wash-gantry',[24.55,0,10.5]);
   for(const x of [-1.7,1.7])for(const z of [-1,1])box(wash,[.15,2.1,.15],palette.building,[x,1.13,z]);
   box(wash,[3.7,.15,2.4],palette.roof,[0,2.25,0]);
   for(const z of [-.85,.85])cylinder(wash,.2,1.6,palette.teal,[0,1.05,z],null,8);
 
-  const stabling=part(root,'network-stabling');
-  stabling.userData.labelAnchor=[22,1.57,15];
-  for(const z of [12.5,15]){straightTrack(stabling,15,20.5,z);buffers(stabling,27.7,z);}
-  train(stabling,[18.55,.03,12.5],5.1);train(stabling,[20.85,.03,15],5.1);
+  stabling.userData.labelAnchor=[30,1.57,19];
+  train(stabling,[26,.03,13.5],5.7);train(stabling,[30.6,.03,19],5.7);
 
   const operations=part(root,'network-control-centre',[-22,0,8]);
   building(operations,[0,0,0],[8.2,2.5,5]);
@@ -335,7 +371,7 @@ export function buildNetworkView(id, api) {
 
   const telecom=part(root,'network-telecommunications');
   telecom.userData.labelAnchor=[4,1.55,-8.3];
-  for(const [x,z] of [[-14,-8.3],[4,-8.3],[22,-8.3],[-18,8],[5,10]]) {
+  for(const [x,z] of [[-14,-8.3],[4,-8.3],[22,-8.3],[-16.5,8],[-2,10]]) {
     box(telecom,[.85,1.5,.7],palette.building,[x,.8,z]);
     for(const y of [.55,.85,1.15])box(telecom,[.58,.12,.025],palette.glass,[x,y,z+.36]);
     box(telecom,[1.2,.1,1],palette.concrete,[x,.06,z]);
@@ -345,8 +381,8 @@ export function buildNetworkView(id, api) {
   const endPath=z=>[[-27,.35,z],...throat(z).map(([x,y,z])=>[x,.35,z])];
   overlayPath('movement','passenger-route-out',endPath(-5),blue);
   overlayPath('movement','passenger-route-back',endPath(-2).reverse(),blue);
-  overlayPath('movement','depot-access',access.map(([x,y,z])=>[x,.35,z]),blue);
-  overlayPath('movement','workshop-road',[[7,.35,8],[10,.35,6],[26,.35,6]],blue);
+  overlayPath('movement','depot-access',access,blue);
+  overlayPath('movement','workshop-road',workshopPath,blue);
 
   // Two taps, each directly over one of the parked trains. Terminate the bus
   // at the final tap, so there are no arrows into a disconnected stub.
@@ -368,7 +404,7 @@ export function buildNetworkView(id, api) {
     overlayPath('information','station-link-'+x,[tap,[x,1.55,-8.3],[x-3,1.7,-6]],violet,1);
   }
   overlayPath('information','power-supervision',[centre,[-17,2.2,7],[-10,2.1,7.8]],violet,2);
-  overlayPath('information','depot-supervision',[centre,[-17,2.4,15],[-5,2.4,16],[5,1.55,10]],violet,2);
+  overlayPath('information','depot-supervision',[centre,[-17,2.4,15],[-5,2.4,16],[-2,1.55,10]],violet,2);
 
   const up=new THREE.Vector3(0,1,0);
   function update(state) {

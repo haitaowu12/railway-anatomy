@@ -240,9 +240,9 @@ export function applyMotionGuides(views){
     step(1,'Shared network','The order follows the drawing. It does not define message direction, timing or who can authorise a movement.')
   ],12);
   enable('depot-yard','reception','Arrival on the reception road',[
-    step(0,'On the reception road','The train is already past the yard connection. Follow the highlighted alignment to find its approach.'),
-    step(.38,'Roll forward','The wheelsets turn as the train moves along the straight reception road.'),
-    step(.82,'Stop on the reception road','The train stops before the end of the displayed road. Handover is a separate decision.'),
+    step(0,'Approach the boundary','The front of the car is just short of the dashed control boundary. Locate the points beyond reception.'),
+    step(.38,'Cross the boundary','The front is in reception while the rear is still on the approach. Follow the turning wheels along the straight track.'),
+    step(.82,'Stop on the reception road','The rear has cleared the boundary. The front stops short of the first points. Handover is a separate decision.'),
     step(1,'Inspect the stopped train','Use the model controls to inspect the reception road and adjacent yard roads.')
   ],12);
   const latheSteps=[

@@ -31,7 +31,7 @@ export const NOTES = {
     'A powered console may have lost an upstream service. Its local power light describes only part of the chain.', 'OC08', 'F19'),
 
   'depot-layout': note(
-    'Trace a train from the network connection to a storage road and then to a work bay. Identify the track shared by those journeys.',
+    'Trace two alternatives from reception, one to a stabling road and one to the nearer hall road. Where do the routes diverge?',
     'The Dortmund example groups many functions on one site. Other fleets split heavy work and overnight storage across sites.', 'O04', 'O13'),
   'depot-stabling': note(
     'Compare the length of a parked set with the clear part of the road and identify the end from which it can leave.',

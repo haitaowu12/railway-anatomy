@@ -1,6 +1,8 @@
+import {fitGeometry} from './depot-fit.js';
 /* Original educational geometry: fictional control room and depot. Paths and
  * animations explain functional relationships, not a layout, maintenance method,
  * isolation sequence, movement authority or performance prediction. */
+import {buildDepotSite} from './depot-site.js';
 import {createEquipmentDetails} from './equipment-details.js';
 import {facilityDetails} from './site-facility-detail.js';
 import {buildCartridgeAxle} from './cartridge-axle-model.js';
@@ -9,17 +11,17 @@ import {buildPlugDoor} from './plug-door-model.js';
 import {addRoleFigure} from './people-models.js';
 export const OPERATIONS_VIEWS = {
   'operations-centre': { camera: [17, 14, 20], target: [0, 1.4, 0], distance: 38 },
-  'depot-train-fit': { camera:[13,15,26],target:[-3,1.2,0],distance:51,groundY:-1.07 },
-  'depot-overview': { camera: [34, 31, 38], target: [0, .8, 1], distance: 68, groundY:-.85 },
-  'depot-yard': { camera: [23, 22, 29], target: [0, .8, -3], distance: 56, groundY:-.85 },
-  'depot-condition': { camera: [22, 16, 25], target: [0, 1.1, 0], distance: 48 },
+  'depot-train-fit': { camera:[-3,42,9],target:[-3,1.2,0],distance:51,groundY:-1.07 },
+  'depot-overview': { camera: [-34, 61, 52], target: [-14, .75, -2], distance: 91, groundY:-.85 },
+  'depot-yard': { camera: [-32, 56, 43], target: [-14, .7, -5], distance: 85, groundY:-.85 },
+  'depot-condition': { camera: [7, 15, 28], target: [0, 1.1, 0], distance: 48 },
   'depot-components': { camera: [15, 12, 19], target: [0, 1.4, 0], distance: 32 },
-  'depot-testing': { camera: [23, 16, 26], target: [0, 1.1, 0], distance: 48 },
+  'depot-testing': { camera: [8, 15, 28], target: [0, 1.1, 0], distance: 48 },
   'depot-workshop': { camera: [19, 16, 22], target: [0, 1.4, 0], distance: 42 },
   'depot-utilities': { camera: [17, 15, 21], target: [0, 1.2, 0], distance: 37 },
   'depot-support': { camera: [19, 16, 23], target: [0, 1, 0], distance: 43 },
   'depot-maintenance': { camera: [20, 17.3, 24], target: [0, 3, 0], distance: 44 },
-  'depot-wash': { camera: [16, 12, 20], target: [0, 1.3, .7], distance: 36 },
+  'depot-wash': { camera: [10, 15, 27], target: [0, 1.3, .7], distance: 36 },
   'depot-protection': { camera: [17, 13, 22], target: [0, 1.1, 0], distance: 40 },
 };
 const VARIANTS = {
@@ -50,7 +52,8 @@ export function buildOperationsView(id, api) {
   };
   const chosen = state => VARIANTS[id].includes(state.variant) ? state.variant : VARIANTS[id][0];
   function foundation(parent, size, at=[0,0,0]) {
-    const b = box(parent,size,M.deck,at); b.renderOrder=-105; return b;
+    const lightConcrete=['depot-testing','depot-maintenance','depot-workshop','depot-condition','depot-wash','depot-components','depot-utilities','depot-support'].includes(id);
+    const b = box(parent,size,lightConcrete?mat(0x8598a1,.94,.03):M.deck,at); b.renderOrder=-105; return b;
   }
   function screen(parent,w,h,at,mode='rows',color=C.signal) {
     const g=group(parent,'schematic-screen',at);
@@ -139,6 +142,8 @@ export function buildOperationsView(id, api) {
       const bogie=part(g,'bogie',[x,.5,0]);
       bogie.name='attached-vehicle-bogie';bogie.userData.vehicleBogieX=x*scale;
       box(bogie,[1.9,.2,1.45],M.core);
+      // A compact bearing pad closes the support path up to the body bolster.
+      for(const side of [-1,1])cylinder(bogie,.14,.16,P.blue,[0,.18,side*.42],null,12).name='depot-body-bearing';
       for(const dx of [-.63,.63]){
         const axle=group(bogie,'depot-mounted-axle',[dx,-.05,0]);
         axle.userData.vehicleAxleX=(x+dx)*scale;
@@ -153,9 +158,9 @@ export function buildOperationsView(id, api) {
     }
     return g;
   }
-  function stabledSet(parent,x,z,scale=.57){
+  function stabledSet(parent,x,z,scale=.57,datum=.13){
     const set=group(parent,'stabled-two-car-set',[x,0,z]), pitch=10.9*scale;
-    for(const side of [-1,1])vehicle(set,[side*pitch/2,.13,0],scale);
+    for(const side of [-1,1])vehicle(set,[side*pitch/2,datum,0],scale);
     box(set,[.17,1.02,.76],P.dark,[0,.81,0]).name='closed-inter-car-bellows';
     return set;
   }
@@ -165,10 +170,23 @@ export function buildOperationsView(id, api) {
     g.traverse(node=>{if(node.name==='depot-mounted-axle')node.rotation.z=-(x-origin)/node.userData.rollingRadius;});
     g.userData.rollingDisplacement=x-origin;
   }
-  function shed(parent,component,at,width,depth,height=4.8,{floor=true}={}) {
+  function shed(parent,component,at,width,depth,height=4.8,{floor=true,through=false}={}) {
     const g=part(parent,component,at);
     if(floor)foundation(g,[width,.16,depth],[0,0,0]);
-    for(const x of [-width/2+.13,width/2-.13])for(const z of [-depth/2+.15,0,depth/2-.15])box(g,[.16,height,.16],P.blue,[x,height/2,z]);
+    for(const x of [-width/2+.13,width/2-.13]){
+      // A working road continues to the edge of the model on both sides.
+      // No column or end wall stands on the track centreline.
+      for(const z of [-depth/2+.15,depth/2-.15])box(g,[.16,height,.16],P.blue,[x,height/2,z]);
+      if(!through){box(g,[.16,height,.16],P.blue,[x,height/2,0]);continue;}
+      const portal=group(g,'depot-road-portal',[x,0,0]);
+      for(const sign of [-1,1]){
+        box(portal,[.16,height,.14],F.zinc,[0,height/2,sign*1.6]).name='depot-road-jamb';
+        for(const y of [.4,.9,1.4])box(portal,[.18,.25,.16],F.amber,[0,y,sign*1.6]);
+      }
+      box(portal,[.18,.25,3.5],P.blue,[0,4.85,0]).name='depot-road-header';
+      const apron=foundation(g,[1.5,.32,3.8],[Math.sign(x)*(width/2+.75),-.08,0]);
+      apron.name='depot-road-approach';
+    }
     const roof=group(g,'removable-building-roof');F.roof(roof,width+.3,depth+.3,height);shell(roof);explode(roof,[0,2,0]);
     F.shop(g,width,depth,height-.16);
     return g;
@@ -176,7 +194,7 @@ export function buildOperationsView(id, api) {
   // Four disjoint slab pieces leave a real open cavity. No hidden complete
   // floor remains beneath the variant. Depth makes this a cutaway foundation.
   function serviceFloor(parent,{x=0,z=0,width,depth}) {
-    const left=-10.5,right=10.5,back=-6,front=6,thickness=1.12;
+    const left=-10.5,right=10.5,back=-6,front=6,thickness=1.22;
     const ax=x-width/2,bx=x+width/2,az=z-depth/2,bz=z+depth/2;
     const g=group(parent,'open-service-floor');
     const slab=(w,d,cx,cz)=>{if(w>0&&d>0)foundation(g,[w,thickness,d],[cx,.08-thickness/2,cz]);};
@@ -184,6 +202,10 @@ export function buildOperationsView(id, api) {
     slab(right-left,front-bz,0,(bz+front)/2);
     slab(ax-left,depth,(left+ax)/2,z);
     slab(right-bx,depth,(bx+right)/2,z);
+    if(id==='depot-maintenance'){
+      const segments=bz>5.35?[[-10,ax],[bx,10]]:[[-10,10]];
+      for(const [start,end] of segments)box(g,[end-start,.012,.08],M.yellow,[(start+end)/2,.086,5.4]).name='floor-edge-stripe';
+    }
     return g;
   }
   function zoneFence(parent,component,at,width=4) {
@@ -225,17 +247,6 @@ export function buildOperationsView(id, api) {
   }
   // Depot equipment uses shared geometry throughout: close views and the site
   // overview refer to the same concepts, rather than invented screen-only nodes.
-  function railBranch(parent, points, component='depot-yard-points') {
-    const g=part(parent,component);
-    for(const offset of [-.58,.58])pipe(g,points.map(([x,y,z])=>[x,y+.245,z+offset]),M.steel,.05);
-    const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));
-    const count=Math.ceil(curve.getLength()/.75);
-    for(let i=0;i<=count;i++) {
-      const t=i/count,p=curve.getPoint(t),d=curve.getTangent(t);
-      box(g,[.15,.1,1.8],P.floor,[p.x,p.y+.06,p.z],[0,-Math.atan2(d.z,d.x),0]);
-    }
-    return g;
-  }
   function signal(parent,at) {
     const p=part(parent,'depot-shunt-signal',at);
     cylinder(p,.06,1.1,M.steel,[0,.55,0],null,8);
@@ -244,8 +255,8 @@ export function buildOperationsView(id, api) {
     box(p,[.5,.08,.4],M.core,[0,.04,0]);
     return p;
   }
-  function buffer(parent,at) {
-    const p=part(parent,'depot-stabling',at);
+  function buffer(parent,at,component='depot-stabling') {
+    const p=part(parent,component,at);
     for(const z of [-.58,.58])box(p,[.8,.18,.14],M.core,[0,.3,z],[0,0,.5]);
     box(p,[.15,.24,1.65],P.red,[.25,.72,0]);
   }
@@ -253,14 +264,6 @@ export function buildOperationsView(id, api) {
     const p=part(parent,component,at);box(p,[length,.035,.72],P.floor);
     for(const z of [-.34,.34])box(p,[length,.012,.045],M.yellow,[0,.025,z]);
     return p;
-  }
-  function boundary(parent,x,z,width) {
-    const p=part(parent,'depot-network-boundary',[x,.19,z]);
-    for(let zz=-width/2;zz<width/2;zz+=.55)box(p,[.12,.035,.3],P.pale,[0,0,zz]);
-    for(const zz of [-width/2,width/2]){
-      box(p,[.1,1.8,.1],M.steel,[0,.9,zz]);box(p,[.7,.45,.06],P.blue,[0,1.6,zz]);
-      box(p,[.4,.06,.075],P.pale,[0,1.6,zz+.01]);
-    }
   }
   function shelves(parent,at,component='depot-stores',width=3.4) {
     const p=part(parent,component,at);
@@ -335,30 +338,58 @@ export function buildOperationsView(id, api) {
         cylinder(access,.035,1.12,M.steel,[x,3.77,z+(z>0?.47:-.47)],null,8);
       }
       for(const yy of [3.72,4.31])pipe(access,[[-5.7,yy,z+(z>0?.47:-.47)],[5.7,yy,z+(z>0?.47:-.47)]],M.yellow,.03);
-      for(let n=0;n<8;n++)box(access,[.35,.1,.8],P.floor,[5.8+n*.28,.22+n*.4,z]);
+      // The highest tread adjoins the deck. Stringers descend away from it.
+      const top=3.215,base=.08,run=.24,steps=15,rise=(top-base)/steps;
+      const stair=group(access,'roof-access-stairs',[5.9,0,z]);
+      for(let n=0;n<steps;n++){
+        const x=run*(n+.5),y=top-n*rise;
+        box(stair,[run,.085,.86],P.floor,[x,y-.0425,0]).name='roof-access-tread';
+        box(stair,[.025,.01,.84],F.amber,[x+run/2-.013,y+.005,0]);
+      }
+      for(const side of [-1,1]){
+        const z=side*.43,dx=run*steps;
+        box(stair,[Math.hypot(dx,top-base),.12,.08],F.seam,[dx/2,(top+base)/2,z],[0,0,-Math.atan2(top-base,dx)]);
+        for(const n of [0,5,10,14])cylinder(stair,.024,.93,M.steel,[(n+.5)*run,top-n*rise+.45,z],null,8);
+        pipe(stair,[[.12,top+.91,z],[dx-.12,base+rise+.91,z]],M.yellow,.027);
+      }
     }
     return access;
   }
   function workshopLathe(parent,train,offset=(-3.1-.63)*.95) {
     const p=part(parent,'depot-wheel-lathe',[offset,0,0]);
     p.name='lathe-at-installed-axle';p.userData.vehicleAxleX=offset;
-    foundation(p,[3.45,.18,3.05],[0,-.84,0]);
+    foundation(p,[2.7,.18,3.52],[0,-.84,.20]).name='lathe-machine-bed';
+    for(const sign of [-1,1])box(p,[.16,.21,2.91],P.blue,[sign*1.26,-1.035,0]).name='lathe-foot';
     const rollers=[],tools=[];
     for(const z of [-.58,.58]) {
-      box(p,[1.65,.6,.62],P.blue,[0,-.45,z]);
+      box(p,[1.06,.6,.58],P.blue,[0,-.45,z]);
       for(const x of [-.28,.28]){
         const wheelR=.3*train.scale.y;
         const contactY=.295+wheelR-Math.sqrt((.21+wheelR)**2-x*x);
+        // Inboard journal and spindle carry the roller without obscuring
+        // the field-side view of the rolling contact and cutter.
+        const rise=contactY+.15;
+        box(p,[.16,rise,.11],P.blue,[x,rise/2-.15,z-Math.sign(z)*.215]).name='lathe-journal-support';
+        cylinder(p,.066,.16,F.zinc,[x,contactY,z-Math.sign(z)*.2],[Math.PI/2,0,0],12);
         const rotor=group(p,'lathe-drive-rotor',[x,contactY,z]);
         const roller=cylinder(rotor,.21,.28,M.steel,[0,0,0],[Math.PI/2,0,0],14);roller.name='lathe-drive-roller';
         box(rotor,[.15,.018,.014],P.yellow,[.065,0,z>0?.15:-.15]);rollers.push(rotor);
       }
-      const tool=group(p,'wheel-profile-cutting-tool',[.25,.23,z+(z>0?.47:-.47)]);
-      box(tool,[.5,.23,.4],P.red);box(tool,[.1,.1,.45],M.steel,[0,.14,z>0?-.3:.3]);
+      // The cutter approaches from the field side, between the two rollers.
+      const tool=group(p,'wheel-profile-cutting-tool',[0,.12,z+Math.sign(z)*.47]);
+      box(tool,[.5,.23,.4],P.red);
+      box(tool,[.08,.075,.50],M.steel,[0,.1375,-Math.sign(z)*.245]).name='lathe-cutting-tip';
+      box(p,[.5,.755,.55],F.seam,[0,-.3725,Math.sign(z)*1.15]).name='tool-slide-support';
       tools.push({node:tool,baseZ:tool.position.z,side:Math.sign(z)});
     }
-    const chips=group(p,'swarf-removal-tray');box(chips,[2.6,.13,.48],M.core,[0,-.65,1.28]);
-    for(let i=0;i<10;i++)box(chips,[.08,.04,.055],M.steel,[-1+i*.22,-.55,1.28]);
+    // Show how the adjoining running rails bear on the edges of the
+    // machine pit, keeping the drive rollers and cutting heads in the gap.
+    for(const [left,right] of [[-4.9,offset-.54],[offset+.54,-1.1]])for(const z of [-.58,.58]){
+      box(parent,[right-left,.8625,.20],F.seam,[(left+right)/2,-.31875,z]).name='lathe-rail-bearing';
+      if(right>offset)box(parent,[right-offset-1.35,.39,.2],F.seam,[(right+offset+1.35)/2,-.945,z]);
+    }
+    const chips=group(p,'swarf-removal-tray');box(chips,[2.6,.13,.48],M.core,[0,-.685,1.70]);
+    for(let i=0;i<10;i++)box(chips,[.08,.04,.055],M.steel,[-1+i*.22,-.6,1.70]);
     infoBoard(parent,'depot-wheel-lathe',[.9,.12,3.6]);
     let installedAxle=null;
     train.traverse(n=>{if(n.name==='depot-mounted-axle'&&Math.abs(n.userData.vehicleAxleX-offset)<1e-8)installedAxle=n;});
@@ -434,8 +465,7 @@ export function buildOperationsView(id, api) {
   }
 
   if(id==='depot-condition') {
-    foundation(root,[36,.18,12]);
-    const roll=alt('roll-by');track(roll,35,[0,.1,0]);
+    const roll=alt('roll-by');foundation(roll,[36,.18,10]);track(roll,35,[0,.1,0]);
     const inspection=part(roll,'depot-condition-monitoring');inspection.userData.explorationAssembly='depot-condition-monitoring';
     for(const z of [-2.2,2.2])box(inspection,[.28,4.3,.28],P.blue,[0,2.25,z]);
     box(inspection,[1.1,.25,4.65],P.blue,[0,4.3,0]);
@@ -455,17 +485,17 @@ export function buildOperationsView(id, api) {
       scan.visible=Math.abs(moving.position.x)<4.35;
       data.userData.measurementActive=scan.visible;
     });
-    const stationary=alt('stationary');track(stationary,17,[0,.1,0]);
+    const stationary=alt('stationary');foundation(stationary,[20,.18,10]);track(stationary,17,[0,.1,0]);
     const stopped=vehicle(stationary,[0,.1,0],.95);stopped.name='stationary-diagnostic-vehicle';
     const diagnosis=part(stationary,'depot-diagnostics');diagnosis.userData.explorationAssembly='depot-diagnostics';
     consoleUnit(diagnosis,'depot-diagnostics',[5.6,.1,3.4]);
     const gauge=group(diagnosis,'manual-wheel-profile-gauge',[-3.5435,.1,.62]);
-    box(gauge,[.95,.06,.07],P.yellow,[0,.92,0]);
-    for(const x of [-.4,.4])box(gauge,[.06,.4,.07],M.steel,[x,.72,0]);
-    box(gauge,[.03,.025,.04],M.steel,[0,.8775,0]);
-    box(gauge,[.22,.14,.08],P.dark,[0,1.03,0]);
+    // Reach from the field side below the underframe, clear of the railhead.
+    box(gauge,[.84,.06,.07],P.yellow,[0,.68,.29]);
+    for(const x of [-.21,.21])box(gauge,[.04,.05,.27],M.steel,[x,.68,.16]).name='wheel-gauge-contact';
+    box(gauge,[.22,.14,.08],P.dark,[0,.78,.3]);
     box(gauge,[.6,.08,.6],P.floor,[-.7,.04,.9]);
-    pipe(gauge,[[-.7,.08,.9],[-.7,1.12,.9],[-.7,1.12,0],[-.4,1.12,0],[-.4,.92,0]],M.steel,.035);
+    pipe(gauge,[[-.7,.08,.9],[-.7,.68,.9],[-.7,.68,.29],[-.4,.68,.29]],M.steel,.035);
     const lamp=group(diagnosis,'wheel-examination-light',[-4.4,.1,2.2]);
     box(lamp,[.6,.08,.6],M.core,[0,.04,0]);cylinder(lamp,.04,1.5,M.steel,[0,.8,0],null,8);box(lamp,[.5,.12,.35],P.pale,[0,1.6,-.1],[.3,0,0]);
     studyTrace(diagnosis,'depot-diagnostics',[[.2,1,1.05],[1.3,.35,2.1],[4.8,.35,3.1],[5.6,1.55,3.2]],'stationary-diagnostic-link');
@@ -566,15 +596,14 @@ export function buildOperationsView(id, api) {
   }
 
   if(id==='depot-testing') {
-    foundation(root,[35,.18,12]);
-    const stationary=alt('stationary');track(stationary,19,[0,.1,0]);
+    const stationary=alt('stationary');foundation(stationary,[22,.18,9]);track(stationary,19,[0,.1,0]);
     const fixture=part(stationary,'depot-functional-checks');fixture.userData.explorationAssembly='depot-functional-checks';
     const train=vehicle(fixture,[0,.1,0],.95);train.name='functional-test-stationary-vehicle';
     plantCabinet(fixture,'depot-functional-checks',[6.8,.1,2.7],[1.3,2,.9]);
     studyTrace(fixture,'depot-functional-checks',[[1.2,1.4,1.05],[2.3,.35,2.2],[5,.35,2.7],[6.8,1.5,3.2]],'functional-test-measurement');
     infoBoard(stationary,'depot-maintenance-release',[10,.1,2.7]);
     walkway(stationary,[0,.2,2.1],10);
-    const movement=alt('movement');
+    const movement=alt('movement');foundation(movement,[35,.18,10]);
     const road=part(movement,'depot-test-track');road.userData.explorationAssembly='depot-test-track';
     track(road,32,[0,.1,0]);
     for(const x of [-16,16]){
@@ -591,118 +620,9 @@ export function buildOperationsView(id, api) {
     animations.push(state=>{moveVehicle(moving,-7*Math.cos(studyPhase(state)*Math.PI*2),-7);});
   }
 
-  if(id==='depot-overview') {
-    const site=part(root,'depot-layout');
-    for(const [w,d,x,z] of [[40,23.75,0,-2.625],[18,5.5,-11,12],[4,5.5,18,12],[40,1.75,0,15.625]])
-      foundation(site,[w,.61,d],[x,-.195,z]);
-    const trackApron=box(site,[20,.031,14.2],F.gravel,[8,.126,.9]);trackApron.renderOrder=-96;
-    for(const [w,d,x,z] of [[22, .40,6.2,9.05],[22,.40,6.2,14.95],[1.8,5.5,-3,12],[1.2,5.5,16.62,12]])
-      box(site,[w,.034,d],F.concrete,[x,.126,z]).renderOrder=-96;
-    for(const z of [9.27,14.35])for(let x=-3.7;x<17;x+=2)
-      box(site,[1.24,.009,.038],F.paint,[x,.155,z]);
-    F.road(site,0,9.0,36,1.0);
-    for(const [x,z] of [[-17,10],[-6,8],[5,8],[16,8],[18,14]])F.yardMast(site,x,z);
-    const mainline=part(site,'depot-network-boundary');
-    for(const z of [-12,-9.5])track(mainline,39,[0,.13,z]);
-    railBranch(site,[[-18,.13,-9.5],[-15,.13,-8.5],[-11,.13,-5],[18,.13,-5]],'depot-reception');
-    boundary(site,-14.5,-6.9,4.5);
-    const throat=part(site,'depot-throat');
-    for(const [n,z]of [-.8,2.6,6].entries()) {
-      railBranch(throat,[[-11+n*2,.13,-5],[-8+n*2,.13,-3],[3,.13,z],[4,.13,z]],'depot-yard-points');
-      const road=part(site,'depot-stabling');track(road,14,[11,.13,z]);stabledSet(road,10.8,z);buffer(road,[18,.13,z]);
-    }
-    const reception=part(site,'depot-reception');vehicle(reception,[-4,.13,-5],.64);
-    const hall=part(site,'depot-maintenance-road',[7,.13,12]);
-    const hallRoof=F.serviceHall(hall,18,5.5,4.65,[0]);
-    shell(hallRoof);explode(hallRoof,[0,2,0]);
-    railBranch(site,[[-11,.13,-5],[-10,.13,2],[-7,.13,11],[-5,.13,12],[-2,.13,12]],'depot-throat');
-    track(hall,18,[0,0,0],{sleeperGap:[-8,8]});vehicle(hall,[1,0,0],.72);
-    const wash=shed(site,'depot-wash-plant',[-12,.13,7],5,4,3.4);
-    track(wash,6);for(const x of [-1.5,1.5])for(const z of [-1.3,1.3])cylinder(wash,.23,2.4,P.brush,[x,1.5,z],null,12);
-    railBranch(site,[[-11,.13,-5],[-15,.13,-1],[-17,.13,6],[-15,.13,7]],'depot-throat');
-    const store=shed(site,'depot-stores',[-10,.13,13],6,4,3.2);shelves(store,[0,0,0]);
-    const planning=shed(site,'depot-work-planning',[-2,.13,1.4],4,3.3,2.7);screen(planning,1.1,.7,[0,1.4,0]);box(planning,[2,.12,.8],P.pale,[0,.9,.1]);
-    plantCabinet(site,'depot-facility-power',[18,.13,11],[1.3,2.4,1.7]);
-    infoBoard(site,'depot-controller',[-17,.2,-2.4],'track');
-    signal(site,[-9,.2,-6.5]);
-    walkway(site,[7,.2,8.4],19,'depot-layout');
-    const emphasis=group(site,'stabling-emphasis');
-    for(const z of [-.8,2.6,6])box(emphasis,[14,.03,2.35],new THREE.MeshBasicMaterial({color:C.service,transparent:true,opacity:.12,depthWrite:false}),[11,.26,z]);
-    animations.push(state=>{emphasis.visible=chosen(state)==='night';});
-    path(site,[[-17,1.4,-2.4],[-10,1.4,-5],[0,1.4,-5]],C.signal);
-  }
-  if(id==='depot-yard') {
-    const site=part(root,'depot-throat');foundation(site,[31,.58,21],[0,-.20,-.5]);
-    const apron=box(site,[30,.035,15.8],F.gravel,[0,.09,-.45]);apron.renderOrder=-96;
-    F.road(site,0,8.5,29,1.0);
-    box(site,[29,.03,1.68],F.concrete,[0,.094,7.6]).renderOrder=-97;
-    for(const z of [-7.9,-6.9])box(site,[29,.025,.16],F.concrete,[0,.108,z]).renderOrder=-95;
-    const hall=part(site,'depot-maintenance-road',[3,.10,-14.25]);
-    hall.name='yard-through-shed';
-    shell(F.serviceHall(hall,19,6.65,4.95,[-1.51,1.51]));
-    // The apron stops at the portals. The recessed work surfaces inside
-    // are not filled by a second site-wide floor mesh.
-    for(const [cx,w] of [[-12.45,11.9],[14.4,3.8]]){
-      box(site,[w,.56,6.65],F.gravel,[cx,-.194,-14.25]).renderOrder=-97;
-    }
-    for(const z of [-1.51,1.51])
-      track(hall,31.8,[-5.15,0,z],{sleeperGap:[-3.35,13.65]});
-    const shedTrain=vehicle(hall,[-14.1,0,1.51],.66);
-    shedTrain.name='hall-arrival-vehicle';
-
-    for(const x of [-10,0,11])F.yardMast(site,x,8.0);
-    track(site,31,[0,.1,-7.6]);
-    railBranch(site,[[-14,.1,-7.6],[-11,.1,-7],[-6,.1,-4.2],[14,.1,-4.2]],'depot-reception');
-    boundary(site,-10,-5.8,5);
-    const yard=part(site,'depot-stabling');
-    const blades=[];
-    for(const [i,z]of [-.8,2.5,5.8].entries()) {
-      railBranch(site,[[-7+i*2,.1,-4.2],[-4+i*2,.1,-2],[0,.1,z],[1,.1,z]]);
-      track(yard,13,[7.5,.1,z]);buffer(yard,[14,.1,z]);
-      const machine=part(site,'depot-yard-points',[-5+i*2,.1,-3.2]);
-      box(machine,[.72,.24,.55],F.seam,[0,.11,0]);
-      box(machine,[.76,.055,.59],F.zinc,[0,.26,0]);
-      for(const x of [-.27,.27])for(const z of [-.2,.2])cylinder(machine,.022,.022,M.steel,[x,.297,z],null,8);
-      // Model the linkage between sleepers, below the rail heads.
-      pipe(machine,[[0,.095,0],[0,.095,-1.49],[0,.095,-2.32]],M.steel,.022);
-      const switchEnd=part(site,'depot-yard-points',[-7+i*2,.1,-4.2]);
-      for(const side of [-1,1]){
-        const blade=group(switchEnd,'yard-switch-blade',[.08,.29,side*.51]);
-        box(blade,[1.65,.07,.06],M.aluminum,[.825,0,0]);blade.userData.roadIndex=i;blades.push(blade);
-      }
-      walkway(site,[7.3,.17,z+1.3],13,'depot-stabling');
-    }
-    vehicle(yard,[6,.1,5.8],.75);
-    infoBoard(site,'depot-controller',[-10,.2,3.2],'track');
-    signal(site,[-8,.15,-5.4]);signal(site,[-1,.15,.5]);
-    const arrival=alt('reception');
-    const incoming=part(arrival,'depot-reception');
-    const arriving=vehicle(incoming,[-2,.1,-4.2],.75);arriving.name='yard-reception-vehicle';
-    const departure=alt('dispatch');
-    const outbound=part(departure,'depot-dispatch');
-    const leaving=vehicle(outbound,[9,.1,-.8],.75);leaving.name='yard-dispatch-vehicle';
-    infoBoard(departure,'depot-dispatch',[10,.2,.7],'rows');
-    const handover=alt('handover');
-    const work=part(handover,'depot-work-handover');work.userData.explorationAssembly='depot-work-handover';
-    const assigned=vehicle(work,[6,.1,2.5],.75);assigned.name='handover-stationary-vehicle';
-    infoBoard(work,'depot-work-handover',[11.5,.2,3.9],'rows');
-    const workBoundary=group(work,'separate-work-road-boundary',[1.8,.1,2.5]);workBoundary.rotation.y=Math.PI/2;
-    zoneFence(workBoundary,'depot-personnel-protection',[0,.15,0],2.8);
-    path(handover,[[-10,1.6,3.2],[-4,2,7.5],[8,2,7.5],[11.5,1.6,3.9]],C.signal);
-    animations.push(state=>{
-      const destination=chosen(state)==='handover'?1:chosen(state)==='dispatch'?0:-1;
-      blades.forEach(blade=>blade.rotation.y=blade.userData.roadIndex===destination?-.32:0);
-      // Cars only animate on separate clear straight segments. The arrows, not
-      // the animated cars, show the connection through the yard throat.
-      const time=studyPhase(state);
-      const f=Math.max(0,Math.min(1,(time-.08)/.70)), travel=f*f*(3-2*f);
-      const workshopTime=Math.max(0,Math.min(1,time/.83));
-      moveVehicle(shedTrain,chosen(state)==='hall-arrival'?-14.1+14.6*(workshopTime**2*(3-2*workshopTime)):.50,-14.1);
-      moveVehicle(arriving,-2+7*travel,-2);
-      moveVehicle(leaving,9-3*travel,9);
-    });
-    path(arrival,[[-14,.8,-7.6],[-10,.8,-6],[-6,.8,-4.2],[5,.8,-4.2]],C.service);
-    path(departure,[[8,.8,-.8],[1,.8,-.8],[-5,.8,-3.3],[-9,.8,-5.5],[-14,.8,-7.6]],C.signal);
+  if(id==='depot-overview'||id==='depot-yard'){
+    buildDepotSite(api,{id,root,F,P,animations,chosen,vehicle,moveVehicle,studyPhase,
+      infoBoard,stabledSet,walkway,buffer,signal,zoneFence,explode,alt,plantCabinet});
   }
   if(id==='depot-train-fit'){
     const sources=['N-OMC-FIT','N-OMC-FRAME'];
@@ -710,13 +630,14 @@ export function buildOperationsView(id, api) {
     // staging motion and near building datum. Only the far end changes.
     const base=group(root,'train-fit-fixed-datum');
     for(const name of ['short','long']){
-      const longer=name==='long',v=alt(name), far=longer?8.5:5.45, west=-8.2, span=far-west, cx=(far+west)/2;
+      const stopPose=fitGeometry(name,1),{near,innerFar,far,west}=stopPose;
+      const longer=name==='long',v=alt(name), span=far-west, cx=(far+west)/2;
       const hall=E.inspect(part(v,'depot-train-fit'),'Inspection shed and pit',{sources});
       hall.userData.explorationAssembly='depot-train-fit';
       const plinth=(p,n,size,xyz,material=F.concrete)=>{
         const m=box(p,size,material,xyz);m.name=n;m.renderOrder=-104;return m;
       };
-      const tracks=[-2.05,2.05], pitHalf=.80, near=-6.4, innerFar=longer?7.75:4.85;
+      const tracks=[-2.05,2.05], pitHalf=.80;
       const cut=[[-5.1,tracks[0]-pitHalf],[tracks[0]+pitHalf,tracks[1]-pitHalf],[tracks[1]+pitHalf,5.1]];
       for(const [a,b]of cut)plinth(hall,'fit-concrete-walkway',[span,.94,b-a],[cx,-.34,(a+b)/2]);
       plinth(hall,'fit-exit-apron',[1.18,.14,10.18],[far+.59,.022,0]);
@@ -730,10 +651,10 @@ export function buildOperationsView(id, api) {
         const tr=track(hall,span+9.2,[cx-3.6,.075,z],{sleeperGap:[near-(cx-3.6),innerFar-(cx-3.6)]});
         tr.name='fit-continuous-rails';
         for(const side of [-1,1]){
-          plinth(pit,'fit-rail-bearing-shoulder',[innerFar-near,.72,.33],[(near+innerFar)/2,-.17,side*.718],F.concrete);
+          plinth(pit,'fit-rail-bearing-shoulder',[innerFar-near,1.0425,.29],[(near+innerFar)/2,-.33375,side*.655],F.concrete);
           box(pit,[innerFar-near,.024,.14],F.amber,[(near+innerFar)/2,.145,side*.89]);
-          box(pit,[innerFar-near,.045,.055],F.zinc,[(near+innerFar)/2,-.32,side*.788]);
-          for(let x=near+.36;x<innerFar-.14;x+=.94)box(pit,[.52,.047,.044],P.pale,[x,-.40,side*.79]);
+          box(pit,[innerFar-near,.045,.055],F.zinc,[(near+innerFar)/2,-.32,side*.484]);
+          for(let x=near+.36;x<innerFar-.14;x+=.94)box(pit,[.52,.047,.044],P.pale,[x,-.40,side*.483]);
         }
       }
       const exterior=group(hall,'fit-distant-cladding',[cx,0,0]);F.inspectionExterior(exterior,span,10.2,5.34);
@@ -773,16 +694,26 @@ export function buildOperationsView(id, api) {
       for(const x of [near,innerFar]){
         for(const side of [-1,1])box(dimension,[.10,.019,.42],crane,[x,.17,tracks[0]+side*1.49]);
       }
-      const rear=box(dimension,[.14,.065,.55],new THREE.MeshBasicMaterial({color:0x2378b3}),[0,1.74,tracks[0]+1.27]);rear.name='fit-rear-axle-witness';
-      const lead=box(dimension,[.14,.065,.55],new THREE.MeshBasicMaterial({color:longer?0x2378b3:0xeb8c24}),[0,1.74,tracks[0]+1.27]);lead.name='fit-lead-axle-witness';
+      const rear=box(dimension,[.18,.06,1.98],new THREE.MeshBasicMaterial({color:0x2378b3}),[0,1.74,tracks[0]+.27]);rear.name='fit-rear-axle-witness';
+      const lead=box(dimension,[.18,.06,1.98],new THREE.MeshBasicMaterial({color:longer?0x2378b3:0xeb8c24}),[0,1.74,tracks[0]+.27]);lead.name='fit-lead-axle-witness';
+      // Project axle positions onto the roof. The dimension stays inside
+      // the portal jamb, with a longer crossbar marking the pit limit.
+      const stop=stopPose.axles.at(-1);
+      const lineZ=tracks[0]+1.2;
+      box(dimension,[Math.abs(innerFar-stop),.05,.14],lead.material,[(innerFar+stop)/2,1.74,lineZ]).name='fit-axle-to-pit-limit';
+      box(dimension,[.12,.06,.79],lead.material,[innerFar,1.74,lineZ-.22]).name='fit-pit-end-witness';
+      box(dimension,[.055,1.56,.055],lead.material,[innerFar,.96,lineZ]);
+      for(const witness of [rear,lead]){
+        box(dimension,[.035,1.56,.035],witness.material,[witness===rear?stopPose.axles[0]:stop,.96,lineZ]).name='fit-witness-extension';
+      }
+      dimension.traverse(n=>{if(n.isMesh)n.renderOrder=10;});
       // Two paired car bodies retain the same length and same wheel poses.
       animations.push(state=>{
-        const u=Math.max(0,Math.min(1,(studyPhase(state)-.1)/.74));
-        const x=-7+8.3*u*u*(3-2*u);
-        moveVehicle(train,x,-7);
-        lead.position.x=x+2.86+3.73*.51;
-        rear.position.x=x-2.86-3.73*.51;
-        dimension.visible=u>=.9999;
+        const pose=fitGeometry(name,studyPhase(state));
+        moveVehicle(train,pose.x,-7);
+        lead.position.x=pose.axles.at(-1);
+        rear.position.x=pose.axles[0];
+        dimension.visible=pose.stopped;
       });
       hall.userData.functionalPaths=[{id:'fit-envelope',label:'Pit coverage, not just roof length',description:'Compare the nose and rear with the building ends, and place every axle over the pit when the train stops.',steps:[{label:'Pit',nodeName:openings[0].name},{label:'Hall structure',nodeName:structure.name}],sources}];
     }
@@ -790,31 +721,35 @@ export function buildOperationsView(id, api) {
   }
   if(id==='depot-maintenance') {
     root.position.y=1.3;
-    const hall=shed(root,'depot-maintenance-road',[0,0,0],21,12,5.6,{floor:false});
+    const hall=shed(root,'depot-maintenance-road',[0,0,0],21,12,5.6,{floor:false,through:true});
     roofAccess(hall);
     plantCabinet(hall,'depot-energy-isolation',[-8,0,-4.4],[1.1,1.7,.7]);
     infoBoard(hall,'depot-personnel-protection',[-8,0,4.4]);
-    for(const z of [-5.4,5.4])box(hall,[20,.045,.08],M.yellow,[0,.16,z]);
+    box(hall,[20,.012,.08],M.yellow,[0,.086,-5.4]);
     const inspection=alt('inspection');
     serviceFloor(inspection,{width:12,depth:1.6});
     const pit=part(inspection,'depot-inspection-pit');
-    foundation(pit,[12,.14,1.24],[0,-1.1,0]);
+    foundation(pit,[12,.14,1.6],[0,-1.1,0]);
     for(const z of [-.74,.74]) {
-      box(pit,[12,1.05,.13],P.floor,[0,-.55,z]);
-      pipe(pit,[[-5.6,-.35,z*.8],[5.6,-.35,z*.8]],P.water,.025);
-      for(const x of [-4,-1,2,5])box(pit,[.5,.08,.03],P.pale,[x,-.35,z*.87]);
+      box(pit,[12,1.1425,.28],P.floor,[0,-.45875,Math.sign(z)*.66]).name='inspection-rail-bearing';
+      box(pit,[12,.02,.06],F.amber,[0,.1,Math.sign(z)*.87]);
+      pipe(pit,[[-5.6,-.35,z*.66],[5.6,-.35,z*.66]],P.water,.025);
+      for(const x of [-4,-1,2,5])box(pit,[.5,.08,.03],P.pale,[x,-.35,z*.69]);
     }
-    for(const side of [-1,1])for(let step=0;step<5;step++)box(pit,[.27,.12,.9],P.pale,[side*(5.65-step*.23),-.98+step*.22,0]);
-    track(pit,13,[0,0,0],{sleeperGap:[-6,6]});
+    for(const side of [-1,1])for(let step=0;step<5;step++){
+      const h=(5-step)*1.11/6;
+      box(pit,[.245,h,.9],P.pale,[side*(6-(step+.5)*.245),-1.03+h/2,0]).name='inspection-pit-tread';
+    }
+    track(pit,24,[0,0,0],{sleeperGap:[-6,6]});
     vehicle(inspection,[0,0,0],.95);
-    const tools=part(inspection,'depot-maintenance-road',[6.6,.1,2.2]);
+    const tools=part(inspection,'depot-maintenance-road',[6.6,.1,3.85]);
     box(tools,[1,.9,.7],P.red,[0,.45,0]);for(const y of [.2,.4,.6])box(tools,[.7,.035,.035],M.steel,[0,y,.37]);
     const lifting=alt('lifting');
     const removedBogieX=-3.1*.95;
     // The front section is removed so the learner can see the lowered bogie
     // and transverse carrier. This is a section through the facility floor.
     serviceFloor(lifting,{x:removedBogieX,z:2.225,width:4.3,depth:7.55});
-    track(lifting,13,[0,0,0],{sleeperGap:[removedBogieX-2.15,removedBogieX+2.15],railGap:[removedBogieX-2.15,removedBogieX+2.15]});
+    track(lifting,24,[0,0,0],{sleeperGap:[removedBogieX-2.15,removedBogieX+2.15],railGap:[removedBogieX-2.15,removedBogieX+2.15]});
     const supported=vehicle(lifting,[0,0,0],.95,{omitBogieAt:-3.1});
     supported.name='supported-vehicle-one-bogie-removed';supported.userData.removedBogieX=removedBogieX;
     const supports=part(lifting,'depot-bogie-drop');
@@ -827,10 +762,11 @@ export function buildOperationsView(id, api) {
     }
     const aperture=part(lifting,'depot-bogie-drop',[removedBogieX,0,0]);
     aperture.name='aligned-bogie-drop-aperture';aperture.userData.vehicleBogieX=removedBogieX;
-    foundation(aperture,[4.3,.12,7.5],[0,-1.13,2.2]);
+    foundation(aperture,[4.3,.12,7.55],[0,-1.13,2.225]);
     const guides=group(aperture,'transverse-bogie-transfer-guides');
     for(const x of [-1.7,1.7]){const rail=box(guides,[.1,.08,7.1],M.steel,[x,-.98,2.2]);rail.name='bogie-transfer-guide-rail';}
     for(const z of [-1.25,0,1.5,3,4.5,5.6]){const tie=box(guides,[3.8,.08,.16],P.floor,[0,-1.05,z]);tie.name='bogie-transfer-guide-support';}
+    const wheelMarks=[];
     const carrier=group(aperture,'bogie-drop-transfer-carrier',[0,-.86,0]);
     const carrierFrame=foundation(carrier,[3.1,.06,2.65],[0,-.095,0]);carrierFrame.name='bogie-carrier-base-frame';
     for(const z of [-1.1,1.1]){
@@ -841,6 +777,8 @@ export function buildOperationsView(id, api) {
       box(carrier,[.17,.13,.17],M.core,[x,-.005,z]);
       const wheel=cylinder(carrier,.12,.1,M.steel,[x,.04,z],[0,0,Math.PI/2],10);
       wheel.name='bogie-carrier-wheel';wheel.userData.wheelRadius=.12;
+      const mark=group(carrier,'bogie-carrier-wheel-mark',[x+Math.sign(x)*.053,.04,z]);
+      box(mark,[.012,.018,.18],P.yellow);wheelMarks.push(mark);
     }
     const deck=group(carrier,'bogie-drop-lift-deck',[0,.61,0]);
     const deckSlab=foundation(deck,[3.1,.13,2.65]);deckSlab.name='bogie-drop-deck-slab';
@@ -865,10 +803,12 @@ export function buildOperationsView(id, api) {
       deck.position.y=.61-.39*loweredFraction;
       if(t>1&&t<=4)carrier.position.z=(t-1)*1.4;
       else if(t>4&&t<=5)carrier.position.z=4.2;
+      for(const mark of wheelMarks)mark.rotation.x=carrier.position.z/.12;
       const extension=deck.position.y-.22;
       for(const {middle,inner}of liftStages){middle.position.y=.045+extension/2;inner.position.y=.045+extension;}
     });
-    const jacks=alt('jacks');foundation(jacks,[21,.18,12]);track(jacks,13,[0,0,0]);
+    const jacks=alt('jacks');foundation(jacks,[21,.18,12]);track(jacks,24,[0,0,0]);
+    box(jacks,[20,.012,.08],M.yellow,[0,.096,5.4]);
     const raised=vehicle(jacks,[0,0,0],.95);raised.name='raised-body-with-bogies-at-rail-level';
     const liftedBody=raised.children.find(n=>n.userData.component==='carbody'),saddles=[];
     const bodyBottom=raised.position.y+.76*.95,saddleStart=bodyBottom-.11;
@@ -877,19 +817,23 @@ export function buildOperationsView(id, api) {
       const phase=Math.max(0,Math.min(1,Number(state.phase||0)/5)),lift=1.8*phase*phase*(3-2*phase);
       liftedBody.position.y=lift/.95;for(const saddle of saddles)saddle.position.y=saddleStart+lift;
     });
-    infoBoard(jacks,'depot-lifting-jacks',[7,.1,2.5]);
-    const lathe=alt('wheel-lathe');serviceFloor(lathe,{x:-3,width:3.8,depth:3.3});
-    track(lathe,13,[0,0,0],{sleeperGap:[-4.9,-1.1],railGap:[-3.9635,-3.1235]});workshopLathe(lathe,vehicle(lathe,[0,0,0],.95));
+    infoBoard(jacks,'depot-lifting-jacks',[7,.1,3.85]);
+    const lathe=alt('wheel-lathe');// Cut a viewing section towards the camera to expose the machine below rail.
+    serviceFloor(lathe,{x:-3,z:2.175,width:3.8,depth:7.65});
+    foundation(lathe,[3.8,.10,7.65],[-3,-1.19,2.175]).name='lathe-pit-base';
+    track(lathe,24,[0,0,0],{sleeperGap:[-4.9,-1.1],railGap:[-4.0835,-3.0035]});workshopLathe(lathe,vehicle(lathe,[0,0,0],.95));
   }
   if(id==='depot-workshop') {
     root.position.y=1.3;
-    shed(root,'depot-bogie-workshop',[0,0,0],21,12,5.9,{floor:false});
+    shed(root,'depot-bogie-workshop',[0,0,0],21,12,5.9,{floor:false,through:true});
     overheadHandling(root);
     trolley(root,[7,.1,3.6]);
     const shopContext=[...root.children];
     animations.push(state=>shopContext.forEach(node=>node.visible=!['cartridge','u2000'].includes(state.variant)));
-    const lathe=alt('lathe');serviceFloor(lathe,{x:-3,width:3.8,depth:3.3});
-    track(lathe,15,[0,0,0],{sleeperGap:[-4.9,-1.1],railGap:[-3.9635,-3.1235]});workshopLathe(lathe,vehicle(lathe,[0,0,0],.95));
+    const lathe=alt('lathe');// Cut a viewing section towards the camera to expose the machine below rail.
+    serviceFloor(lathe,{x:-3,z:2.175,width:3.8,depth:7.65});
+    foundation(lathe,[3.8,.10,7.65],[-3,-1.19,2.175]).name='lathe-pit-base';
+    track(lathe,24,[0,0,0],{sleeperGap:[-4.9,-1.1],railGap:[-4.0835,-3.0035]});workshopLathe(lathe,vehicle(lathe,[0,0,0],.95));
     const reference=alt('u2000');
     const latheReferencePose=buildLatheReference(reference,api,E);
     animations.push(state=>{if(state.variant==='u2000')latheReferencePose(studyPhase(state));});
@@ -897,7 +841,10 @@ export function buildOperationsView(id, api) {
     supportedWheelset(removed);
     const gauge=part(removed,'depot-wheelset',[1.4,.1,1.15]);
     box(gauge,[.6,.1,.8],M.core,[0,.06,0]);box(gauge,[.12,1.8,.15],P.blue,[0,.95,0]);
-    box(gauge,[1,.12,.15],M.steel,[-.45,1.8,0]);box(gauge,[.18,.28,.2],P.red,[-.9,1.65,0]);
+    box(gauge,[1.48,.12,.15],M.steel,[-.68,2.18,0]);
+    box(gauge,[.12,.46,.15],P.blue,[0,1.98,0]);
+    box(gauge,[.18,.15,.2],P.red,[-1.4,2.045,0]);
+    cylinder(gauge,.036,.04,M.steel,[-1.4,1.97,0],null,12).name='wheelset-tread-contact';
     infoBoard(removed,'depot-wheelset',[3.5,.1,2.7]);
     const cartridge=alt('cartridge');
     const spinCartridge=buildCartridgeAxle(cartridge,api,E);
@@ -920,8 +867,8 @@ export function buildOperationsView(id, api) {
     const stand=part(bogies,'depot-bogie-workshop',[-2,.1,0]);
     box(stand,[3.3,.18,2.4],P.blue,[0,.9,0]);
     for(const x of [-1.2,1.2])for(const z of [-.85,.85])box(stand,[.18,.9,.18],M.steel,[x,.45,z]);
-    bogieAssembly(stand,[0,1,0]);
-    const spare=part(bogies,'depot-bogie-workshop',[4,.1,-2.3]);bogieAssembly(spare);box(spare,[2.8,.1,2],P.floor,[0,.05,0]);
+    bogieAssembly(stand,[0,1.01,0]);
+    const spare=part(bogies,'depot-bogie-workshop',[4,.1,-2.3]);bogieAssembly(spare,[0,.12,0]);box(spare,[2.8,.1,2],P.floor,[0,.05,0]);
     const bench=part(bogies,'depot-bogie-workshop',[-5,.1,3.4]);
     box(bench,[3,.13,1.3],P.pale,[0,1.1,0]);for(const x of [-1.25,1.25])box(bench,[.1,1.1,1],M.core,[x,.55,0]);
     cylinder(bench,.24,.45,M.steel,[.7,1.41,0],[Math.PI/2,0,0],14);box(bench,[.55,.28,.5],P.red,[-.7,1.3,0]);
@@ -938,10 +885,14 @@ export function buildOperationsView(id, api) {
     }
     const fixed=part(drive,'depot-wash-plant');
     for(const x of [-3,3]){
-      for(const z of [-1.55,1.55])box(fixed,[.14,3.6,.14],P.blue,[x,1.8,z]);
-      box(fixed,[.18,.18,3.3],P.blue,[x,3.6,0]);
+      for(const z of [-1.72,1.72])box(fixed,[.14,3.6,.14],P.blue,[x,1.8,z]);
+      box(fixed,[.18,.18,3.6],P.blue,[x,3.6,0]);
     }
-    const fixedBrushes=[];for(const x of [-2.7,2.7])for(const z of [-1.3,1.3])fixedBrushes.push(brushUnit(fixed,x,z));
+    const fixedBrushes=[];for(const x of [-2.7,2.7])for(const z of [-1.3,1.3]){
+      fixedBrushes.push(brushUnit(fixed,x,z));
+      cylinder(fixed,.075,.49,M.steel,[x,3.35,z],null,12).name='wash-brush-drive-shaft';
+      box(fixed,[.46,.16,.22],F.zinc,[x+Math.sign(x)*.15,3.6,z]);
+    }
     const entry=-9.25,exit=8.1;
     const movingTrain=vehicle(drive,[entry,.12,0],.86);movingTrain.name='drive-through-moving-train';
     const still=vehicle(mobile,[0,.12,0],.86);still.name='gantry-stationary-train';
@@ -956,15 +907,16 @@ export function buildOperationsView(id, api) {
       const head=group(side,'wash-side-brush-support',[0,0,-face*.54]);
       const brush=brushUnit(head,0,0,2.54);mobileBrushes.push(brush);
       cylinder(head,.075,.32,M.steel,[0,3.04,0],null,12).name='wash-brush-drive-shaft';
-      pipe(side,[[.15,.67,face*.12],[.15,2.65,face*.12],[.22,3.08,-face*.43],[.22,.47,-face*.43]],M.steel,.027).m.name='wash-nozzle-manifold';
+      pipe(side,[[.15,.67,face*.12],[.15,2.65,face*.12],[.46,3.08,-face*.43],[.46,.47,-face*.43]],M.steel,.027).m.name='wash-nozzle-manifold';
       for(const y of [.68,1.22,1.76,2.30,2.84]){
-        cylinder(side,.033,.095,F.zinc,[.22,y,-face*.46],[Math.PI/2,0,0],10).name='wash-spray-nozzle';
+        cylinder(side,.033,.095,F.zinc,[.46,y,-face*.46],[Math.PI/2,0,0],10).name='wash-spray-nozzle';
       }
       for(const x of [-.35,.35]){
         const wheel=group(side,'gantry-running-wheel',[x,.355,0]);
         cylinder(wheel,.14,.1,M.steel,[0,0,0],[Math.PI/2,0,0],14);
         box(wheel,[.20,.018,.012],M.copper,[0,0,face*.06]);gantryWheels.push(wheel);
       }
+      box(washRails,[14,.025,.24],F.seam,[0,.1125,z]);
       box(washRails,[14,.09,.075],M.steel,[0,.17,z]).name='wash-equipment-running-rail';
     }
     const fixedCopy=part(recoveryView,'depot-wash-plant');
@@ -977,6 +929,9 @@ export function buildOperationsView(id, api) {
     for(const x of [-.75,.65]){cylinder(pump,.24,.55,P.blue,[x,.5,0],[0,0,Math.PI/2],14);box(pump,[.5,.16,.6],M.steel,[x,.23,0]);}
     plantCabinet(pump,'depot-wash-pump',[1.1,.2,.5],[.55,1.1,.45]);
     const tanks=[];for(const x of [-2,0,2])tanks.push(waterTank(root,[x+5,.2,4.4]));
+    box(root,[6,.1,2],P.floor,[5,.15,4.4]);
+    box(pump,[2.8,.125,1.5],P.floor,[0,-.0375,0]);
+    for(const x of [3,5])pipe(root,[[x,1.4,4.4],[x+2,1.4,4.4]],P.water,.08).m.name='wash-intertank-main';
     const drain=part(root,'depot-drainage',[0,.12,2.65]);box(drain,[15,.17,.7],P.dark);
     for(let x=-7.2;x<7.3;x+=.35)box(drain,[.055,.035,.63],M.steel,[x,.1,0]);
     // Runoff starts at the collection channel. The recovered-water main
@@ -985,7 +940,7 @@ export function buildOperationsView(id, api) {
     pipe(root,[[0,.19,2.65],[3,.22,4.4],[3,1.4,4.4]],P.water,.08);
     tube(root,reuse,.075,P.water,{segments:40,straight:true}).m.name='wash-reuse-main';
     tube(spray,[[6,.65,-3.8],[-4.2,.65,-3.8],[-4.2,.65,-2]],.07,P.water,{segments:16,straight:true});
-    const fresh=part(root,'depot-wash-pump',[9,.2,-5.7]);box(fresh,[1.1,.08,1.1],P.floor);pipe(fresh,[[0,0,0],[0,1.1,0],[-3,1.1,1.9]],M.steel,.055);
+    const fresh=part(root,'depot-wash-pump',[9,.2,-5.7]);box(fresh,[1.1,.08,1.1],P.floor);pipe(fresh,[[0,0,0],[0,1.1,0],[-1.5,1.1,1.9],[-1.5,.45,1.9]],M.steel,.055);
     const residual=part(root,'depot-drainage',[7,.25,4.4]);pipe(residual,[[0,.3,0],[3,.3,0],[3,-.25,1.9]],P.red,.06);
     animations.push(state=>{
       const phase=studyPhase(state),travel=(1-Math.cos(phase*Math.PI*2))/2;
@@ -1007,18 +962,21 @@ export function buildOperationsView(id, api) {
     box(electrical,[4,.13,.65],M.core,[.9,2.9,0]);
     for(const x of [-.3,.3,1.5,2.1])pipe(electrical,[[x,2.6,0],[x,3.4,0],[x,3.4,2.2]],M.copper,.035);
     const air=part(root,'depot-compressed-air',[.7,.15,-2]);
+    box(air,[4.8,.15,1.5],F.seam,[1.65,.025,0]);
     cylinder(air,.65,2.5,P.blue,[0,1.35,0],null,16);cylinder(air,.68,.1,M.steel,[0,2.63,0],null,16);
     box(air,[1.5,1,1.1],P.dark,[2,.6,0]);cylinder(air,.24,.6,M.steel,[2,1.2,0],[0,0,Math.PI/2],12);
     box(air,[.7,1.2,.7],P.pale,[3.5,.7,0]);
     pipe(air,[[2,1.1,0],[1.2,1.4,0],[0,1.4,0],[0,2.9,0],[3.5,2.9,0],[3.5,1.4,0]],P.water,.06);
     pipe(air,[[3.5,1.4,0],[3.5,3.4,0],[3.5,3.4,6.2],[-7,3.4,6.2]],P.water,.055);
     const vent=part(root,'depot-ventilation',[-4,.15,3.4]);
+    for(const x of [-1.16,1.16])for(const z of [-.81,.81])box(vent,[.09,2.35,.09],F.zinc,[x,1.125,z]);
     box(vent,[2.5,.2,1.8],P.floor,[0,2.4,0]);box(vent,[.6,1,.6],M.steel,[0,3,0]);
     box(vent,[5,.6,.6],M.steel,[2.4,3.5,0]);
     const fan=cylinder(vent,.5,.35,P.dark,[5,3.5,0],[0,0,Math.PI/2],16);
     for(let i=0;i<4;i++)box(vent,[.05,.7,.13],M.steel,[5.2,3.5,0],[i*Math.PI/4,0,0]);
     const safety=part(root,'depot-fire-security',[-8,.15,4.6]);
     plantCabinet(safety,'depot-fire-security',[0,0,0],[.7,1.1,.35]);box(safety,[.11,3,.11],M.steel,[0,1.5,0]);
+    box(safety,[.55,.06,.07],M.steel,[.25,3,0]);
     cylinder(safety,.13,.07,P.pale,[.5,3,0],null,12);box(safety,[.42,.18,.2],P.dark,[-.25,2.8,0],[0,.35,0]);
     const drain=part(root,'depot-drainage',[2,.17,4.8]);box(drain,[12,.16,.8],P.dark);
     for(let x=-5.7;x<6;x+=.4)box(drain,[.06,.035,.7],M.steel,[x,.1,0]);
@@ -1080,11 +1038,11 @@ export function buildOperationsView(id, api) {
     animations.push(state=>{display.scale.setScalar(chosen(state)==='indication'?1.1:1);});
   }
   const roleLocations={
-    'depot-overview':[['depot-layout',[-9,.15,8],'depot-coordinator']],
-    'depot-yard':[['depot-shunter',[0,.15,5],'depot-coordinator']],
-    'depot-maintenance':[['depot-inspection-pit',[0,.2,4.7],'maintenance-work']],
-    'depot-workshop':[['depot-wheel-lathe',[-4,.15,4.2],'maintenance-work']],
-    'depot-components':[['depot-brake-rig',[-3,.15,3.7],'verification-team']],
+    'depot-overview':[['depot-layout',[-10.5,.15,9.6],'depot-coordinator']],
+    'depot-yard':[['depot-throat',[8,.15,4.3],'depot-coordinator']],
+    'depot-maintenance':[['depot-inspection-pit',[0,.07,4.7],'maintenance-work']],
+    'depot-workshop':[['depot-wheel-lathe',[4.7,.07,4.2],'maintenance-work']],
+    'depot-components':[['depot-brake-test',[-1.6,0,2.15],'verification-team']],
   };
   for(const [component,at,role]of roleLocations[id]||[]){
     const owner=buildingRoleParent(component);addRoleFigure(owner,api,at,{role});
