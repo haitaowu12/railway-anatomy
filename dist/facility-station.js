@@ -3,7 +3,7 @@
 const arrangements = {
   underground: { concourse: -3.55, platform: -8.1, roof: 2.8 },
   elevated: { concourse: 3.35, platform: 8.2, roof: 11.6 },
-  'at-grade': { concourse: 4.45, platform: 0.12, roof: 3.42 },
+  'at-grade': { concourse: 4.45, platform: 0, roof: 3.42 },
 };
 
 const material = {
@@ -23,8 +23,8 @@ const assets = {
   'lift-a': ['Primary platform lift', 'Guide rails constrain the moving cabin. The car doors move with it, while the landing doors stay at their respective floors.'],
   'lift-b': ['Alternate platform lift', 'This model gives the same platform a second lift by a different approach from the paid concourse.'],
   platform: ['Platform and tactile edge', 'The waiting area and tactile edge provide separate cues before the train threshold.'],
-  'train-door': ['Train doorway', 'Floor height, horizontal gap and any boarding aid determine whether the final transfer is usable. This generic train shows one compatible doorway.'],
-  staff: ['Staff room and support corridor', 'A staffed counter opens onto the concourse. A separate door leads to the crew room and controlled back-of-house passage.'],
+  'train-door': ['Train doorway', 'Floor height, horizontal gap and any boarding aid determine whether the final transfer is usable. This generic car illustrates a bridging plate at one doorway, with compatible levels assumed.'],
+  staff: ['Staff room and support corridor', 'A staffed counter opens onto the concourse. A separate door on the right leads to the rear gallery, crew room and plant access hatches.'],
   'building-services': ['Plant rooms and service routes', 'The air handler, feeder cabinets, ductwork and lighting represent separate systems with identifiable interfaces through the building.'],
   egress: ['Protected stair', 'A separate enclosed stair connects the platform with a dedicated external exit in the teaching layout.'],
 };
@@ -56,7 +56,7 @@ function buildStation(k) {
   };
   const frames = (parent, [x, y, z], w, h, d, color = material.frame) => {
     for (const u of [-w / 2, w / 2]) box(parent, [.075, h, d], [x + u, y + h / 2, z], color);
-    for (const v of [.045, h - .045]) box(parent, [w, .09, d], [x, y + v, z], color);
+    for (const v of [h - .045]) box(parent, [w, .09, d], [x, y + v, z], color);
   };
   function strip(parent, x0, x1, y, z0, z1, h, color, name) {
     return box(parent, [x1 - x0, h, z1 - z0], [(x0 + x1) / 2, y - h / 2, (z0 + z1) / 2], color, name);
@@ -174,10 +174,14 @@ function buildStation(k) {
   floor(deckBase, concourseLimits, c, [...liftOpenings, ...(c > p ? [escOpening, escapeOpening] : [])], material.terrazzo, detail ? 2.55 : 3.6);
   floor(platform, [-35.15, 9.85, -.52, 6.97], 0, liftOpenings.map(h => [h[0] - 12.95, h[1] - 12.95, h[2] - 2.15, h[3] - 2.15]).concat(p > c ? [escOpening, escapeOpening].map(h => [h[0] - 12.95, h[1] - 12.95, h[2] - 2.15, h[3] - 2.15]) : []), material.terrazzo, detail ? 3.35 : 4.0);
   floor(station, [-22.2, 22.8, -8.9, -5.96], p, [[-10.7, -8.2, -8.76, -6.45]], material.terrazzo, 4.05);
-  const pedestrianBridge = group(station, 'concourse crossing above the tracks');
+  const pedestrianBridge = group(station, c > p ? 'concourse crossing above the tracks' : 'concourse crossing under the tracks');
+  // Leave a passage around the eastern end of the escalator well so that
+  // passengers can reach the crossing on the paid side of the gates.
+  strip(pedestrianBridge, -6.60, -3.95, c, 1.38, 2.76, .25, material.terrazzo, 'crossing approach landing');
+  railings(pedestrianBridge, [-6.70, 1.4], [-4.02, 1.4], c);
   floor(pedestrianBridge, [-10.72, -6.6, -9.09, 3.07], c, [[-10.55, -8.15, -8.8, -6.35]], material.terrazzo, 1.7);
   for (const x of [-10.65, -6.7]) {
-    railings(pedestrianBridge, [x, -8.95], [x, 2.78], c);
+    railings(pedestrianBridge, [x, -8.95], [x, x < -8 ? 2.78 : 1.4], c);
     beam(pedestrianBridge, [x, c - .41, -9], [x, c - .41, 3.05], .25, .24, material.graphite);
   }
   // The far platform is visibly connected in this example. Its lift is a separate
@@ -214,8 +218,9 @@ function buildStation(k) {
   const nr = Math.ceil(Math.abs(c) / .175), entryRun = nr * .285;
   // The stationhouse starts on the street at the lip of the paved forecourt.
   strip(entry, -7.8, 2.0, 0, .02, 2.13, .22, material.terrazzo);
-  for (const x of [-5.25, -4.00, -2.75, -1.5, -.25, 1.0]) {
-    frames(entry, [x, .05, .85], 1.25, 2.67, .15);
+  for (const x of [-5.25, -4.00, -2.75, -1.5, -.5, 1.25]) {
+    if (x !== 1.25) frames(entry, [x, .05, .85], 1.25, 2.67, .15);
+    else box(entry,[.08,2.67,.15],[1.75,1.385,.85],material.frame,'opening jamb');
     if (x === -5.25 || x === -4) box(entry, [1.14, 2.52, .046], [x, 1.36, .85], material.glazing);
   }
   box(entry, [8.91, .40, .87], [-2.12, 2.88, .59], material.graphite);
@@ -236,7 +241,7 @@ function buildStation(k) {
     strip(station, -24.25, -16.72, 0, 5.98, 9.19, .24, material.terrazzo);
   } else {
     floor(station, [-24.05, -14.01, 5.9, 9.1], c, [[entryCarX - 1.02, entryCarX + 1.02, entryCarZ - 1.03, entryCarZ + 1.02]], material.terrazzo);
-    strip(station, -15.42, -13.99, 0, 6.2, 9.19, .24, material.terrazzo);
+    strip(station, -14.26, -13.99, 0, 6.2, 9.19, .24, material.terrazzo);
   }
   const stairStart = c < 0 ? -16.5 : -16.5 + entryRun;
   stairFlight(entryApproach, stairStart, entryLow, entryHigh, 5.62, 1.13, .285, .175);
@@ -254,7 +259,7 @@ function buildStation(k) {
       box(parent, [.105, total, .11], [x, total / 2, z], material.graphite, 'lift shaft column');
     }
     for (const y of [0, height, total - .09]) {
-      for (const z of [back, front]) box(parent, [2.05, .113, .10], [0, y + .05, z], material.frame);
+      for (const z of y===total-.09 ? [back,front] : [back]) box(parent, [2.05, .113, .10], [0, y + .05, z], material.frame);
       for (const x of [shaftLeft, shaftRight]) box(parent, [.11, .113, 1.92], [x, y + .05, 0], material.frame);
     }
     for (const y of [1.10, height + 1.10]) {
@@ -285,22 +290,33 @@ function buildStation(k) {
     for (const x of [-.74, .74]) box(cabin, [.07, 2.1, 1.65], [x, 1.04, -.08], material.glazing, 'cabin side');
     const carLeaves = [-1, 1].map(side => box(cabin, [.63, 1.99, .045], [side * .32, 1.005, .813], material.slate, 'moving car door leaf'));
     const isDeep = reveal || (moving && !neutral);
-    let motor, counterweight, cabinRope, weightRope;
+    let motor, counterweight, cabinRope, weightRope, sheave, diverter;
     if (isDeep) {
       for (const x of [-.84, .84]) {
         box(parent, [.058, total - .16, .12], [x, total / 2, -.43], material.steel, 'continuous cabin guide rail');
         box(cabin, [.167, .106, .171], [x, 1.94, -.43], material.yellow, 'cabin guide shoe');
         box(cabin, [.167, .106, .171], [x, .14, -.43], material.yellow, 'cabin guide shoe');
       }
-      box(parent, [.056, total - .13, .106], [1.20, total / 2, -.44], material.steel, 'counterweight guide');
-      counterweight = group(parent, 'moving counterweight', [1.12, 0, -.46]);
-      box(counterweight, [.278, .99, .51], [0, .61, 0], material.graphite, 'weight frame');
-      for (let i = 0; i < 5; i++) box(counterweight, [.31, .129, .52], [0, .29 + i * .157, 0], material.steel, 'counterweight plate');
-      cylinder(parent, .235, .29, [.12, machineY, -.49], material.dark, 'z', 'traction sheave');
+      for (const z of [-.77,-.15]) box(parent, [.058, total - .13, .073], [1.04, total / 2, z], material.steel, 'counterweight guide');
+      counterweight = group(parent, 'moving counterweight', [1.04, 0, -.46]);
+      box(counterweight, [.214, .99, .56], [0, .61, 0], material.graphite, 'weight frame');
+      for (let i = 0; i < 5; i++) box(counterweight, [.235, .129, .52], [0, .29 + i * .157, 0], material.steel, 'counterweight plate');
+      // The illustrated single-fall rope stays tangent to the two pulleys.
+      // The index bars rotate with the rim, while the motor housing stays fixed.
+      const pulley = (x, name) => {
+        const wheel = group(parent, name, [x, machineY, -.46]);
+        cylinder(wheel, .20, .18, [0,0,0], material.graphite, 'z', 'rim');
+        cylinder(wheel, .071, .22, [0,0,0], material.steel, 'z', 'shaft');
+        box(wheel, [.028,.136,.014], [0,.114,.097], material.yellow, 'rotation witness');
+        return wheel;
+      };
+      sheave = pulley(.12, 'traction sheave');
+      diverter = pulley(.84, 'deflector sheave');
+      box(parent,[.72,.021,.021],[.48,machineY+.2,-.46],material.dark,'suspension between sheaves');
       motor = cylinder(parent, .172, .24, [.12, machineY, -.71], material.steel, 'z', 'traction motor');
       beam(parent, [-.44, machineY - .24, -.62], [1.18, machineY - .24, -.62], .09, .13, material.frame);
-      cabinRope = box(parent, [.021, 1, .021], [.12, 0, -.43], material.dark, 'car suspension line');
-      weightRope = box(parent, [.021, 1, .021], [1.12, 0, -.46], material.dark, 'counterweight suspension line');
+      cabinRope = box(parent, [.021, 1, .021], [-.08, 0, -.46], material.dark, 'car suspension line');
+      weightRope = box(parent, [.021, 1, .021], [1.04, 0, -.46], material.dark, 'counterweight suspension line');
       for (const y of [0, height]) {
         box(parent, [.105, .09, .084], [.69, y + 2.10, front - .11], material.amber, 'landing-door contact');
       }
@@ -315,7 +331,7 @@ function buildStation(k) {
           landing.led.material.color.setHex(status);
         }
         if (motor) {
-          motor.rotation.z = at * 1.12;
+          sheave.rotation.z = diverter.rotation.z = -at / .20;
           counterweight.position.y = height - at + .16;
           const carTop = at + 2.17, weightTop = counterweight.position.y + 1.10;
           cabinRope.position.y = (machineY + carTop) / 2;
@@ -332,7 +348,7 @@ function buildStation(k) {
   const entryShaft = group(station, 'entry lift structure', [entryCarX, entryLow, entryCarZ]);
   const entryLift = makeLift(entryShaft, entryHigh - entryLow, { neutral: true });
   const liftA = makeLift(primary, platformHeight, { reveal: section });
-  const liftB = makeLift(backup, platformHeight);
+  const liftB = makeLift(backup, platformHeight, { reveal: section });
   const farLift = makeLift(farShaft, platformHeight, { neutral: true });
   farLift.pose(c - low, 0);
   if (detail) {
@@ -360,13 +376,20 @@ function buildStation(k) {
       for (const dz of [-1.89, 1.89]) box(cores, [1.14, 1.34, .18], [x, p - .19, trackZ + dz], material.concrete, 'tunnel lining wall');
     }
   } else if (!grade) {
-    for (const x of [-19.9, -11.3, -2.8, 5.8, 14.4, 21.1]) for (const z of [-3.0, 7.13]) {
-      box(cores, [.95, p - .53, .95], [x, (p - .53) / 2, z], material.concrete, 'viaduct pier');
-      box(cores, [1.7, .27, 1.64], [x, p - .44, z], material.stone, 'pier head');
+    // Keep the paired trackways, escalator void and passenger lanes free
+    // of columns. The transverse girders sit below the running track bed.
+    for (const x of [-19.9, -12.14, -.72, 6.94, 13.53, 22.38]) {
+      for (const z of [-8.16, 8.69]) {
+        box(cores, [.74, p - 2.26, .74], [x, (p - 2.26) / 2, z], material.concrete, 'viaduct pier');
+        box(cores, [1.14, .26, 1.18], [x, p - 2.13, z], material.stone, 'pier head');
+        box(cores, [.89,.11,.84], [x,p-1.945,z], material.graphite,'bearing pad');
+      }
+      box(cores,[.73,.46,17.65],[x,p-1.66,.25],material.slate,'station cross girder');
+      for(const z of [-7.27,5.9]) box(cores,[.58,1.18,.70],[x,p-.84,z],material.concrete,'platform stool');
     }
-    for (const z of [-4.25, .01, 6.97]) strip(cores, -23.63, 23.63, p - .29, z - .46, z + .46, .50, material.slate, 'continuous deck beam');
+    for (const z of [-7.44, 8.65]) strip(cores,-22,23,c-.25,z-.33,z+.33,.39,material.slate,'mezzanine edge girder');
   } else {
-    for (const x of [-10.44, -6.86]) for (const z of [-7.03, 7.68]) {
+    for (const x of [-10.44, -6.86]) for (const z of [-7.03, 2.48]) {
       box(cores, [.43, c - .08, .43], [x, (c - .08) / 2, z], material.concrete, 'footbridge pier');
       box(cores, [.79, .17, .79], [x, .09, z], material.stone);
     }
@@ -376,10 +399,9 @@ function buildStation(k) {
   const tracks = group(station, 'running tracks');
   const trackZs = [-.015, -4.17];
   for (const trackZ of trackZs) {
-    const railHeight = grade ? p - .27 : p - 1.0;
+    const railHeight = p - 1.0;
     strip(tracks, -25.3, 25.3, railHeight - .18, trackZ - 1.56, trackZ + 1.56, .25, material.track, 'track bed');
     for (let x = -24.5; x <= 24.5; x += .85) {
-      if (trackZ > -1 && x > 1.1 && x < 19.6) continue;
       box(tracks, [.20, .10, 2.16], [x, railHeight - .095, trackZ], material.kerb, 'visible sleeper');
     }
     for (const z of [trackZ - .735, trackZ + .735]) {
@@ -401,8 +423,12 @@ function buildStation(k) {
   box(train, [19.1, .22, 2.74], [-.16, vehicleRoof, 0], material.porcelain, 'car roof');
   for (const z of [-1.392, 1.392]) {
     box(train, [19.10, .285, .075], [-.15, 2.65, z], material.slate);
-    box(train, [19.10, .28, .076], [-.15, .13, z], material.blue);
-    for (const [x, w] of [[-8.42, 2.14], [-6.1, 2.47], [-3.48, 2.66], [-.65, 2.89], [2.34, 2.98], [4.6, 1.11], [7.84, 2.79]]) {
+    if(z<0) box(train, [19.10, .28, .076], [-.15, .13, z], material.blue);
+    else {
+      box(train,[14.59,.28,.076],[-2.405,.13,z],material.blue,'bodyside before doorway');
+      box(train,[3.02,.28,.076],[7.89,.13,z],material.blue,'bodyside after doorway');
+    }
+    for (const [x, w] of [[-8.42, 2.14], [-6.1, 2.47], [-3.48, 2.66], [-.65, 2.89], [2.34, 2.98], [4.44, .90], [7.89, 3.02]]) {
       box(train, [w, 2.30, .078], [x, 1.36, z], material.porcelain, 'side body panel');
       box(train, [w * .76, .69, .038], [x, 1.71, z + Math.sign(z) * .037], material.dark, 'saloon window');
       box(train, [w, .24, .041], [x, .46, z + Math.sign(z) * .039], material.blue, 'waist stripe');
@@ -414,13 +440,19 @@ function buildStation(k) {
     for (const z of [-.85, .85]) box(train, [.076, .143, .198], [x + signX * .225, .74, z], material.warm, 'paired light cluster');
   }
   for (const x of [-6.67, 6.45]) {
-    box(train, [1.67, grade ? .13 : .36, 1.85], [x, grade ? -.074 : -.37, 0], material.dark, 'generic underframe running gear');
-    for (const dx of [-.58, .58]) for (const z of [-.73, .73]) {
-      cylinder(train, grade ? .165 : .48, .09, [x + dx, grade ? -.048 : -.463, z], material.graphite, 'z', 'wheel tread');
+    box(train, [1.67,.21,1.16], [x,-.38,0], material.dark, 'generic underframe running gear');
+    for (const dx of [-.58, .58]) {
+      const axleY = -.922 + .32;
+      cylinder(train,.065,1.86,[x+dx,axleY,0],material.steel,'z','station car axle');
+      for(const z of [-.735,.735]) {
+        cylinder(train,.32,.116,[x+dx,axleY,z],material.graphite,'z','wheel tread');
+        cylinder(train,.119,.17,[x+dx,axleY,z*1.22],material.slate,'z','axle bearing housing');
+      }
     }
   }
   const boardingX = 16.0;
   const carDoorCentre = 5.64;
+  const bridgePlate = box(train,[1.16,.034,.38],[carDoorCentre,-.005,1.19],material.yellow,'illustrative bridging plate');
   const doors = [-1, 1].map(side => {
     const leaf = group(train, 'sliding boarding door leaf', [carDoorCentre + side * .37, 0, 1.438]);
     box(leaf, [.73, 2.26, .063], [0, 1.21, 0], material.trim);
@@ -474,7 +506,11 @@ function buildStation(k) {
 
   // Paid boundary, glazed assistance booth and furniture are built at real
   // pedestrian scale, preserving the wide gate as a distinct passage.
-  for (const z of [-1.36, -.56, .24, 1.49]) {
+  // The paid boundary closes against the stair enclosure. No turnstile
+  // occupies the escalator well or blocks the route around its east end.
+  railings(fares, [-5.32,-.69], [0,-.69], 0);
+  railings(fares, [0,1.58], [0,2.23], 0);
+  for (const z of [-.55, .24, 1.49]) {
     box(fares, [.99, .93, .175], [0, .49, z], material.steel, 'fare gate housing');
     box(fares, [.84, .095, .17], [0, .987, z], material.graphite, 'gate reader deck');
     box(fares, [.19, .047, .131], [-.33, 1.048, z], material.cyan, 'reader and indicator');
@@ -485,22 +521,50 @@ function buildStation(k) {
     box(hinge, [.06, .42, .55], [0, 0, -s * .276], material.glazing, 'wide-lane moving paddle');
     return hinge;
   });
-  for (const z of [-1.69, -1.28]) {
+  for (const z of [-.42, 1.92]) {
     box(fares, [.44, 1.34, .35], [-2.22, .675, z], material.slate, 'ticket equipment cabinet');
     box(fares, [.032, .34, .25], [-2.46, 1.01, z], material.dark, 'ticket screen');
   }
   sign(fares, 'FARES', [0, 2.28, 1.36], 1.63, .34, material.dark);
   if (section || moving) strip(fares, -.63, .65, .008, .29, 1.44, .022, material.kerb, 'clear wide lane surface');
 
-  box(staff, [4.62, 2.48, .117], [.56, 1.24, -1.11], material.stone, 'staff room rear wall');
-  for (const x of [-1.78, 1.34, 2.88]) box(staff, [.115, cut ? .67 : 2.48, 1.92], [x, cut ? .335 : 1.24, -.09], material.stone, 'partition wall');
+  // A separate staff gallery connects a controlled entrance in the paid hall
+  // to the staff room and technical rooms. The rear doors open onto this deck.
+  const gallery = group(staff, 'staff circulation gallery', [-13.25,0,-4.15]);
+  strip(gallery,-.35,17.55,0,1.33,2.76,.25,material.stone,'staff access deck');
+  railings(gallery,[-.32,1.4],[17.49,1.4],0);
+  railings(gallery,[-.32,1.4],[-.32,2.75],0);
+  railings(gallery,[17.49,1.4],[17.49,2.75],0);
+  for (const [from,to] of [[5.15,11.40],[16.14,16.34],[17.45,17.53]]) {
+    box(gallery,[to-from,cut?.73:2.44,.11],[(from+to)/2,cut?.365:1.22,2.86],material.stone,'gallery partition');
+  }
+  const staffDoor = (parent,x,z) => {
+    for(const j of [-.52,.52]) box(parent,[.067,2.17,.095],[x+j,1.085,z],material.frame,'access jamb');
+    box(parent,[1.10,.105,.118],[x,2.18,z],material.frame,'access lintel');
+    box(parent,[.11,.23,.084],[x+.54,1.06,z+.055],material.blue,'staff reader');
+    if (!cut) box(parent,[.97,2.1,.064],[x,1.05,z],material.slate,'staff door leaf');
+  };
+  staffDoor(gallery,16.89,2.86);
+  staffDoor(staff,.68,-1.11);
+  for (const [a,b] of [[-1.78,.16],[1.20,2.88]]) {
+    box(staff,[b-a,cut?.81:2.48,.117],[(a+b)/2,cut?.405:1.24,-1.11],material.stone,'staff room rear wall');
+  }
+  box(staff,[1.42,cut?.8:2.4,.12],[2.1,cut?.4:1.20,.93],material.stone,'crew room enclosure');
+  sign(gallery,'STAFF',[16.89,2.39,2.9],1.14,.30,material.dark);
+  if(detail) {
+    sign(gallery,'SERVICE GALLERY',[8.27,.018,2.07],3.4,.42,material.slate,material.porcelain,'floor');
+    for (const x of [1.8,5.45,9.10,12.75,16.4]) {
+      box(gallery,[.17,.03,.52],[x,.016,2.1],material.kerb,'gallery panel joint');
+    }
+  }
+  for (const x of [-1.78, 2.88]) box(staff, [.115, cut ? .67 : 2.48, 1.92], [x, cut ? .335 : 1.24, -.09], material.stone, 'partition wall');
   box(staff, [2.37, .67, .118], [-.18, .335, .95], material.stone, 'public counter plinth');
   box(staff, [2.35, .113, .48], [-.18, .97, .72], material.timber, 'assistance counter');
   if (!cut) {
     frames(staff, [-.18, .97, .94], 2.34, 1.46, .10);
     box(staff, [2.21, 1.35, .038], [-.18, 1.65, .94], material.glazing, 'staff room service glazing');
   }
-  for (const x of [.03, 2.14]) {
+  for (const x of [-.73]) {
     box(staff, [.97, .085, .48], [x, .73, -.60], material.timber, 'staff worktable');
     for (const y of [0, 1]) box(staff, [.068, .68, .40], [x + (y - .5) * .78, .34, -.6], material.frame);
     box(staff, [.43, .30, .058], [x, 1.01, -.73], material.dark, 'workstation display');
@@ -513,7 +577,16 @@ function buildStation(k) {
 
   // The service corridor remains continuous behind these rooms. The section
   // retains equipment cases and exposes the actual air train and power routing.
-  box(services, [5.45, cut ? .74 : 2.45, .10], [0, cut ? .37 : 1.22, -1.02], material.concrete, 'plant room enclosure');
+  for (const [a,b] of [[-2.7,-2.21],[-1.17,1.06],[2.10,2.7]]) {
+    box(services,[b-a,cut?.74:2.45,.10],[(a+b)/2,cut?.37:1.225,-1.02],material.concrete,'plant room enclosure');
+  }
+  // Two hatches face the gallery. The cabinets are pulled away from
+  // the wall so that the service side is distinct from the public side.
+  for(const x of [-1.69,1.58]) {
+    for(const side of [-1,1]) box(services,[.05,2.07,.13],[x+side*.52,1.035,-1.02],material.frame,'gallery service hatch jamb');
+    box(services,[1.08,.08,.13],[x,2.055,-1.02],material.frame,'gallery service hatch rail');
+    if(!cut) box(services,[.98,1.99,.065],[x,1.015,-1.02],material.slate,'service hatch');
+  }
   for (const x of [-2.68, .45, 2.68]) box(services, [.105, cut ? .55 : 2.42, 1.55], [x, cut ? .275 : 1.21, -.17], material.stone, 'fire-separating plant partition');
   const ahu = group(services, 'air handler', [-1.10, .23, -.07]);
   box(ahu, [2.38, .172, 1.01], [0, .035, 0], material.graphite, 'AHU base frame');
@@ -539,6 +612,7 @@ function buildStation(k) {
   }
   if (!section) sign(services, 'PLANT', [1.38, 2.35, .60], 1.25, .32, material.dark);
   const ceilingY = c + 2.35;
+  const platformGrilles = group(services,'supply witness at occupied level',[-2.45,p-c,-4]);
   const ducts = group(station, 'concealed building services and overhead feeds');
   if (cut) {
     const duct = material.slate;
@@ -549,18 +623,37 @@ function buildStation(k) {
     for (const x of [-1.48, .86, 3.41, 5.82]) {
       box(ducts, [.085, .51, .49], [x, ceilingY, 3.21], material.steel, 'duct joint flange');
     }
-    for (const [x, y] of [[-1.05, ceilingY], [1.45, ceilingY], [9.72, p + 2.42], [12.3, p + 2.42]]) {
+    for (const [x, y] of [[-1.05, ceilingY], [1.45, ceilingY], [10.45, p + 2.42], [12.3, p + 2.42]]) {
       box(ducts, [.69, .071, .42], [x, y - .24, 3.21], material.steel, 'supply grille');
       for (let i = 0; i < 5; i++) box(ducts, [.025, .026, .37], [x + (i - 2) * .126, y - .273, 3.21], material.graphite, 'air grille blade');
     }
-    path(ducts, [[4.74, c + 1.66, 3.91], [4.74, c + 2.65, 3.91], [16.35, c + 2.65, 3.91], [16.35, c + 2.15, 3.91]], material.yellow, .048, 'electrical feeder and lighting branch');
-    path(ducts, [[1.44, c + .31, 3.74], [1.44, c + .29, 3.05], [5.98, c + .29, 3.05], [5.98, p - .35, 3.05]], material.blue, .052, 'illustrated condensate drain');
+    path(ducts, [[4.74,c+1.66,3.91],[4.74,c+2.65,3.91],[4.74,c+2.65,5.98],[16.35,c+2.65,5.98]],material.yellow,.036,'electrical feeder and lighting branch');
+    box(ducts,[21.35,.056,.143],[5.675,c+2.57,5.98],material.steel,'lighting trunking');
+    path(ducts,[[-5,c+2.65,5.98],[4.74,c+2.65,5.98]],material.yellow,.036,'lighting branch over the gates');
+    path(ducts, [[1.44, c + .31, 3.74], [1.44, c + .29, 3.05], [5.98, c + .19, 3.05], [5.98, c - .33, 3.05]], material.blue, .052, 'illustrated condensate drain');
     for (const x of [-5, 1.85, 9.9, 16.35]) {
+      path(ducts,[[x,c+2.65,5.98],[x,c+2.65,5.61],[x,c+2.47,5.61]],material.yellow,.026,'lighting drop');
       box(ducts, [1.30, .085, .18], [x, c + 2.43, 5.61], material.graphite, 'concourse light body');
       box(ducts, [1.12, .036, .136], [x, c + 2.375, 5.61], material.warm, 'light diffuser');
     }
   }
 
+  // The wall display reports the alternate path before the traveller
+  // reaches the lift bank. It remains available without playback.
+  const directionSign=group(fares,'paid side wayfinding',[1.74,2.39,1.26]);
+  const liftSign = sign(directionSign,alternate?'PLATFORM 1   /   LIFT B  →':'PLATFORM 1   /   LIFT A  →',[0,0,0],3.32,.43,material.dark,alternate?material.warm:material.porcelain);
+  const restoredSign = sign(directionSign,'LIFT A RETURNED    /    B  →',[0,0,0],3.32,.43,material.dark);
+  box(directionSign,[.09,2.36,.09],[-1.51,-1.19,.26],material.steel,'information post');
+  const stopBoard=group(platform,'platform information totem',[-1.39,0,1.04]);
+  box(stopBoard,[.19,2.38,.24],[0,1.19,0],material.frame,'station sign column');
+  sign(stopBoard,'1   •   CITY',[0,2.19,.16],1.69,.43,material.blue);
+  sign(stopBoard,'BOARD  →',[0,1.72,.16],1.69,.31,material.dark);
+  const airCues=[];
+  if(moving)for(const x of [10.45,12.3]) {
+    const arrow=group(platformGrilles,'illustrative supply direction',[x,2.13,3.21]);
+    for(const side of [-1,1])beam(arrow,[side*.125,.12,0],[0,0,0],.035,.035,material.blue,'flow direction');
+    airCues.push(arrow);
+  }
   const escapeStart = 14.7 + escapeSpan;
   const escapeZ = 7.75;
   stairFlight(escape, escapeStart - 19.4, 0, Math.abs(p - c), escapeZ - 7.75, 1.25, .23, .165);
@@ -577,7 +670,7 @@ function buildStation(k) {
   sign(escape, 'EXIT', [1.85, c - low + 1.97, -1.07], .78, .25, material.green);
 
   if (detail && !section) {
-    for (const [x, y, z, shade] of [[-12.4, c, 8.38, material.slate], [12.15, c, 5.1, material.green], [20.25, p, 5.72, material.green], [-13.95, p, 4.82, material.slate], [17.2, p, 4.25, material.slate]]) {
+    for (const [x, y, z, shade] of [[-12.4, c, 8.38, material.slate], [12.15, c, 5.58, material.green], [20.25, p, 5.72, material.green], [-13.95, p, 4.82, material.slate], [17.2, p, 4.25, material.slate]]) {
       person(station, [x, y, z], shade);
     }
   }
@@ -598,11 +691,11 @@ function buildStation(k) {
   const secondLanding = [entryCarX, c, entryCarZ];
   const liftIn = [leadX, c, liftZ];
   const liftOut = [leadX, p, liftZ];
-  const routeA = [start, [-14.0, 0, 10.42], [entryCarX, 0, 9.2], [entryCarX, 0, 8.49], firstLanding];
-  const routeB = [firstLanding, secondLanding, [entryCarX, c, 8.53], [-13.18, c, gateZ], [-9.62, c, gateZ]];
+  const routeA = [start, [-14.31,0,12.59], [entryCarX,0,10.42], [entryCarX, 0, 9.2], [entryCarX, 0, 8.49], firstLanding];
+  const routeB = [firstLanding, secondLanding, [entryCarX, c, 8.84], [-13.91, c, 8.84], [-13.18, c, gateZ], [-9.62, c, gateZ]];
   const routeC = [[-9.62, c, gateZ], [-7.58, c, gateZ], [leadX, c, gateZ], [leadX, c, 5.76], liftIn];
   const routeD = [liftIn, liftOut];
-  const routeE = [liftOut, [leadX, p, 6.46], [boardingX, p, 6.46], [boardingX, p, 2.21], [boardingX, p, .87]];
+  const routeE = [liftOut, [leadX, p, 6.34], [boardingX, p, 6.34], [boardingX, p, 2.21], [boardingX, p, .87]];
   const clamp = t => Math.max(0, Math.min(1, t));
   const between = (t, a, b) => clamp((t - a) / (b - a));
   function walk(points, t) {
@@ -617,6 +710,7 @@ function buildStation(k) {
     return [from.map((coordinate, axis) => coordinate + (to[axis] - coordinate) * (d / lengths[i])), Math.atan2(to[0] - from[0], to[2] - from[2])];
   }
   const lead = moving ? person(station, start, material.blue) : null;
+  if(lead) lead.name='passenger on step-free route';
   const audience = level === 5 ? group(station, 'independent illustrative evacuation route') : null;
   if (moving) {
     flow(station, 'interchange', 'entrance', routeA, material.blue, [0, .20], 'Transfer from the bus forecourt');
@@ -644,6 +738,12 @@ function buildStation(k) {
     const checkOut = between(time, .33, .55), checkBack = between(time, .63, .86);
     const testAt = c - low + (p - c) * (checkOut - checkBack);
     const returned = recover && time >= .88;
+    liftSign.visible=!returned;
+    restoredSign.visible=returned;
+    for(const arrow of airCues){
+      arrow.visible=time>=.48;
+      arrow.position.y=2.13-.66*((Math.max(0,time-.48)*8)%1);
+    }
     if (closeBoard) closeBoard.visible = outageSign.visible = !returned;
     entryLift.pose(-entryLow + c * entryProgress, exam ? .55 : entryOpen);
     liftA.pose(alternate ? testAt * Number(recover) + (c - low) * Number(!recover) : mainAt, exam && !alternate ? 1 : alternate ? 0 : liftOpen,
@@ -662,8 +762,9 @@ function buildStation(k) {
       }
     }
     rotor.rotation.x = moving ? time * Math.PI * 14 : 0;
-    for (const [i, paddle] of gatePaddles.entries()) paddle.rotation.y = (i ? 1 : -1) * 1.36 * Math.min(between(time, .385, .407), 1 - between(time, .478, .517));
-    const trainOpen = between(time, .905, .941);
+    for (const [i, paddle] of gatePaddles.entries()) paddle.rotation.y = (i ? 1 : -1) * 1.36 * Math.min(between(time, .375, .397), 1 - between(time, .478, .517));
+    const trainOpen = between(time, .872, .914);
+    bridgePlate.position.z = 1.19 + .34 * between(time,.914,.94);
     for (const [i, doorLeaf] of doors.entries()) doorLeaf.position.x = carDoorCentre + (i ? 1 : -1) * (.37 + .67 * trainOpen);
     if (!lead) return;
     let pose;
@@ -737,8 +838,8 @@ export const facilities = [{
     { title: 'Place the station', text: 'Find the bus shelter, street entrance and tracks. Compare whether the platform sits below the street, above it or at track level with a footbridge.', focus: 'entrance', see: '#explore/station/station/station-pa/all', seeLabel: 'Explore the station overview' },
     { title: 'Open the building', text: 'Trace the fare line and the two platform lifts. Open walls expose the crew room, plant room and the stairs beside the passenger routes.', focus: 'fare-line', see: '#explore/station/station-plant/station-hvac/air', seeLabel: 'Explore station plant' },
     { title: 'Compare the equipment', text: 'Find the wide gate, the opposing escalator runs, call stations and air supply. The public route, the service corridor and the protected stair have different purposes.', focus: 'building-services', see: '#explore/station/air-handler-section/hvac-air-handler/section', seeLabel: 'Inspect the air handler' },
-    { title: 'Look inside a lift', text: 'One cabin travels on continuous guides, with a counterweight shown on the other side of the suspension. The landing doors and their contacts stay at each floor.', focus: 'lift-a', see: '#explore/station/station-lift-reference/station-lift-reference/landing', seeLabel: 'Inspect the lift landing' },
-    { title: 'Travel from bus to train', text: 'Follow one passenger, from the bus shelter through the wide gate and the platform lift. Pause near the doorway to inspect the boarding threshold.', focus: 'platform', see: '#learn/accessible-journey', seeLabel: 'Compare boarding assistance' },
+    { title: 'Look inside a lift', text: 'Follow the suspension over the traction and deflector sheaves. The guided cabin and counterweight move in opposite directions. The landing doors and their contacts stay at each floor.', focus: 'lift-a', see: '#explore/station/station-lift-reference/station-lift-reference/landing', seeLabel: 'Inspect the lift landing' },
+    { title: 'Travel from bus to train', text: 'Follow one passenger, from the bus shelter through the wide gate and the platform lift. Pause as the doors open. A short plate spans the gap in this example before the traveller crosses.', focus: 'platform', see: '#learn/accessible-journey', seeLabel: 'Compare boarding assistance' },
     { title: 'Compare service conditions', text: 'Follow the alternate lift when the main lift is out of service. The green line identifies a separate protected exit, whose use depends on an approved station emergency plan.', focus: 'lift-b', see: '#explore/station/fire-systems/emergency-lighting/notify', seeLabel: 'Explore emergency systems' },
   ],
   scenarios: [

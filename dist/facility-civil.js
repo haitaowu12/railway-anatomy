@@ -123,6 +123,19 @@ function booth(k,parent,at,reveal) {
   for (const x of [.67,1.72]) box(g,[.09,.84,.40],[x,.47,.5],C.steel,'bench-leg');
   box(g,[.57,.34,.058],[1.19,1.16,.30],C.black,'local-display');
   box(g,[.45,.245,.020],[1.19,1.16,.338],C.glass,'display-face');
+  // The three independent fields only light as their respective evidence appears.
+  const labels=['REQUEST','POSITION','FLOW'];
+  const lamps=labels.map((label,i)=>{
+    const witness=box(g,[.105,.076,.022],[1.047+i*.145,1.183,.361],new k.T.MeshStandardMaterial({color:C.ash}),'display '+label);
+    if(k.level>=2)k.sign(g,label,[1.047+i*.145,1.097,.366],.128,.041,C.dark);
+    return witness;
+  });
+  k.update(t=>{
+    const phase=k.level<4?1:t;
+    lamps[0].material.color.setHex(C.signal);
+    lamps[1].material.color.setHex(phase<.38?C.ash:k.scenario===1?C.warning:C.green);
+    lamps[2].material.color.setHex(k.scenario!==1&&phase>=.835?C.air:C.ash);
+  });
   if (!reveal) {
     box(g,[4.36,.13,2.65],[0,2.4,0],C.foil,'control-room-ceiling');
     box(g,[4.35,1.12,.13],[0,.59,1.29],C.pale,'control-room-front');
@@ -187,7 +200,7 @@ function ventBuild(k) {
   const gates=item(root,'gates','Branch isolation dampers','Framed louvres open the duty or standby path. A separate position witness reports the opening in this teaching example.',[-3.27,-.18,-.90],[0,.81,1.26]);
   const duty=item(root,'duty','Duty fan and motor','The motor turns the impeller inside a fixed casing. The base, support arms, shaft and rotor remain identifiable during movement.',[-.06,-.18,.42],[0,.86,0]);
   const standby=item(root,'standby','Standby fan and motor','This parallel fan is isolated in normal service. The recovery case depicts separately confirmed standby evidence.',[-.06,-.18,-2.22],[0,.86,0]);
-  const shaft=item(root,'shaft','Discharge plenum and shaft','The open duct passes through a silencer and turns up through a dedicated air shaft. It is separate from personnel access.',[7.64,-.16,-.90],[-.5,1.0,.95]);
+  const shaft=item(root,'shaft','Discharge plenum and shaft','The silencer, observation section and vertical shaft are common to both fan paths. A question mark means the example has no credited flow observation.',[7.64,-.16,-.90],[-.5,1.0,.95]);
   const outlet=item(root,'outlet','Surface outlet and headhouse','The louvred enclosure is the visible end of the shaft. Siting and noise impacts depend on the installation.',[8.17,1.38,-.93],[.15,2.21,.80]);
 
   const lower=group(root,'ground-and-cut-plant');
@@ -200,7 +213,25 @@ function ventBuild(k) {
     box(lower,[.35,2.50,.38],[x,-.02,-3.23],C.pale,'plant-column');
     box(lower,[.18,.067,.17],[x,.87,-3.08],C.foil,'light-fitting');
   }
-  box(lower,[26.5,.015,.043],[-.03,-1.15,.93],C.caution,'access-boundary');
+  // A gallery passes the external faces of both equipment banks. The
+  // intake plenum interrupts the front aisle, with access on each side.
+  for(const [lo,hi] of [[-13.58,-8.59],[-6.06,13.36]]){
+    const mid=(hi+lo)/2;
+    box(lower,[hi-lo,.19,1.47],[mid,-1.255,1.83],C.concrete,'service aisle slab');
+    box(lower,[hi-lo,.018,.051],[mid,-1.154,1.53],C.caution,'aisle edge strip');
+    for(const y of [-.14,-.62])box(lower,[hi-lo,.052,.049],[mid,y,2.51],C.steel,'service handrail');
+    for(let x=lo+.12;x<hi;x+=1.66)box(lower,[.051,1.03,.051],[x,-.65,2.51],C.steel,'gallery guard');
+    for(const x of [lo+.08,hi-.08])box(lower,[.051,1.03,.051],[x,-.65,2.51],C.steel,'gallery end post');
+  }
+  // Supply and feedback have independent physical routes. The cable
+  // support stays above the plenums and follows the rear wall.
+  box(lower,[14.4,.051,.22],[-4.9,.843,-2.99],C.steel,'instrument tray');
+  for(const [x,z] of [[-3.27,.42],[-3.27,-2.22],[-.49,.42],[-.49,-2.22]]){
+    const isMotor=x> -1;
+    const xDrop=z>0?x:x-.113;
+    path(lower,[[-10.76,.32,-2.7],[-10.76,.89,-2.7],[-10.76,.89,-2.98],[xDrop,.89,-2.98],[xDrop,.89,isMotor?z:z+.83],[xDrop,isMotor?.69:.28,isMotor?z:z+.83]],isMotor?C.utility:C.signal,.024,isMotor?'motor conduit':'control conduit');
+  }
+  for(const x of [-10.55,-6.4,-3.27,-.49,1.69])box(lower,[.065,.18,.36],[x,.78,-3.14],C.foil,'tray bracket');
   if (!reveal) {
     box(lower,[21.4,.30,3.72],[-3.30,1.23,-2.20],C.concrete,'roof-slab');
     box(lower,[4.71,.30,3.72],[11.645,1.23,-2.20],C.concrete,'roof-slab');
@@ -218,7 +249,7 @@ function ventBuild(k) {
     for(const x of [-12.7,-.8,11.14]) {
       cylinder(lower,.035,.97,[x,-.68,1.04],C.caution,'y','guard-rail-post');
     }
-    person(root,[-8.58,-1.14,.51],C.glass);
+    person(root,[-9.38,-1.16,1.96],C.glass);
   }
 
   for(const z of [0,-6.86]) {
@@ -243,10 +274,18 @@ function ventBuild(k) {
 
   const intake=group(branch,'bore-riser',[-.93,0,4.02]);
   for(const x of [-.94,.94]) box(intake,[.13,2.28,1.34],[x,-1.14,0],C.zinc,'vertical-duct-wall');
-  box(intake,[1.88,2.28,.14],[0,-1.14,-.69],C.zinc,'vertical-duct-back');
+  box(intake,[1.88,1.49,.14],[0,-1.535,-.69],C.zinc,'vertical-duct-back');
   if(!reveal) box(intake,[1.89,2.28,.14],[0,-1.14,.68],C.foil,'vertical-duct-face');
-  box(branch,[2.08,.11,4.93],[-.89,-.79,2.38],C.foil,'intake-plenum-base');
-  box(branch,[2.12,1.45,.08],[-.89,-.15,-.04],C.steel,'plenum-tunnel-side');
+  // Preserve the open throat of the take-off. The former slab ran
+  // straight across this opening at the base of the collecting chamber.
+  box(branch,[2.08,.11,5.21],[-.89,-.79,.705],C.foil,'intake-plenum-base');
+  box(branch,[2.08,.11,.17],[-.89,-.79,4.79],C.foil,'intake-plenum-lip');
+  box(branch,[2.12,1.45,.08],[-.89,-.15,-1.95],C.steel,'plenum-tunnel-side');
+  box(branch,[.10,1.49,6.81],[-1.88,-.05,1.47],C.zinc,'intake-plenum-back');
+  if(!reveal){
+    box(branch,[.10,1.49,2.76],[.05,-.05,3.47],C.zinc,'intake-plenum-return');
+    box(branch,[2.08,.09,6.78],[-.89,.69,1.47],C.zinc,'intake-plenum-cover');
+  }
   box(branch,[1.32,.087,4.0],[.62,-.70,.0],C.zinc,'dividing-plenum-floor');
   box(branch,[1.32,.087,4.0],[.62,.69,.0],C.zinc,'dividing-plenum-top');
   booth(k,control,[0,0,0],reveal);
@@ -267,8 +306,32 @@ function ventBuild(k) {
     box(silencer,[1.90,1.23,.14],[.1,0,z],C.ash,'attenuator-splitter');
     for(const x of [-.89,1.11]) cylinder(silencer,.069,1.23,[x,0,z],C.zinc,'y','splitter-rounded-end');
   }
-  box(shaft,[2.25,.095,3.85],[-.7,-.69,0],C.foil,'discharge-base');
-  for(const x of [.1,1.45]) box(shaft,[.11,1.93,2.65],[x,.34,0],C.concrete,'exhaust-shaft-wall');
+  box(shaft,[3.08,.095,3.95],[-.09,-.69,0],C.foil,'discharge-base');
+  box(shaft,[.11,2.15,2.65],[1.45,.44,0],C.concrete,'exhaust-shaft-wall');
+  box(shaft,[.11,.78,2.65],[.10,1.125,0],C.concrete,'exhaust-shaft-intake-lintel');
+  box(shaft,[1.64,1.38,.09],[-.73,.04,-1.93],C.zinc,'collector rear wall');
+  if(!reveal){
+    box(shaft,[1.64,.086,3.95],[-.73,.78,0],C.zinc,'collector ceiling');
+    box(shaft,[1.64,1.38,.09],[-.73,.04,1.93],C.zinc,'collector front wall');
+  }
+  // The local witness is deliberately downstream of both branches.
+  // Its indication is an authored observation, not a fan-speed estimate.
+  const station=group(shaft,'discharge observation section',[-.68,0,0]);
+  box(station,[.085,.085,3.83],[0,.74,0],C.steel,'observation bridge');
+  for(const z of [-1.25,0,1.25]){
+    cylinder(station,.018,.61,[0,.43,z],C.steel,'y','probe stem');
+    cylinder(station,.045,.148,[0,.126,z],C.foil,'x','probe head');
+  }
+  const observed=group(station,'independent outlet observation',[0,.952,1.30]);
+  const unknown=group(station,'outlet flow unconfirmed',[0,.952,1.30]);
+  if(level>=2){
+    sign(observed,'OUTWARD  →',[0,0,0],1.77,.35,C.air);
+    sign(unknown,'FLOW  ?',[0,0,0],1.77,.35,C.dark);
+  }
+  update(t=>{
+    observed.visible=scenario!==1&&(level<4||t>=.835);
+    unknown.visible=!observed.visible;
+  });
   box(shaft,[1.37,1.93,.14],[.76,.34,-1.24],C.concrete,'exhaust-shaft-back');
   if (!reveal) box(shaft,[1.37,1.93,.14],[.76,.34,1.24],C.concrete,'exhaust-shaft-front');
   for(const x of [-1.35,1.54]) box(outlet,[.96,.22,3.74],[x,.16,0],C.pale,'headhouse-plinth-side');
@@ -310,8 +373,8 @@ function ventBuild(k) {
     const routes=group(root,'credited-air-path');
     flow(routes,'bore','branch',[[-12.0,-3.70,3.12],[-7.36,-3.70,3.12],[-7.36,-.18,3.12],[-7.36,-.18,-.9]],C.air,[.41,.56],'Air reaches the intake plenum');
     flow(routes,'branch','gates',[[-7.36,-.18,-.90],[-5.28,-.18,-.9],[-4.96,-.18,branchZ],[-3.27,-.18,branchZ]],C.air,[.55,.65],'Selected branch');
-    flow(routes,'gates',active===0?'duty':'standby',[[-3.26,-.18,branchZ],[-.08,-.18,branchZ]],C.air,[.65,.76],'Air through open louvres');
-    flow(routes,active===0?'duty':'standby','shaft',[[-.08,-.18,branchZ],[4.06,-.18,branchZ],[7.8,-.18,branchZ],[8.41,-.18,-.9]],C.air,[.76,.91],'Discharge through attenuator');
+    flow(routes,'gates',active===0?'duty':'standby',[[-3.26,-.18,branchZ],[-2.93,-.18,branchZ],[-1.35,.19,branchZ],[-.08,.19,branchZ]],C.air,[.65,.76],'Air through open louvres');
+    flow(routes,active===0?'duty':'standby','shaft',[[-.08,.19,branchZ],[1.04,.19,branchZ],[2.0,-.18,branchZ],[4.06,-.18,branchZ],[6.04,-.18,branchZ],[7.61,-.18,-.9],[8.41,-.18,-.9]],C.air,[.76,.91],'Discharge through attenuator');
     flow(routes,'shaft','outlet',[[8.41,-.18,-.9],[8.41,2.68,-.9],[8.41,2.68,.79],[8.41,2.68,1.76]],C.air,[.9,1],'Exhaust leaves the surface louvres');
     update(t=>{witness.visible=t>=.33;routes.visible=t>=.41;});
   }
@@ -355,8 +418,8 @@ const ventilation={
     {title:'Request the branch',text:'The local cabinet receives a request and sends it towards the selected damper.',focus:'control',result:'A request identifies a desired path.'},
     {title:'Find position feedback',text:'Observe the louvres move and inspect the separate position witness.',focus:'gates',result:'Position feedback is evidence about the damper position. It does not measure delivered airflow.'},
     {title:'Follow the fan',text:'Compare the turning impeller with the still housing and support arms.',focus:'duty',result:'A running impeller can support the selected path. Flow depends on duct resistance and conditions.'},
-    {title:'Pass the attenuator',text:'The illustrative path enters the discharge plenum, passes the splitter bank and turns up into the shaft.',focus:'shaft',result:'The housing, duct and attenuator occupy real space and impose their own acoustic and aerodynamic constraints.'},
-    {title:'Reach the surface',text:'Follow the flow cue to the exterior louvres.',focus:'outlet',result:'The route shows functional continuity. Smoke behavior, capacity and noise need separate design and test evidence.'},
+    {title:'Pass the attenuator',text:'The illustrative path enters the discharge plenum, passes the splitter bank and turns up into the shaft.',focus:'shaft',result:'Compare the request, damper return and outlet observation. Only the outlet observation describes the direction at the local section.'},
+    {title:'Reach the surface',text:'Follow the flow cue to the exterior louvres.',focus:'outlet',result:'The direction indication uses a separate illustrative observation. Smoke behaviour, capacity and noise need project-specific evidence.'},
   ],
   build:ventBuild,
 };
@@ -400,22 +463,32 @@ function waterAndServices(k,drainage,collector,communications,condition,extent,d
   box(collector,[.75,.09,.59],[collectorX,datum-.30,side],C.black,'collector-chamber-base');
   for(const dz of [-.30,.30]) box(collector,[.78,.27,.055],[collectorX,datum-.19,side+dz],C.ash,'chamber-side');
   for(let i=0;i<5;i++) box(collector,[.046,.027,.57],[collectorX-.33+i*.17,datum-.043,side],C.foil,'channel-grate-bar');
-  const cableZ=z-1.63;
-  const trayY=datum+.31;
+  const cableZ=z-(k.variant==='tunnel'?1.885:1.54);
+  const trayY=datum+(k.variant==='tunnel'?.78:.31);
   box(communications,[extent,.067,.19],[0,trayY,cableZ],C.steel,'cable-tray');
   for(const off of [-.052,0,.052]) path(communications,[[-extent/2,trayY+.042,cableZ+off],[extent/2,trayY+.042,cableZ+off]],off===0?C.signal:C.utility,.018,'separate-cable');
   const step=detail?1.2:2.4;
-  for(let x=-extent/2+step/2;x<extent/2;x+=step) box(communications,[.11,.21,.24],[x,trayY-.10,cableZ],C.ash,'tray-support');
+  for(let x=-extent/2+step/2;x<extent/2;x+=step) {
+    if(k.variant==='tunnel'){
+      box(communications,[.102,.091,.54],[x,trayY-.077,cableZ-.158],C.ash,'lining mounted tray bracket');
+    } else {
+      const foot=datum-(k.variant==='surface'?.576:.29);
+      box(communications,[.096,trayY-foot,.163],[x,(trayY+foot)/2,cableZ],C.ash,'tray-support');
+      box(communications,[.22,.04,.20],[x,foot+.02,cableZ],C.steel,'tray base plate');
+    }
+  }
   // The signal reports an illustrative level at the collector, independently
   // of the pictured amber inspection state and authority to move a train.
-  box(condition,[.51,.80,.43],[7.25,datum+.37,cableZ],C.steel,'condition-indicator-cabinet');
-  box(condition,[.49,.72,.045],[7.25,datum+.41,cableZ+.227],C.foil,'cabinet-face');
-  cylinder(condition,.028,.029,[7.37,datum+.52,cableZ+.26],C.black,'z','cabinet-catch');
-  const lamp=box(condition,[.15,.11,.045],[7.22,datum+.64,cableZ+.253],new k.T.MeshStandardMaterial({color:C.green}),'condition-witness');
+  const cabinetY=datum+(k.variant==='tunnel'?1.32:.92);
+  box(condition,[.51,.80,.38],[7.25,cabinetY,cableZ],C.steel,'condition-indicator-cabinet');
+  box(condition,[.12,cabinetY-trayY,.13],[7.25,(trayY+cabinetY)/2,cableZ],C.ash,'cabinet support stem');
+  box(condition,[.49,.72,.045],[7.25,cabinetY+.04,cableZ+.209],C.foil,'cabinet-face');
+  cylinder(condition,.028,.029,[7.37,cabinetY+.15,cableZ+.247],C.black,'z','cabinet-catch');
+  const lamp=box(condition,[.15,.11,.045],[7.22,cabinetY+.27,cableZ+.242],new k.T.MeshStandardMaterial({color:C.green}),'condition-witness');
   box(condition,[.10,.61,.11],[collectorX,datum+.085,side+.21],C.steel,'level-witness-probe');
   const pool=box(drainage,[2.65,.035,.26],[5.20,datum-.19,side],C.water,'illustrative-collected-water');
-  path(communications,[[collectorX,datum+.07,side+.19],[collectorX,datum-.30,side+.19],[collectorX,datum-.30,cableZ],[collectorX,datum+.31,cableZ],[7.24,datum+.31,cableZ]],C.utility,.025,'probe-cable-crossing');
-  return {lamp,pool,side,cableZ,collectorX};
+  path(communications,[[collectorX,datum+.07,side+.19],[collectorX,datum-.30,side+.19],[collectorX,datum-.30,cableZ],[collectorX,trayY,cableZ],[7.24,trayY,cableZ],[7.24,cabinetY,cableZ]],C.utility,.025,'probe-cable-crossing');
+  return {lamp,pool,side,cableZ,collectorX,cabinetY,trayY};
 }
 
 const CIVIL = {
@@ -430,10 +503,10 @@ function guidewayBuild(k) {
   const bored=code==='tunnel', elevated=code==='elevated', detail=level>=2;
   const track=item(root,'track','Rails, seats and wheel contact','Each rail head carries a wheel contact. Rail seats support both rails and maintain alignment within the track system.',[0,0,0],[-4,datum+.13,lane+.7]);
   const structure=item(root,'structure',bored?'Segmental tunnel and invert':elevated?'Segmental concrete span':'Ballast and formation','Inspect how the selected arrangement takes vertical support and spreads loads into the supporting structure or ground.',[0,0,0],[-1,bored?datum+2.19:datum-.54,lane+.48]);
-  const foundation=item(root,'ground',bored?'Surrounding ground':elevated?'Pier and foundation':'Formation and subgrade','The geometry illustrates the relationship between structure and the ground. Support and movement require project-specific assessment.',[0,0,0],[elevated?8.52:-.6,placeY+.12,1.31]);
+  const foundation=item(root,'ground',bored?'Surrounding ground':elevated?'Pier and foundation':'Formation and subgrade','The geometry illustrates the relationship between structure and the ground. Locate the bearing plates at each elevated pier, the granular shoulder at grade or the curved infill below the tunnel slab. These illustrative interfaces require project-specific assessment.',[0,0,0],[elevated?8.52:-.6,placeY+.12,1.31]);
   const passage=item(root,'walkway','Walkway and access boundary','A footway is arranged beside the track system. Clearance, access and egress depend on the installed railway and rules.',[0,0,0],[1.25,datum+.33,bored?lane-1.49:0]);
   const drainage=item(root,'drainage','Drainage channel','The shallow channel takes water towards a collector. Capacity and grade are omitted.',[0,0,0],[3.28,datum+.04,lane+1.47]);
-  const collector=item(root,'collector','Covered drainage collector','The covered chamber receives water. A separate probe observes an illustrative local condition. The discharge outfall is outside the section.',[0,0,0],[6.4,datum+.06,lane+1.47]);
+  const collector=item(root,'collector','Covered drainage collector','The chamber collects runoff. Compare a viaduct downpipe, a surface channel and an invert collection point. The final outfall lies outside this section.',[0,0,0],[6.4,datum+.06,lane+1.47]);
   const power=item(root,'power','DC collection and return','The extra conductor rail supplies the vehicle’s shoe. Current returns through the running-rail circuit in this teaching configuration.',[0,0,0],[-.9,datum+.27,lane+1.20]);
   const communications=item(root,'communications','Cable route and support','A separate supported route carries the illustrated observation path to a cabinet.',[0,0,0],[2.07,datum+.48,lane-1.63]);
   const condition=item(root,'condition','Local condition witness','The illustrated condition report has a separate meaning from a train’s movement authority.',[0,0,0],[7.25,datum+1.0,lane-1.63]);
@@ -469,7 +542,30 @@ function guidewayBuild(k) {
           }
         }
       }
+      // Close the void under the slab with a shaped invert, leaving the
+      // running zone above it visible and the raised service walk separate.
+      const soffit=[];
+      for(let j=0;j<=16;j++){
+        const off=(j-8)*.208;
+        soffit.push([z+off,centre-Math.sqrt(2.33**2-off**2)]);
+      }
+      prism(k,structure,'invert infill',-extent/2,extent,[[z-1.664,datum-.544],...soffit,[z+1.664,datum-.544]],[],C.pale);
       box(structure,[extent,.26,2.69],[0,datum-.414,z],C.concrete,'track-bearing-invert');
+      box(structure,[extent,.25,.435],[0,datum-.415,z+1.51],C.concrete,'drainage ledge');
+      for(let x=-13.25;x<13.5;x+=1.64){
+        box(passage,[.095,.59,.40],[x,datum-.25,z-1.42],C.zinc,'footway pedestal');
+        if(detail){
+          box(passage,[.29,.12,.12],[x,datum+1.06,z-2.18],C.steel,'wall handrail bracket');
+          box(passage,[.12,.12,.42],[x,datum+1.06,z-2.10],C.steel,'handrail offset');
+        }
+      }
+      if(detail){
+        path(passage,[[-13.87,datum+1.06,z-1.92],[13.87,datum+1.06,z-1.92]],C.caution,.036,'wall handrail');
+        for(let x=-12.78;x<13;x+=4.28){
+          box(passage,[.94,.11,.15],[x,datum+1.93,z-2.04],C.steel,'wall light housing');
+          box(passage,[.85,.056,.031],[x,datum+1.91,z-1.96],0xffefd0,'walkway diffuser');
+        }
+      }
       box(passage,[extent,.19,.58],[0,datum+.13,z-1.43],C.pale,'side-footway');
       box(passage,[extent,.021,.046],[0,datum+.233,z-1.15],C.caution,'marked-walkway-edge');
     }
@@ -498,7 +594,20 @@ function guidewayBuild(k) {
     for(const x of [-8.55,8.55]){
       const top=datum-1.73;
       box(structure,[1.57,.25,3.41],[x,top-.19,0],C.concrete,'pier-head');
-      box(structure,[1.36,.065,1.59],[x,top-.0325,0],C.steel,'illustrative-bearing-zone');
+      // The bearing stack bridges the soffit-to-head gap. Separate
+      // plates distinguish the two interfaces of the resilient layer.
+      for(const z of [-1.04,1.04]){
+        box(structure,[1.36,.016,.87],[x,top-.008,z],C.foil,'bearing top plate');
+        box(structure,[1.16,.033,.73],[x,top-.0325,z],C.black,'illustrative-bearing-zone');
+        box(structure,[1.36,.016,.87],[x,top-.057,z],C.zinc,'bearing sole plate');
+        if(detail)for(const dx of [-.608,.608])for(const dz of [-.33,.33]){
+          cylinder(structure,.027,.048,[x+dx,top-.04,z+dz],C.steel,'y','bearing anchor');
+        }
+      }
+      if(detail){
+        const seat=group(structure,'section at pier',[x,datum,0]);
+        for(const z of [-1.86,1.86])box(seat,[.36,.25,.08],[0,-1.05,z],C.zinc,'deck inspection datum');
+      }
       const columnHeight=top-.315;
       cylinder(structure,.57,columnHeight,[x,columnHeight/2,0],C.pale,'y','continuous-pier');
       box(foundation,[2.72,.32,2.66],[x,-.16,0],C.concrete,'ground-coupling-head');
@@ -507,6 +616,11 @@ function guidewayBuild(k) {
       }
     }
     box(passage,[extent,.17,.8],[0,datum-.09,0],C.pale,'central-footway');
+    for(let x=-13.45;x<13.8;x+=1.86)box(passage,[.24,.115,.75],[x,datum-.2325,0],C.concrete,'deck walkway bearing');
+    // A visible runoff connection ends at a labelled section boundary.
+    const end=group(collector,'viaduct collector outlet',[6.4,datum, lane+1.47]);
+    path(end,[[0,-.28,0],[0,-1.22,0],[2.16,-1.39,0],[2.16,-1.39,-1.12],[2.16,-2.33,-1.12],[2.16,-2.33,-2.9],[2.16,-4.57,-2.9]],C.water,.084,'collector downpipe');
+    for(const h of [-2.56,-3.39,-4.11])box(end,[.23,.067,.30],[2.16,h,-2.982],C.steel,'downpipe saddle');
     for(const z of [-.39,.39]) box(passage,[extent,.017,.036],[0,datum,z],C.caution,'footway-edge');
     for(const z of [-4.03,4.03]){
       box(structure,[extent,.38,.11],[0,datum-.11,z],C.concrete,'outer-parapet');
@@ -535,6 +649,15 @@ function guidewayBuild(k) {
       }
     }
     box(passage,[extent,.093,.72],[0,-.279,0],C.pale,'at-grade-walkway');
+    box(passage,[extent,.247,.69],[0,-.45,0],C.concrete,'walkway foundation strip');
+    for (const side of [-1,1]) {
+      const edge=side*4.09;
+      box(foundation,[extent,.045,.50],[0,-.547,edge],C.ash,'formation drain bed');
+      for(const off of [-.24,.24])box(foundation,[extent,.154,.052],[0,-.46,edge+off],C.concrete,'formation drain curb');
+      if(detail)for(let x=-13.54;x<14;x+=1.85)box(foundation,[.082,.041,.42],[x,-.392,edge],C.zinc,'service drain crosspiece');
+    }
+    box(collector,[.82,.265,.62],[6.4,-.44,lane+1.47],C.concrete,'collector founding pad');
+    path(collector,[[6.4,-.17,lane+1.47],[6.4,-.17,4.07],[6.4,-.38,4.07]],C.water,.063,'surface collector discharge');
     box(passage,[extent,.016,.04],[0,-.225,.36],C.caution,'walkway-boundary');
     for(const z of [-4.45,4.45]){
       for(let x=-13.6;x<=13.6;x+=2.26) cylinder(passage,.03,1.26,[x,.038,z],C.steel,'y','corridor-post');
@@ -556,10 +679,12 @@ function guidewayBuild(k) {
   for(let x=-13.3;x<13.9;x+=detail?1.05:1.75){
     cylinder(power,.069,.185,[x,datum+.005,conductorZ],C.pale,'y','conductor-rail-insulator');
     box(power,[.18,.048,.32],[x,datum-.10,conductorZ],C.steel,'conductor-support');
+    box(power,[.148,.17,.154],[x,datum-.207,conductorZ],C.ash,'conductor support upstand');
+    if(!bored&&!elevated)box(power,[.31,.30,.20],[x,datum-.43,conductorZ],C.concrete,'conductor support base');
   }
 
   const services=waterAndServices(k,drainage,collector,communications,condition,extent,datum,lane,detail);
-  if(level<=3) sign(condition,'DRAINAGE WITNESS',[7.24,datum+.94,services.cableZ+.28],1.45,.25);
+  if(level<=3) sign(condition,'DRAINAGE WITNESS',[7.24,services.cabinetY+.53,services.cableZ+.25],1.45,.25);
   if(level===1&&bored) sign(passage,'SIDE FOOTWAY',[3.42,datum+.36,lane-1.44],1.52,.24,C.dark,0xffffff,'floor');
   if(level===2&&elevated) sign(passage,'DECK FOOTWAY',[2.03,datum+.035,0],1.5,.26,C.dark,0xffffff,'floor');
   if(level===3&&bored) fit([-1.3,datum+.68,lane-.75],13.5,[1.21,.55,1.32]);
@@ -576,28 +701,28 @@ function guidewayBuild(k) {
     services.lamp.material.color.setHex(unreviewed?C.warning:C.green);
     services.pool.position.y=datum+(unreviewed?-.115:-.194);
     if(level<4)return;
-    const moved=scenario===1?ramp(t,.10,.48)*10.20:scenario===2?ramp(t,.34,.985)*19.80:ramp(t,.10,.90)*19.80;
+    const moved=scenario===1?ramp(t,.10,.48)*9.12:scenario===2?ramp(t,.34,.985)*19.80:ramp(t,.10,.90)*19.80;
     car.position.x=-10.15+moved;
     for(const axle of axles) axle.rotation.z=-moved/.34;
   });
 
   if(level>=4){
     const inspection=group(root,'condition-path');
-    const monitorTargets=[[6.4,datum+.04,services.side],[6.4,datum-.29,services.side],[6.4,datum-.29,services.cableZ],[6.4,datum+.37,services.cableZ],[7.25,datum+.64,services.cableZ]];
+    const monitorTargets=[[6.4,datum+.04,services.side],[6.4,datum-.29,services.side],[6.4,datum-.29,services.cableZ],[6.4,services.trayY+.08,services.cableZ],[7.25,services.trayY+.08,services.cableZ],[7.25,services.cabinetY+.27,services.cableZ+.25]];
     flow(inspection,'collector','condition',monitorTargets,scenario===1?C.warning:C.signal,[.55,.75],'Observation to the condition cabinet');
     if(scenario===1){
       box(inspection,[4.89,.026,.048],[4.48,datum+.006,lane+.0],C.warning,'illustrative-area-under-review');
     }else{
       const support=elevated?8.55:0;
       flow(inspection,'track','structure',[[support,datum+.12,lane+.72],[support,datum-.25,lane+.72],[support,datum-.50,lane+.72]],C.utility,[.28,.46],'Support through the rail seat');
-      if(elevated) flow(inspection,'structure','ground',[[8.55,datum-.50,lane+.72],[8.55,datum-1.64,1.02],[8.55,datum-1.78,0],[8.55,-.48,0]],C.utility,[.46,.66],'Span to pier and foundation');
+      if(elevated) flow(inspection,'structure','ground',[[8.55,datum-.50,lane+.72],[8.55,datum-1.64,1.02],[8.55,datum-1.78,1.04],[8.55,datum-1.90,0],[8.55,-.48,0]],C.utility,[.46,.66],'Span to pier and foundation');
       if(bored) flow(inspection,'structure','ground',[[0,datum-.5,lane+.72],[0,datum-1.11,lane+.72],[0,datum-1.72,lane+1.06]],C.utility,[.46,.66],'Invert support into ground');
       if(code==='surface') flow(inspection,'structure','ground',[[0,datum-.48,lane+.72],[0,datum-.65,lane+.91],[0,datum-.91,lane+1.2]],C.utility,[.46,.66],'Ballast into formation');
       flow(inspection,'drainage','collector',[[-9.8,datum-.13,services.side],[6.4,datum-.13,services.side]],C.water,[.69,.93],'Water towards the collector');
     }
     if(scenario===2){
       const evidence=group(root,'rechecked-observation');
-      flow(evidence,'communications','condition',[[1.9,datum+.42,services.cableZ],[6.4,datum+.42,services.cableZ],[7.25,datum+.64,services.cableZ]],C.signal,[.19,.34],'Separate confirmation');
+      flow(evidence,'communications','condition',[[1.9,services.trayY+.11,services.cableZ],[6.4,services.trayY+.11,services.cableZ],[7.25,services.cabinetY+.27,services.cableZ+.25]],C.signal,[.19,.34],'Separate confirmation');
       update(t=>{evidence.visible=t>=.19;});
     }
   }
