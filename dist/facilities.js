@@ -1,4 +1,7 @@
-import {caseFor} from './worked-cases.js';
+import {casePlace,safeOrigin} from './case-route.js';
+import {figure} from './case-figures.js';
+import {studyById} from './study-data.js';
+import {CASES,caseFor} from './worked-cases.js';
 import {taskFor} from './facility-exercises.js';
 import {studyPanel} from './study-panel.js';
 import {CONCEPTS,SOURCES} from './catalog.js';
@@ -32,7 +35,7 @@ function hash(id=f.id,l=level,v=variant,c=scenario,time=t,part=selected){
 }
 function save(){if(f){
   if(location.hash!==hash())history.replaceState(null,'',hash());
-  if(level>=4)for(const a of document.querySelectorAll('#levels [data-level="4"],#levels [data-level="5"]'))a.href=hash(f.id,Number(a.dataset.level),variant,scenario,t,'');$('#mode').href=(stage.gpu?'?draw=illustrated':'?draw=studio')+location.hash;}}
+  if(level>=4)for(const a of document.querySelectorAll('#levels [data-level="4"],#levels [data-level="5"]'))a.href=hash(f.id,Number(a.dataset.level),variant,scenario,t,'');updateReturnLinks();}}
 function route(h){if(h!==location.hash)location.hash=h;}
 function menu(filter=''){
   const words=filter.toLowerCase().trim().split(/\s+/);
@@ -50,6 +53,63 @@ $('#place').innerHTML=DIRECTORY.map(([title,list])=>'<optgroup label="'+title+'"
 $('#place').onchange=e=>route('#'+e.target.value);
 $('#search').oninput=e=>menu(e.target.value);
 $('#search').onkeydown=e=>{if(e.key==='Enter')$('#places a')?.click();};
+function showObservation(){
+  const trial=CASES.find(c=>c.id===query.get('trial'));
+  const host=$('#case-observation');
+  host.hidden=true;
+  if(!trial)return;
+  const a=casePlace(trial,query.get('value'));
+  if(f.id!==a.site)return;
+  const same=hash().slice(1)===a.route;
+  const r=trial.result(a.n);
+  const params=new URLSearchParams({trial:trial.id,value:a.n});
+  const via=safeOrigin(query.get('via'));
+  if(via)params.set('via',via);
+  if(host.dataset.view!==trial.id+same){
+    host.dataset.view=trial.id+same;
+    host.innerHTML='<div class="eyebrow">'+(same?'Your observation':'Separate comparison')+'</div><h3>'+esc(trial.title)+'</h3>'+
+      (same?figure(trial,a.n)+'<strong>'+esc(r.value)+'</strong><p>'+esc(r.summary)+'</p><p>'+esc(a.note)+'</p>':
+      '<p>You moved away from the case. This scene uses its own conditions.</p><a href="#'+a.route+'">Restore the case view →</a>')+
+      '<a href="./cases.html?'+esc(params.toString())+'#'+trial.id+'">Return to your input →</a>';
+  }
+  host.hidden=false;
+}
+const section=$('#section-controls'),isolate=$('#isolate'),depth=$('#section-depth');
+function sectionView(alone,value){
+  depth.value=value;
+  $('#section-value').value=value+'%';
+  isolate.setAttribute('aria-pressed',String(alone));
+  stage.inspect(alone,Number(value)/100);
+}
+isolate.onclick=()=>sectionView(isolate.getAttribute('aria-pressed')!=='true',0);
+depth.oninput=()=>sectionView(true,depth.value);
+
+function anatomyContext(entry){
+  const info=f.levels[3];
+  section.hidden=!entry;
+  const other=entry&&selected!==info.focus;
+  sectionView(Boolean(other),0);
+  const task=entry&&taskFor(f.id,selected,variant);
+  const related=task&&model.items.get(task.peer);
+  const study=task&&studyById.get(task.concept);
+  $('#context').innerHTML='<p class="eyebrow">Anatomy · 4 / 6</p><h2>'+esc(other?entry.label:info.title)+'</h2>'+
+    (other?'<p>'+esc(study.why)+'</p>':'<p>'+esc(info.text)+'</p>'+deep(info.see,info.seeLabel))+
+    (study?'<p class="part-chain">'+study.path.map(esc).join(' → ')+'</p><p>Compare with '+esc(related.label)+'. '+esc(task.question)+'</p>':'')+
+    (other?'<button class="anatomy-reset" data-item="'+info.focus+'">View '+esc(model.items.get(info.focus).label)+'</button>':'');
+}
+function updateReturnLinks(){
+  const here=hash().slice(1),via=encodeURIComponent(here);
+  const a=$('#continue .case-study-link');
+  const trial=caseFor(f.id);
+  if(a&&trial)a.href='./cases.html?via='+via+'#'+trial.id;
+  const entry=$('#inspect [data-reading-topic]');
+  if(entry)entry.href='./reading.html?via='+via+'&topic='+entry.dataset.readingTopic+'#concept-'+entry.dataset.readingTopic;
+  const mode=new URLSearchParams(query);
+  mode.set('draw',stage.gpu?'illustrated':'studio');
+  $('#mode').href='?'+mode+hash();
+  showObservation();
+}
+
 function activity(entry){
   const task=taskFor(f.id,entry.id,variant);
   if(!task)return '';
@@ -69,25 +129,28 @@ function activity(entry){
     <details class="item-deeper"><summary>Related principle · ${esc(topic.label)}</summary>
     <p>${esc(topic.summary)}</p>${studyPanel(concept,{inFacility:true})}
     ${readingPicksMarkup(readingPicksFor(concept),readings,esc)}
-    <a href="./reading.html#concept-${concept}">Open the full entry →</a></details>
+    <a data-reading-topic="${concept}" href="./reading.html#concept-${concept}">Open the full entry →</a></details>
   </section>`;
 }
 function inspector(){
   const entry=model.items.get(selected);
   for(const b of document.querySelectorAll('#equipment button'))b.setAttribute('aria-pressed',String(b.dataset.item===selected));
+  if(level===3)anatomyContext(entry);
   stage.highlight(selected);
   $('#subject').hidden=!entry;
   $('#subject').textContent=entry?([...model.items.keys()].indexOf(selected)+1)+' · '+entry.label:'';
   for(const a of document.querySelectorAll('#levels a')){
     const i=Number(a.dataset.level);
     a.href=hash(f.id,i,variant,scenario,level>=4&&i>=4?t:0,i<4?manual:'');
+    if(i===level+1&&level<3)$('#continue .action').href=a.href;
   }
   $('#inspect').innerHTML=entry?'<h3><span class="number">'+([...model.items.keys()].indexOf(selected)+1)+'</span>'+esc(entry.label)+'</h3><p>'+esc(entry.description)+'</p><button id="zoom-item">Look closer</button><button id="clear-item">Clear</button>'+activity(entry):'';
 }
 function select(id){
   if(!model.items.has(id))return;
   stop();manual=selected=id;inspector();save();
-  if(document.body.classList.contains('big'))stage.highlight(id,true);
+  if(level===3)$('#stage').scrollIntoView({block:'nearest'});
+  else if(document.body.classList.contains('big'))stage.highlight(id,true);
   else if(innerWidth<=900||$('#stage').getBoundingClientRect().bottom<50)$('#inspect').scrollIntoView({block:'nearest'});
 }
 function changeStep(i){
@@ -111,6 +174,7 @@ function sample(time){
   $('#prev').disabled=t<=0;$('#next').disabled=t>=1;
   $('#phase').value=Math.round(t*1000);$('#phase').setAttribute('aria-valuetext',(f.scenarios[scenario].steps||f.steps)[i].title+' · '+Math.round(t*100)+'%');
   $('#position').value=Math.round(t*100)+'%';
+  if(!$('#case-observation').hidden)showObservation();
   const chosen=$('#inspect [data-task][aria-current]');
   if(chosen&&chosen.hash!==hash())chosen.removeAttribute('aria-current');
   const live=[];
@@ -187,7 +251,8 @@ function render(){
   $('#references ul').innerHTML=f.sources.map((s,i)=>'<li><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.label)+' ↗</a> · '+esc(s.scope)+accessNote('facility/'+f.id+'/'+i)+'</li>').join('');
   model=makeModel(f,{level,variant,scenario});
   paths=level<4?journeyLinks(f,variant,scenario):model.links;
-  stage.load(model);
+  section.hidden=true;
+  stage.load(model,level===3);
   setPins(pinsChoice??(level<3&&innerWidth>700));
   $('#equipment').innerHTML=Array.from(model.items.values(),(a,i)=>'<button data-item="'+esc(a.id)+'"><span class="number">'+(i+1)+'</span>'+esc(a.label)+'</button>').join('');
   $('#connection-note').textContent=level>=4?'Select a path to inspect its destination.':'Select a connection to open the journey where it occurs.';
@@ -195,9 +260,8 @@ function render(){
   selected=model.items.has(levelInfo.focus)?levelInfo.focus:'';
   sample(level>=4?parseInt(time,10)/1000:0);
   if(model.items.has(part))selected=part;
-  if(level<4&&selected&&selected!==levelInfo.focus)manual=selected;
+  if(part&&model.items.has(part))manual=selected;
   inspector();setPlay();save();
-  $('#mode').href=(stage.gpu?'?draw=illustrated':'?draw=studio')+location.hash;
   $('#mode').textContent=stage.gpu?'Illustrated':'Try Studio';
   $('#fault').hidden=true;
 }
@@ -221,7 +285,7 @@ document.addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
   const b=button.dataset;
   if(b.variant)route(hash(f.id,level,b.variant,scenario,t,selected));
-  if(b.case!=null)route(hash(f.id,level,variant,Number(b.case),t,''));
+  if(b.case!=null)route(hash(f.id,level,variant,Number(b.case),t,manual));
   if(b.camera)stage.reset(b.camera);
   if(b.item)select(b.item);
   if(b.step!=null)seek(Number(b.step)/(f.steps.length-1));

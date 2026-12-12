@@ -161,7 +161,7 @@ ${DOMAINS.map(area).join('\n')}
 <section id="references"><h2>Public references</h2><p>Browse by publisher. Each entry explains what the source covers. Some publications support several distinct parts of the guide.</p>
 <div class="jump-list alphabet">${[...alphabet.keys()].map(letter=>jump('publisher-'+letter,letter)).join('')}</div>
 ${[...alphabet].map(([letter,groups])=>`<h3 id="publisher-${esc(letter)}">${esc(letter)} · ${jump('references','Publishers')}</h3><div class="source-grid">${groups.map(source).join('\n')}</div>`).join('\n')}</section>
-<p>These studies teach railway principles. They cannot establish compliance, equipment ratings or authority to operate or maintain a railway.</p><p>${jump('start','Back to reading')} · <a href="./index.html">Return to Railway Anatomy →</a></p></div></main><script type="module" src="./reading-search.js"></script></body></html>`;
+<p>These studies teach railway principles. They cannot establish compliance, equipment ratings or authority to operate or maintain a railway.</p><p>${jump('start','Back to reading')} · <a href="./index.html">Return to Railway Anatomy →</a></p></div></main><script type="module" src="./return-links.js"></script><script type="module" src="./reading-search.js"></script></body></html>`;
 await writeFile(new URL('../dist/reading.html',import.meta.url),html);
 console.log(`Generated reading directory: ${CONCEPTS.length} concepts, ${publishers.length} public references.`);
 await generateCases();

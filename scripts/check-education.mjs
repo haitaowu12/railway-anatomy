@@ -1,3 +1,4 @@
+import {caseModelUrl} from '../dist/case-route.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {CONCEPTS,SOURCES} from '../dist/catalog.js';
@@ -86,16 +87,16 @@ for(const f of FACILITIES){
 assert.equal(arrangements,17);
 assert.equal(unique.size,102);
 assert.equal(new Set(unique.values()).size,unique.size);
-for(const [id,targets] of facilityTargets)for(const {facility,item} of targets){
+for(const [id,targets] of facilityTargets)for(const {facility,item,variant} of targets){
   assert(unique.has(facility+'/'+item),id);
-  assert.equal(taskFor(facility,item).concept,id);
+  assert.equal(taskFor(facility,item,variant).concept,id);
 }
 
 assert.equal(CASES.length,6);
 for(const c of CASES){
   const f=byId.get(c.sites[0]),v=f.variants?.[0].id||'default';
   assert(studyById.has(c.topic)&&unique.has(f.id+'/'+c.focus),c.id);
-  assert(cases.includes('./facilities.html#'+[f.id,6,v,1,taskFor(f.id,c.focus,v).time,c.focus].join('/')),c.id);
+  assert(cases.includes(caseModelUrl(c,c.start).replaceAll('&','&amp;')),c.id);
   assert(cases.includes('href="./reading.html#concept-'+c.topic+'"'),c.id);
   assert(cases.includes(figure(c,c.start))&&cases.includes(c.explain)&&cases.includes(c.read)&&cases.includes(c.url),c.id);
   assert.match(c.url,/^https:\/\//);

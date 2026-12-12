@@ -40,6 +40,13 @@
         <button id="expand" aria-pressed="false">Enlarge</button>
         <a id="mode" href="?draw=illustrated">Illustrated</a>
       </div>
+      <div id="section-controls" hidden>
+        <button id="isolate" type="button" aria-pressed="false">Isolate</button>
+        <label for="section-depth">Section depth</label>
+        <input type="range" id="section-depth" min="0" max="85" step="5" value="0" aria-describedby="section-note">
+        <output id="section-value" for="section-depth">0%</output>
+        <p id="section-note">Slice from the camera to reveal the modelled parts. Rotate to change the section. Set depth to zero for the complete item.</p>
+      </div>
       <div id="player" hidden>
         <div class="transport"><button id="play" class="action">Play</button><button id="prev" aria-label="Previous step">‹</button>
           <input type="range" id="phase" min="0" max="1000" step="1" value="0" aria-label="Journey progress">
@@ -50,6 +57,7 @@
       </div>
     </section>
     <section id="guide" aria-label="Study explanation">
+      <div id="case-observation" hidden></div>
       <div id="context"></div>
       <div id="moment" aria-live="polite"></div>
       <div id="inspect"></div>

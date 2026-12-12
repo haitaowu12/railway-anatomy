@@ -17,6 +17,7 @@
 </header>
 <main id="study">
   <h1>Worked cases</h1>
+  <a id="case-return" hidden>Return to the original equipment →</a>
   <p id="subtitle">Predict what will change, then test one assumption. All values are illustrative and have no operational authority.</p>
   <nav id="index" aria-label="Worked cases"><a href="#freshness">Control rooms</a><a href="#supply">Station power</a><a href="#access">Passenger access</a><a href="#air">Tunnel ventilation</a><a href="#allocation">Workshop release</a><a href="#water">Depot water</a></nav>
   <noscript>Each case shows its starting observation. Enable JavaScript to change the values.</noscript>
@@ -27,7 +28,7 @@
       <p class="question">Two desks agree that a breaker is closed. Do they have two independent observations?</p>
       <p>The main and backup displays take their data from one gateway. Give the example a five-second freshness limit. Both screens repaint every second.</p>
       <div class="further">
-        <a href="./facilities.html#control/6/default/1/465/hosts">Locate in the model · Operations control centre →</a>
+        <a href="./facilities.html?trial=freshness&amp;value=120#control/6/default/1/465/hosts">Locate in the model · Operations control centre →</a>
         <a href="./reading.html#concept-occ-information-quality">Study the related component →</a>
       </div>
     </div>
@@ -51,7 +52,7 @@
       <p class="question">The supervisory display stops updating. Which local readings would distinguish a supply problem from a reporting problem?</p>
       <p>Compare three time-aligned records. Independent instruments observe a station supply and one protected output. The communication status refers only to the monitored point.</p>
       <div class="further">
-        <a href="./facilities.html#plant/6/default/1/220/board">Locate in the model · Station plant rooms →</a>
+        <a href="./facilities.html?trial=supply&amp;value=0#plant/3/default/0/0/board">Locate in the model · Station plant rooms →</a>
         <a href="./reading.html#concept-station-ups">Study the related component →</a>
       </div>
     </div>
@@ -74,7 +75,7 @@
       <p class="question">The platform lift is out of service. Does a confirmed accessible taxi finish the job?</p>
       <p>A passenger needs boarding assistance at the replacement station. Its agreed assistance window ends at 17:30. Change the taxi’s arrival time and compare it with the handover.</p>
       <div class="further">
-        <a href="./facilities.html#station/6/underground/1/750/lift-b">Locate in the model · Passenger station →</a>
+        <a href="./facilities.html?trial=access&amp;value=60#station/6/underground/1/750/lift-b">Locate in the model · Passenger station →</a>
         <a href="./reading.html#concept-access-assistance">Study the related component →</a>
       </div>
     </div>
@@ -98,7 +99,7 @@
       <p class="question">The display shows an exhaust request and the motor is running. Which direction is the air moving?</p>
       <p>Take a 2 m² measurement section. Positive velocity means exhaust in this example. Change the mean velocity normal to the section. The command stays the same.</p>
       <div class="further">
-        <a href="./facilities.html#ventilation/6/default/1/745/duty">Locate in the model · Tunnel ventilation facility →</a>
+        <a href="./facilities.html?trial=air&amp;value=-1#ventilation/4/default/0/0/duty">Locate in the model · Tunnel ventilation facility →</a>
         <a href="./reading.html#concept-tvcs-controller">Study the related component →</a>
       </div>
     </div>
@@ -122,7 +123,7 @@
       <p class="question">A wheelset inspection is complete. Does the proposed train duty fit the remaining interval?</p>
       <p>The illustrative return notice leaves 100 km before a further inspection. Compare duties without an intermediate inspection. These distances are invented for the exercise.</p>
       <div class="further">
-        <a href="./facilities.html#workshop/6/default/1/900/release">Locate in the model · Rolling-stock workshop →</a>
+        <a href="./facilities.html?trial=allocation&amp;value=140#workshop/6/default/0/900/release">Locate in the model · Rolling-stock workshop →</a>
         <a href="./reading.html#concept-depot-maintenance-release">Study the related component →</a>
       </div>
     </div>
@@ -146,7 +147,7 @@
       <p class="question">If the wash system captures 80% of applied water, how much can we say was actually reused?</p>
       <p>Of 1,000 L applied, 800 L reach collection. Tank inventories are unchanged for this interval. Divide the collected stream between reuse and a separate outflow. The 200 L collection gap stays fixed.</p>
       <div class="further">
-        <a href="./facilities.html#drainage/6/default/1/630/treatment">Locate in the model · Depot utilities and drainage →</a>
+        <a href="./facilities.html?trial=water&amp;value=700#drainage/3/default/0/0/treatment">Locate in the model · Depot utilities and drainage →</a>
         <a href="./reading.html#concept-depot-water-recovery">Study the related component →</a>
       </div>
     </div>

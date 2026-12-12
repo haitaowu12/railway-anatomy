@@ -1,4 +1,4 @@
-import {taskFor} from '../dist/facility-exercises.js';
+import {caseModelUrl} from '../dist/case-route.js';
 import {writeFile} from 'node:fs/promises';
 import {CASES} from '../dist/worked-cases.js';
 import {figure} from '../dist/case-figures.js';
@@ -7,7 +7,6 @@ import {byId} from '../dist/facility-catalog.js';
 function article(c,i){
   const start=c.result(c.start);
   const facility=byId.get(c.sites[0]);
-  const variant=facility.variants?.[0].id||'default';
   const input=c.choices?`<fieldset><legend>${c.control}</legend>${c.choices.map((s,k)=>`<label><input type="radio" name="${c.id}" value="${k}" ${c.start===k?'checked':''}> ${s}</label>`).join('')}</fieldset>`:
     `<label for="set-${c.id}">${c.control}</label>
      <div class="scale"><input type="range" id="set-${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.start}"><output for="set-${c.id}"></output></div>`;
@@ -18,7 +17,7 @@ function article(c,i){
       <p class="question">${c.question}</p>
       <p>${c.setup}</p>
       <div class="further">
-        <a href="./facilities.html#${facility.id}/6/${variant}/1/${taskFor(facility.id,c.focus,variant).time}/${c.focus}">Locate in the model · ${facility.title} →</a>
+        <a href="${caseModelUrl(c,c.start).replaceAll('&','&amp;')}">Locate in the model · ${facility.title} →</a>
         <a href="./reading.html#concept-${c.topic}">Study the related component →</a>
       </div>
     </div>
@@ -55,6 +54,7 @@ export async function generateCases(){
 </header>
 <main id="study">
   <h1>Worked cases</h1>
+  <a id="case-return" hidden>Return to the original equipment →</a>
   <p id="subtitle">Predict what will change, then test one assumption. All values are illustrative and have no operational authority.</p>
   <nav id="index" aria-label="Worked cases">${CASES.map(c=>`<a href="#${c.id}">${c.short}</a>`).join('')}</nav>
   <noscript>Each case shows its starting observation. Enable JavaScript to change the values.</noscript>

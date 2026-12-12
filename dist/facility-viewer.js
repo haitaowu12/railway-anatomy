@@ -1,3 +1,4 @@
+import {inspectionFrame,inspectionBounds,drawOnly,cutDistance} from './inspection.js';
 import * as T from './vendor/three.module.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {ColorfiguresRenderer} from './colorfigures-renderer.js';
@@ -34,6 +35,7 @@ export function createStage(container,choose,forceDrawing=false){
     sun.shadow.bias=-.00018;sun.shadow.normalBias=.016;
   }
   let model,markers=[],width=1,height=1,frame,targetSpan=1,scheduled=0,selected='',onPins=true;
+  let separate=false,depth=0,anatomy=false;
   const ray=new T.Raycaster();
   const halo=new T.Box3Helper(new T.Box3(),0xd2520a);
   halo.material.depthTest=false;halo.renderOrder=90;halo.visible=false;
@@ -43,18 +45,22 @@ export function createStage(container,choose,forceDrawing=false){
     scheduled=0;if(!model||!width)return;
     camera.updateMatrixWorld();
     const chosen=model.items.get(selected);
-    halo.visible=isShown(chosen?.node);
+    const only=separate&&isShown(chosen?.node);
+    halo.visible=!only&&isShown(chosen?.node);
     if(chosen){
-      halo.box.setFromObject(chosen.node);
+      halo.box.copy(inspectionBounds(chosen.node));
       if(halo.box.isEmpty())halo.visible=false;
       else halo.box.expandByScalar(.035);
     }
-    renderer.render(scene,camera);
+    const near=only?cutDistance(chosen.node,camera,depth):.01;
+    if(near!==camera.near){camera.near=near;camera.updateProjectionMatrix();}
+    const paint=()=>renderer.render(scene,camera);
+    if(only)drawOnly(chosen.node,paint);else paint();
     if(!onPins)return;
     const occupied=[];
     for(const {a,b} of markers){
       const v=globalAnchor(a).project(camera),x=(v.x+1)*width/2,y=(1-v.y)*height/2;
-      const hide=!isShown(a.node)||x<14||x>width-14||y<14||y>height-14||Math.abs(v.z)>1||occupied.some(([u,w])=>Math.hypot(x-u,y-w)<32);
+      const hide=(only&&a!==chosen)||!isShown(a.node)||x<14||x>width-14||y<14||y>height-14||Math.abs(v.z)>1||occupied.some(([u,w])=>Math.hypot(x-u,y-w)<32);
       b.hidden=hide;if(hide)continue;
       b.style.transform='translate('+Math.round(x-15)+'px,'+Math.round(y-15)+'px)';
       occupied.push([x,y]);
@@ -101,20 +107,31 @@ export function createStage(container,choose,forceDrawing=false){
   function reset(preset='iso'){
     if(!model)return;
     const d=preset==='plan'?vector(0,1,.00001):preset==='front'?vector(0,.025,1):frame.direction;
-    aim(frame.target,d,preset==='iso'?frame.width:null);
+    const chosen=anatomy&&model.items.get(selected);
+    const view=chosen&&inspectionFrame(chosen.node,d);
+    if(view)aim(view.target,d,view.width);
+    else aim(frame.target,d,preset==='iso'?frame.width:null);
   }
   function highlight(id,zoom=false){
     selected=id;
     for(const {a,b} of markers)b.setAttribute('aria-pressed',String(a.id===id));
     markers.sort((a,b)=>Number(b.a.id===id)-Number(a.a.id===id));
     const item=model?.items.get(id);
+    canvas.setAttribute('aria-label',(item?item.label+'. ':'')+'Facility model. Use arrow keys to orbit and plus or minus to zoom. Home resets the view.');
+    if(anatomy&&!zoom)reset();
     if(zoom&&isShown(item?.node)){
       const bounds=new T.Box3().setFromObject(item.node);
       if(!bounds.isEmpty())aim(bounds.getCenter(vector()),frame.direction,Math.max(2.3,bounds.getSize(vector()).length()*1.45));
     }
     invalidate();
   }
-  function load(m){
+  function inspect(isolated,amount){
+    separate=anatomy&&isolated;
+    depth=separate?amount:0;
+    invalidate();
+  }
+  function load(m,isAnatomy=false){
+    anatomy=isAnatomy;separate=false;depth=0;
     model?.dispose();model=m;frame=m.frame;scene.add(m.root);
     const radius=Math.max(2,m.bounds.getSize(vector()).length()*.58),c=m.bounds.getCenter(vector());
     sun.position.copy(c).addScaledVector(vector(-.75,1.65,.78),radius);
@@ -137,7 +154,7 @@ export function createStage(container,choose,forceDrawing=false){
     if(!down||!model||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
     const rect=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2((e.clientX-rect.left)*2/width-1,1-(e.clientY-rect.top)*2/height),camera);
-    const meshes=[];model.root.traverseVisible(n=>{if(n.isMesh)meshes.push(n);});
+    const meshes=[];(separate&&model.items.get(selected)?.node||model.root).traverseVisible(n=>{if(n.isMesh)meshes.push(n);});
     let n=ray.intersectObjects(meshes,false)[0]?.object;
     while(n&&!n.userData.facilityItem)n=n.parent;
     if(n)choose(n.userData.facilityItem);
@@ -158,5 +175,5 @@ export function createStage(container,choose,forceDrawing=false){
   orbit.addEventListener('change',invalidate);
   new ResizeObserver(resize).observe(container);
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();status.textContent='Graphics paused · use Illustrated';});
-  return {load,reset,zoom,usePins,highlight,invalidate,canvas,gpu};
+  return {load,inspect,reset,zoom,usePins,highlight,invalidate,canvas,gpu};
 }

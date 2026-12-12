@@ -143,7 +143,14 @@ export function taskFor(facility,item,variant){
   return {concept:variants[[facility,variant,item].join('/')]||base,time,peer,question,answer};
 }
 export const facilityTargets=new Map();
-for(const [facility,label] of PLACES)for(const [item,[concept]] of Object.entries(tasks[facility])){
+const defaults={power:'rail',guideway:'elevated'};
+function addTarget(concept,facility,item,label,variant){
   if(!facilityTargets.has(concept))facilityTargets.set(concept,[]);
-  facilityTargets.get(concept).push({facility,item,label});
+  facilityTargets.get(concept).push({facility,item,label,variant});
+}
+for(const [facility,label] of PLACES)for(const [item,[concept]] of Object.entries(tasks[facility])){
+  const alternatives=Object.keys(variants).map(key=>key.split('/')).filter(([id,,key])=>id===facility&&key===item);
+  const variant=alternatives.length?defaults[facility]:'default';
+  addTarget(concept,facility,item,label,variant);
+  for(const [,v] of alternatives)addTarget(taskFor(facility,item,v).concept,facility,item,label,v);
 }

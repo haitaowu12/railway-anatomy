@@ -13,7 +13,7 @@ export function studyPanel(id,{inFacility=false}={}){
   if(!a)return '';
   const exercise=CASES.find(c=>c.topic===id);
   const targets=facilityTargets.get(id)||[];
-  const jump=inFacility?'':targets.map(({facility,item,label})=>'<a class="facility-study" href="./facilities.html#'+facility+'/3/default/0/0/'+item+'">Find it in '+escape(label)+' →</a>').join('');
+  const jump=inFacility?'':targets.map(({facility,item,label,variant})=>'<a class="facility-study" href="./facilities.html#'+facility+'/3/'+variant+'/0/0/'+item+'">Find it in '+escape(label)+(variant==='default'?'':' · '+variant)+' →</a>').join('');
   return `<section class="component-study" data-study="${id}" aria-label="Engineering detail and activity">
     <h3>Engineering detail</h3>
     <p>${escape(a.why)}</p>

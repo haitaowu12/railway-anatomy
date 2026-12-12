@@ -150,7 +150,7 @@ try{
   await fits(mobile);
   await mobile.locator('#inspect .item-deeper > summary').tap();
   assert(await mobile.locator('#inspect .reading-picks a').first().isVisible());
-  await mobile.locator('#inspect .item-deeper a[href*="reading.html#concept-"]').tap();
+  await mobile.locator('#inspect .item-deeper a[data-reading-topic]').tap();
   await mobile.locator('article:target .component-study').waitFor();
   await trace(mobile.locator('article:target .component-study'));
   assert.equal(await mobile.locator('article:target .study-path li').first().evaluate(el=>getComputedStyle(el).animationName),'none');

@@ -123,3 +123,23 @@ main{padding:12px 10px 30px}#place{width:100%;min-height:42px;font-size:16px}
 #signal span,#links small{display:flex;align-items:center;gap:6px}
 #signal i,#links i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);border:1px solid #1626473d;flex:none}
 @media(max-width:700px){#subject{font-size:12px}#cases button{flex:auto}#cases{gap:4px}#cases button{padding-inline:5px}}
+
+#section-controls:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;border-top:1px solid var(--edge)}
+#section-controls input{flex:1;min-width:56px;accent-color:var(--teal);height:36px}
+#section-controls label{font-size:14px;font-weight:600}
+#section-controls p{font-size:13px;color:var(--muted);flex:1 0 100%}
+#section-controls output{font-variant-numeric:tabular-nums;min-width:38px}
+#isolate[aria-pressed=true],#isolate[aria-pressed=true]:hover{background:var(--teal);color:white}
+#levels a[aria-current]:hover{background:#163cae;color:white}
+#levels a[aria-current] b{color:var(--accent)}
+#context .part-chain{font-size:14px;color:var(--teal);font-weight:600}
+#inspect .item-task .task-links a{padding:10px;min-height:40px}
+#stage canvas:focus-visible{outline-offset:-4px}
+
+
+#case-observation{border:1px solid #b2d8d8;background:#f1fcfb;padding:12px;border-radius:9px;margin-bottom:12px}
+#case-observation a{display:block;margin:9px 0}
+#case-observation p{margin:6px 0}
+#case-observation strong{font-size:20px;color:#075d5b}
+#case-observation svg{width:100%;background:white;border-radius:6px;margin:8px 0}
+#context .anatomy-reset{margin-top:8px}
