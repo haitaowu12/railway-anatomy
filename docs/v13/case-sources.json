@@ -1,0 +1,64 @@
+[
+  {
+    "case": "freshness",
+    "title": "OPC UA Part 8, section 7.3",
+    "url": "https://reference.opcfoundation.org/specs/OPC-10000-8/7.3",
+    "scope": "Last usable value and communication quality. The age limit is invented."
+  },
+  {
+    "case": "supply",
+    "title": "Rail Baltica, Railway energy part 3, revision 104",
+    "url": "https://www.railbaltica.org/wp-content/uploads/2026/11/RBDG-MAN-020-0104_DG_RailwayEnergyPart3-NonTractionPowerSupply.pdf",
+    "scope": "Load classification and UPS indications. These project requirements do not establish universal voltages or autonomy.",
+    "pdfPages": [
+      7,
+      10
+    ],
+    "pdfSha256": "65483b63d7db1854815b008ff4b21939a3da936b8c03f53547b25547a573efff"
+  },
+  {
+    "case": "access",
+    "title": "ORR Accessible Travel Policy guidance, October 2025",
+    "url": "https://www.orr.gov.uk/sites/default/files/2025-10/october-2025-accessible-travel-policy-guidance.pdf",
+    "scope": "Alternative transport and disruption arrangements in Britain. The taxi timing and assistance window are illustrative.",
+    "pdfPages": [
+      35,
+      36,
+      37,
+      38
+    ],
+    "pdfSha256": "ab73bf9624e0290636c86306ea835a12eb432f0c2903ac3939b985ebaafea33e"
+  },
+  {
+    "case": "air",
+    "title": "NTSB RAR-16/01, section 3.3.2",
+    "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/RAR1601.pdf",
+    "scope": "The investigation describes remote control and reversal problems. The signed flow example is independent of the accident.",
+    "pdfPages": [
+      48,
+      49
+    ],
+    "pdfSha256": "bd1c08b03aa8cf44ad081b41800a8c16f67160e4af1558673d3e165dea32bdf4"
+  },
+  {
+    "case": "allocation",
+    "title": "ERA guidance on ECM certification, version 10",
+    "url": "https://www.era.europa.eu/sites/default/files/2026-02/guidance%20on%20ecm%20certification%20process%20-%20version%2010.0%20%282025%29.pdf?t=1793526672",
+    "scope": "Maintenance evidence, restrictions and return information in the European framework. The distance allowance is hypothetical.",
+    "pdfPages": [
+      36,
+      37
+    ],
+    "pdfSha256": "c2bb435b3c5718725c2fb75537a15f848a4b8022bf406bf999b9e9f8960afef5"
+  },
+  {
+    "case": "water",
+    "title": "Metrolinx Rail Maintenance and Storage Facilities Standard, section 5.10.41",
+    "url": "https://assets.metrolinx.com/image/upload/v1738255786/Documents/Engineering/Rail_maintenance_and_storage_facilities_standard.pdf",
+    "scope": "Treatment and rinse streams. The water balance has invented quantities and cannot establish water quality.",
+    "pdfPages": [
+      74
+    ],
+    "pdfSha256": "b73e3860d904da6485a43efa86294c4de76fa5aeeaa451d4c77d1ea18bf25f29"
+  }
+]

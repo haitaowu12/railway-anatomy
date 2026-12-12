@@ -1,0 +1,102 @@
+{
+  "release": {
+    "project": "railway-anatomy",
+    "version": "13.0.0",
+    "build": "99c6a1553c2b1be0"
+  },
+  "captures": [
+    {
+      "file": "desk-compare.png",
+      "route": "facilities.html#control/6/default/1/570/power",
+      "width": 1440,
+      "height": 960,
+      "sha256": "2b1b3b48a58dcbc9345af8dc870ce199dfc3841ea53b67df222a2533609debaa"
+    },
+    {
+      "file": "case-freshness.png",
+      "route": "cases.html#freshness",
+      "width": 1440,
+      "height": 960,
+      "sha256": "474c7a6457415720a2294c6d06835230a6ed8b9fc44a8a32122b7ad0ecd9902a"
+    },
+    {
+      "file": "case-supply.png",
+      "route": "cases.html#supply",
+      "width": 1440,
+      "height": 960,
+      "sha256": "f82a8530a7ce31753484d3460e16d3f401c3cf3598cc565014e919c34a3e15fb"
+    },
+    {
+      "file": "case-access.png",
+      "route": "cases.html#access",
+      "width": 1440,
+      "height": 960,
+      "sha256": "77ec9e703cb8d0c670e3b63fa9d1d97c11a903aec2c89005a9f1484c98c17b04"
+    },
+    {
+      "file": "case-air.png",
+      "route": "cases.html#air",
+      "width": 1440,
+      "height": 960,
+      "sha256": "950882dd9636811ff3b9188971b4cec0aa060301073e7d9a25f877195c5c3a72"
+    },
+    {
+      "file": "case-allocation.png",
+      "route": "cases.html#allocation",
+      "width": 1440,
+      "height": 960,
+      "sha256": "63769211c26dbb38110e31aac96a9c3207d25688b4a09b4b58c673db4fd26a33"
+    },
+    {
+      "file": "case-water.png",
+      "route": "cases.html#water",
+      "width": 1440,
+      "height": 960,
+      "sha256": "2b903a3e8656d0149455b28686dd3acc1b52564a4ea44369ba4cbc036a6d0cd8"
+    },
+    {
+      "file": "reading-detail.png",
+      "route": "reading.html#concept-occ-information-quality",
+      "width": 1440,
+      "height": 960,
+      "sha256": "f2b7b3581550e34530196beda2c47645aa11ab6627799e3d7aedcfe3ba1f60b0"
+    },
+    {
+      "file": "lesson-readings.png",
+      "route": "index.html?propulsion=lim&control=loop#learn/station-context",
+      "width": 1440,
+      "height": 960,
+      "sha256": "51e2d41d37941968136418c83386cb6278ce91fb18b958c5e6889f63944ec99a"
+    },
+    {
+      "file": "phone-air-start.png",
+      "route": "cases.html#air",
+      "width": 390,
+      "height": 844,
+      "sha256": "ec353604c8cfb029c767b8b88ace4f36f8b6b7058228be08fa12f59eeda0277c"
+    },
+    {
+      "file": "phone-air-change.png",
+      "route": "cases.html#air",
+      "width": 390,
+      "height": 844,
+      "sha256": "f02cd28d52bbd298dcb5e67145d0c01080fc9373682b4b78fc7f8be449f5f932"
+    },
+    {
+      "file": "phone-reading.png",
+      "route": "reading.html#concept-jm-axial-fan",
+      "width": 390,
+      "height": 844,
+      "sha256": "5647a09b193c4361a84d5286f627ecd6183e06d65e9b61bf1e401d2371eafe44"
+    },
+    {
+      "file": "phone-outcome.png",
+      "route": "reading.html#concept-jm-axial-fan",
+      "width": 390,
+      "height": 844,
+      "sha256": "ed1a7a508410c409c22b24783e9f6beafe9ab5cf2ec29299e3107e31d5a6964c"
+    }
+  ],
+  "errors": [],
+  "browser": "Chromium 149.0.7827.55 · Playwright · SwiftShader"
+}

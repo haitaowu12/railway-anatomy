@@ -12,7 +12,18 @@ I work in the railway industry, and I often see graduates arrive with strong eng
 
 I built Railway Anatomy to make that picture easier to explore. You can start with a familiar place or piece of equipment, look inside it, and follow the relationships into other systems. I hope it gives young professionals a useful starting point, and helps experienced practitioners see beyond their own discipline, compare explanations and share what they know.
 
-## Facilities in the local v12 build
+## Learning in the local v13 build
+
+Open [Open-Railway-Anatomy.command](Open-Railway-Anatomy.command) on a Mac with Node.js 24. The web links above lead to existing public versions. The v13 build is local.
+
+- In **Explore** or **Field guide**, choose a component and open **Trace the relationship**. Make a prediction, compare your reasoning with the explanation and look for supporting evidence in **Read to answer**.
+- In **Learn**, each of the 32 lessons pairs its main subject with a connected function. Use **Further reading for this lesson** to inspect both.
+- In **Facilities**, select equipment and use **Compare in the model** to revisit the same item at the same point in normal, degraded and recovery conditions.
+- In **Learn → Try the six worked cases**, vary a reading, time or quantity. Compare the effect on the diagram with the limits of the conclusion.
+
+[Read the v13 verification notes](docs/V13.md) · [View the illustrated review](docs/v13/review.html)
+
+## Facilities introduced in v12
 
 Open **Facilities** on the top bar. Choose a site, remove its envelope in **Cutaway**, and select an item to trace it through **Equipment** and **Anatomy**. In **Journey**, pick a connection to see where it occurs. In **Scenarios**, compare Normal, Degraded and Recovery at the same point in time.
 

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning review · Railway Anatomy 13</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#142d51;font:17px/1.55 system-ui,sans-serif}
+header{background:#102b50;color:#fff;border-top:6px solid #36c2ae;padding:42px 0 30px}
+main,header div{width:min(1140px,93%);margin:auto}
+header p{color:#d4e4fe}header span,h2 small{font-weight:650;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#81e3d4}
+h1,h2,h3{line-height:1.17;text-wrap:balance;letter-spacing:-.035em}
+h1{font-size:clamp(34px,5vw,60px);margin:15px 0 10px}
+h2{font-size:clamp(25px,3vw,35px);margin:35px 0 14px}h2 small{color:#006d62;display:block;margin-bottom:9px}
+h3{font-size:21px;margin:5px 0 10px}p{margin:8px 0 16px;max-width:77ch}
+a{color:#1d4bbb;text-underline-offset:3px}a:focus-visible,summary:focus-visible{outline:3px solid darkorange;outline-offset:4px}
+nav{display:flex;gap:10px 24px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid #c6d5e9}nav a{font-weight:600}
+.grid,.wide,.phones,.gallery{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.wide{grid-template-columns:2fr 1fr}
+.phones{grid-template-columns:repeat(3,minmax(0,1fr))}
+figure,.case,details{border-radius:12px;background:white;margin:0;border:1px solid #ccdaed;overflow:hidden}
+img{display:block;width:100%;height:auto}
+figcaption,.case section{padding:14px 18px;font-size:15px;color:#304967}
+.case section{border-top:1px solid #d7e4f4}.case figcaption{display:none}.case figure{border:0;border-radius:0}
+.case p{margin:8px 0}.case a{font-weight:600}
+details{padding:16px;margin:15px 0 32px}summary{font-weight:600;color:#1d4bbb;cursor:pointer}
+.gallery{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin-top:18px}
+.gallery img{aspect-ratio:1.5;object-fit:contain;background:#ecf2fb}
+footer{font-size:15px;padding:22px 0 50px;margin:35px 0 0;border-top:1px solid #c6d5e9}
+@media(max-width:720px){.grid,.wide,.phones{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.phones figure{max-width:390px;margin:auto}}
+</style>
+</head>
+<body>
+<header><div><span>Railway Anatomy · Local edition 13.0.0</span>
+<h1>Learning from the evidence</h1>
+<p>What does a controller know when two screens agree? What can a motor tell us about airflow? Start with a model, make a prediction and follow the evidence to its source.</p>
+<p>12 December 2026 · Chromium 149 · Build 99c6a1553c2b1be0</p></div></header>
+<main>
+<nav aria-label="Review"><a href="#model">Equipment</a><a href="#studies">Reading</a><a href="#cases">Six cases</a><a href="#phone">Phone widths</a><a href="#checks">Verification</a></nav>
+<h2 id="model"><small>01 · Facilities</small>Hold the position steady</h2>
+<p>Choose a desk, predict the effect of losing a report and compare conditions at the same point in the journey. Select any image in this review to see the original browser capture.</p>
+<div class="wide"><figure><a href="facilities/control-cutaway.png"><img alt="The control room has four work positions and a shared display." src="facilities/control-cutaway.png" loading="eager"></a><figcaption>The control room has four work positions and a shared display.</figcaption></figure>
+<figure><a href="learning/desk-compare.png"><img alt="The power desk remains selected at 57% in the degraded condition." src="learning/desk-compare.png" loading="eager"></a><figcaption>The power desk remains selected at 57% in the degraded condition.</figcaption></figure>
+</div><h2 id="studies"><small>02 · Component activities</small>Explain the result</h2><p>Each of the 366 entries has an explanation, a prediction and an evidence check. The 32 lessons each connect two readings. All 15 guides offer a question to take to a source.</p><div class="grid"><figure><a href="learning/reading-detail.png"><img alt="A screen redraw can leave the age of the field report unchanged." src="learning/reading-detail.png" loading="lazy"></a><figcaption>A screen redraw can leave the age of the field report unchanged.</figcaption></figure>
+<figure><a href="learning/lesson-readings.png"><img alt="The station lesson follows the audio path and then the supervisory connection." src="learning/lesson-readings.png" loading="lazy"></a><figcaption>The station lesson follows the audio path and then the supervisory connection.</figcaption></figure>
+</div><h2 id="cases"><small>03 · Worked cases</small>Change one assumption</h2><p>The examples use invented observations. Each case in the app has an adjustable input and a link to a related facility. The links below open the public sources.</p><div class="grid"><div class="case"><figure><a href="learning/case-freshness.png"><img alt="Two screens, one observation" src="learning/case-freshness.png" loading="lazy"></a><figcaption>Two screens, one observation</figcaption></figure>
+<section><h3>Two screens, one observation</h3><p>Last usable value and communication quality. The age limit is invented.</p><a href="https://reference.opcfoundation.org/specs/OPC-10000-8/7.3">OPC UA Part 8, section 7.3 ↗</a></section>
+</div><div class="case"><figure><a href="learning/case-supply.png"><img alt="Supply or reporting loss" src="learning/case-supply.png" loading="lazy"></a><figcaption>Supply or reporting loss</figcaption></figure>
+<section><h3>Supply or reporting loss</h3><p>Load classification and UPS indications. These project requirements do not establish universal voltages or autonomy.</p><a href="https://www.railbaltica.org/wp-content/uploads/2026/11/RBDG-MAN-020-0104_DG_RailwayEnergyPart3-NonTractionPowerSupply.pdf#page=10">Rail Baltica, Railway energy part 3, revision 104 ↗</a></section>
+</div><div class="case"><figure><a href="learning/case-access.png"><img alt="Passenger assistance and arrival time" src="learning/case-access.png" loading="lazy"></a><figcaption>Passenger assistance and arrival time</figcaption></figure>
+<section><h3>Passenger assistance and arrival time</h3><p>Alternative transport and disruption arrangements in Britain. The taxi timing and assistance window are illustrative.</p><a href="https://www.orr.gov.uk/sites/default/files/2025-10/october-2025-accessible-travel-policy-guidance.pdf#page=35">ORR Accessible Travel Policy guidance, October 2025 ↗</a></section>
+</div><div class="case"><figure><a href="learning/case-air.png"><img alt="Fan command and measured airflow" src="learning/case-air.png" loading="lazy"></a><figcaption>Fan command and measured airflow</figcaption></figure>
+<section><h3>Fan command and measured airflow</h3><p>The investigation describes remote control and reversal problems. The signed flow example is independent of the accident.</p><a href="https://www.ntsb.gov/investigations/AccidentReports/Reports/RAR1601.pdf#page=48">NTSB RAR-16/01, section 3.3.2 ↗</a></section>
+</div><div class="case"><figure><a href="learning/case-allocation.png"><img alt="Maintenance release and allocation" src="learning/case-allocation.png" loading="lazy"></a><figcaption>Maintenance release and allocation</figcaption></figure>
+<section><h3>Maintenance release and allocation</h3><p>Maintenance evidence, restrictions and return information in the European framework. The distance allowance is hypothetical.</p><a href="https://www.era.europa.eu/sites/default/files/2026-02/guidance%20on%20ecm%20certification%20process%20-%20version%2010.0%20%282025%29.pdf?t=1793526672#page=37">ERA guidance on ECM certification, version 10 ↗</a></section>
+</div><div class="case"><figure><a href="learning/case-water.png"><img alt="Wash water captured and reused" src="learning/case-water.png" loading="lazy"></a><figcaption>Wash water captured and reused</figcaption></figure>
+<section><h3>Wash water captured and reused</h3><p>Treatment and rinse streams. The water balance has invented quantities and cannot establish water quality.</p><a href="https://assets.metrolinx.com/image/upload/v1738255786/Documents/Engineering/Rail_maintenance_and_storage_facilities_standard.pdf#page=74">Metrolinx Rail Maintenance and Storage Facilities Standard, section 5.10.41 ↗</a></section>
+</div></div><h2 id="phone"><small>04 · Reduced motion</small>Follow the change without playback</h2><p>These are Chromium captures at a 390-pixel viewport. They show the direction change and its interpretation. The physical device check remains open.</p><div class="phones"><div><figure><a href="learning/phone-air-start.png"><img alt="At −1 m/s, the measured flow opposes the request." src="learning/phone-air-start.png" loading="lazy"></a><figcaption>At −1 m/s, the measured flow opposes the request.</figcaption></figure>
+<figure><a href="learning/phone-air-change.png"><img alt="At +1 m/s, flow through this section agrees with the request." src="learning/phone-air-change.png" loading="lazy"></a><figcaption>At +1 m/s, flow through this section agrees with the request.</figcaption></figure>
+</div><figure><a href="learning/phone-reading.png"><img alt="A trace through the fan with reduced motion enabled." src="learning/phone-reading.png" loading="lazy"></a><figcaption>A trace through the fan with reduced motion enabled.</figcaption></figure>
+<figure><a href="learning/phone-outcome.png"><img alt="The explanation distinguishes blade passage from delivered flow." src="learning/phone-outcome.png" loading="lazy"></a><figcaption>The explanation distinguishes blade passage from delivered flow.</figcaption></figure>
+</div><h2 id="checks"><small>05 · Verification</small>What the checks establish</h2><p>69 checks passed. Equipment links were checked for 102 items across 17 arrangements and three operating conditions. The two browser runs captured 47 views. The layouts, illustrative values and exercises still require practitioner judgement.</p><p>287 of 315 document requests returned HTTP 200. The other 28 remain inconclusive. Reachability alone cannot confirm that a document supports a claim.</p><details><summary>Browse all 34 facility captures</summary><div class="gallery"><figure><a href="facilities/control-site.png"><img alt="Control site" src="facilities/control-site.png" loading="lazy"></a><figcaption>Control site</figcaption></figure>
+<figure><a href="facilities/control-cutaway.png"><img alt="Control cutaway" src="facilities/control-cutaway.png" loading="lazy"></a><figcaption>Control cutaway</figcaption></figure>
+<figure><a href="facilities/control-anatomy.png"><img alt="Control anatomy" src="facilities/control-anatomy.png" loading="lazy"></a><figcaption>Control anatomy</figcaption></figure>
+<figure><a href="facilities/control-case-0.png"><img alt="Control case 0" src="facilities/control-case-0.png" loading="lazy"></a><figcaption>Control case 0</figcaption></figure>
+<figure><a href="facilities/control-case-1.png"><img alt="Control case 1" src="facilities/control-case-1.png" loading="lazy"></a><figcaption>Control case 1</figcaption></figure>
+<figure><a href="facilities/control-case-2.png"><img alt="Control case 2" src="facilities/control-case-2.png" loading="lazy"></a><figcaption>Control case 2</figcaption></figure>
+<figure><a href="facilities/backup-default.png"><img alt="Backup default" src="facilities/backup-default.png" loading="lazy"></a><figcaption>Backup default</figcaption></figure>
+<figure><a href="facilities/backup-held.png"><img alt="Backup held" src="facilities/backup-held.png" loading="lazy"></a><figcaption>Backup held</figcaption></figure>
+<figure><a href="facilities/backup-recovery.png"><img alt="Backup recovery" src="facilities/backup-recovery.png" loading="lazy"></a><figcaption>Backup recovery</figcaption></figure>
+<figure><a href="facilities/power-rail.png"><img alt="Power rail" src="facilities/power-rail.png" loading="lazy"></a><figcaption>Power rail</figcaption></figure>
+<figure><a href="facilities/power-overhead.png"><img alt="Power overhead" src="facilities/power-overhead.png" loading="lazy"></a><figcaption>Power overhead</figcaption></figure>
+<figure><a href="facilities/telecom-dual.png"><img alt="Telecom dual" src="facilities/telecom-dual.png" loading="lazy"></a><figcaption>Telecom dual</figcaption></figure>
+<figure><a href="facilities/telecom-single.png"><img alt="Telecom single" src="facilities/telecom-single.png" loading="lazy"></a><figcaption>Telecom single</figcaption></figure>
+<figure><a href="facilities/station-underground.png"><img alt="Station underground" src="facilities/station-underground.png" loading="lazy"></a><figcaption>Station underground</figcaption></figure>
+<figure><a href="facilities/station-elevated.png"><img alt="Station elevated" src="facilities/station-elevated.png" loading="lazy"></a><figcaption>Station elevated</figcaption></figure>
+<figure><a href="facilities/station-at-grade.png"><img alt="Station at grade" src="facilities/station-at-grade.png" loading="lazy"></a><figcaption>Station at grade</figcaption></figure>
+<figure><a href="facilities/station-held.png"><img alt="Station held" src="facilities/station-held.png" loading="lazy"></a><figcaption>Station held</figcaption></figure>
+<figure><a href="facilities/station-recovery.png"><img alt="Station recovery" src="facilities/station-recovery.png" loading="lazy"></a><figcaption>Station recovery</figcaption></figure>
+<figure><a href="facilities/workshop-default.png"><img alt="Workshop default" src="facilities/workshop-default.png" loading="lazy"></a><figcaption>Workshop default</figcaption></figure>
+<figure><a href="facilities/workshop-held.png"><img alt="Workshop held" src="facilities/workshop-held.png" loading="lazy"></a><figcaption>Workshop held</figcaption></figure>
+<figure><a href="facilities/workshop-recovery.png"><img alt="Workshop recovery" src="facilities/workshop-recovery.png" loading="lazy"></a><figcaption>Workshop recovery</figcaption></figure>
+<figure><a href="facilities/stores-default.png"><img alt="Stores default" src="facilities/stores-default.png" loading="lazy"></a><figcaption>Stores default</figcaption></figure>
+<figure><a href="facilities/ventilation-default.png"><img alt="Ventilation default" src="facilities/ventilation-default.png" loading="lazy"></a><figcaption>Ventilation default</figcaption></figure>
+<figure><a href="facilities/guideway-elevated.png"><img alt="Guideway elevated" src="facilities/guideway-elevated.png" loading="lazy"></a><figcaption>Guideway elevated</figcaption></figure>
+<figure><a href="facilities/guideway-surface.png"><img alt="Guideway surface" src="facilities/guideway-surface.png" loading="lazy"></a><figcaption>Guideway surface</figcaption></figure>
+<figure><a href="facilities/guideway-tunnel.png"><img alt="Guideway tunnel" src="facilities/guideway-tunnel.png" loading="lazy"></a><figcaption>Guideway tunnel</figcaption></figure>
+<figure><a href="facilities/plant-default.png"><img alt="Plant default" src="facilities/plant-default.png" loading="lazy"></a><figcaption>Plant default</figcaption></figure>
+<figure><a href="facilities/drainage-default.png"><img alt="Drainage default" src="facilities/drainage-default.png" loading="lazy"></a><figcaption>Drainage default</figcaption></figure>
+<figure><a href="facilities/maintenance-0.png"><img alt="Maintenance 0" src="facilities/maintenance-0.png" loading="lazy"></a><figcaption>Maintenance 0</figcaption></figure>
+<figure><a href="facilities/maintenance-4.png"><img alt="Maintenance 4" src="facilities/maintenance-4.png" loading="lazy"></a><figcaption>Maintenance 4</figcaption></figure>
+<figure><a href="facilities/maintenance-7.png"><img alt="Maintenance 7" src="facilities/maintenance-7.png" loading="lazy"></a><figcaption>Maintenance 7</figcaption></figure>
+<figure><a href="facilities/maintenance-8.png"><img alt="Maintenance 8" src="facilities/maintenance-8.png" loading="lazy"></a><figcaption>Maintenance 8</figcaption></figure>
+<figure><a href="facilities/phone-station.png"><img alt="Phone station" src="facilities/phone-station.png" loading="lazy"></a><figcaption>Phone station</figcaption></figure>
+<figure><a href="facilities/phone-workshop.png"><img alt="Phone workshop" src="facilities/phone-workshop.png" loading="lazy"></a><figcaption>Phone workshop</figcaption></figure>
+</div></details><footer><nav aria-label="Records"><a href="../V13.md">Review notes</a><a href="learning/captures.json">Learning routes and hashes</a><a href="facilities/captures.json">Facility routes and hashes</a><a href="case-sources.json">Case sources</a><a href="link-check.json">Access audit</a></nav><p>All captures come from a local build. This review contains no live controls or operational instructions.</p></footer></main></body></html>

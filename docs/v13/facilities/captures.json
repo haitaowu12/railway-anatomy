@@ -1,0 +1,249 @@
+{
+  "release": {
+    "project": "railway-anatomy",
+    "version": "13.0.0",
+    "build": "99c6a1553c2b1be0"
+  },
+  "captures": [
+    {
+      "file": "control-site.png",
+      "route": "facilities.html#control/1/default/0/0/field",
+      "width": 1440,
+      "height": 960,
+      "sha256": "c54519761a4c1abc15a18350eb7372a0c015687884cdee74e58e3ff2858590d6"
+    },
+    {
+      "file": "control-cutaway.png",
+      "route": "facilities.html#control/2/default/0/0",
+      "width": 1440,
+      "height": 960,
+      "sha256": "0ccaa742adb735f4603bc31c7803f54dc2ae5205f98bafa6ef26207c1ad7826f"
+    },
+    {
+      "file": "control-anatomy.png",
+      "route": "facilities.html#control/4/default/0/0/gateway",
+      "width": 1440,
+      "height": 960,
+      "sha256": "b287158be9a831200b2c3fdb367ee8bb1b9a8421871a4c1a16180a98ae4bbd73"
+    },
+    {
+      "file": "control-case-0.png",
+      "route": "facilities.html#control/6/default/0/1000/wall",
+      "width": 1440,
+      "height": 960,
+      "sha256": "ae9d1e2831f9898f4c6aa5d1add32857432b8a0ec2527fafb92f6c5f9ebb76f6"
+    },
+    {
+      "file": "control-case-1.png",
+      "route": "facilities.html#control/6/default/1/1000/wall",
+      "width": 1440,
+      "height": 960,
+      "sha256": "165fedc4e4ce305cd87d16c68acf8950699aaa8813eb66c73693f03b040632b8"
+    },
+    {
+      "file": "control-case-2.png",
+      "route": "facilities.html#control/6/default/2/1000/wall",
+      "width": 1440,
+      "height": 960,
+      "sha256": "7c9fa5b15217cd5ef53bddb8670990236b282504ce8197ae962d3aa742353798"
+    },
+    {
+      "file": "backup-default.png",
+      "route": "facilities.html#backup/2/default/0/0/coordination",
+      "width": 1440,
+      "height": 960,
+      "sha256": "e14b6a287fc4744d37e65e36a2bb4de6d6f25e3d8f24fee68bc3c814c855fd0c"
+    },
+    {
+      "file": "backup-held.png",
+      "route": "facilities.html#backup/6/default/1/1000/wall",
+      "width": 1440,
+      "height": 960,
+      "sha256": "af6884ae10b35dcbe1daeaceeaea668f1a4c2c2c6792b82fbc92d2d9f451081d"
+    },
+    {
+      "file": "backup-recovery.png",
+      "route": "facilities.html#backup/6/default/2/1000/wall",
+      "width": 1440,
+      "height": 960,
+      "sha256": "14dfb5f8f6f15e75219c1207fd1396e14557cb4567ed9be403927c19e19da00b"
+    },
+    {
+      "file": "power-rail.png",
+      "route": "facilities.html#power/2/rail/0/0/transformer",
+      "width": 1440,
+      "height": 960,
+      "sha256": "8daef6054bf9fc59d321c34a3675b89e92987da9297359ab1dc74f853fcf5efe"
+    },
+    {
+      "file": "power-overhead.png",
+      "route": "facilities.html#power/2/overhead/0/0/transformer",
+      "width": 1440,
+      "height": 960,
+      "sha256": "45dfe3a7885f6cefb6d90c2962c1f07125a2a582947597d0ce60342f5ac27b8f"
+    },
+    {
+      "file": "telecom-dual.png",
+      "route": "facilities.html#telecom/2/dual/0/0/patch",
+      "width": 1440,
+      "height": 960,
+      "sha256": "608aeb1db02996153597d2b213537ad7b0e45ea0fe30b3d6e95db7443d0a5606"
+    },
+    {
+      "file": "telecom-single.png",
+      "route": "facilities.html#telecom/2/single/0/0/patch",
+      "width": 1440,
+      "height": 960,
+      "sha256": "7069c593a5ae2a12555ca4f8acddc68199251485234793034c5cdb3c0f353ada"
+    },
+    {
+      "file": "station-underground.png",
+      "route": "facilities.html#station/2/underground/0/0/fare-line",
+      "width": 1440,
+      "height": 960,
+      "sha256": "14167bb62f0a71b2e24a99e30f253ef9c245776b1feb9add1edc5124ba0b5355"
+    },
+    {
+      "file": "station-elevated.png",
+      "route": "facilities.html#station/2/elevated/0/0/fare-line",
+      "width": 1440,
+      "height": 960,
+      "sha256": "689913ba4370e624693130b13dc31074e439407c0c37b4049e585d14adfd5695"
+    },
+    {
+      "file": "station-at-grade.png",
+      "route": "facilities.html#station/2/at-grade/0/0/fare-line",
+      "width": 1440,
+      "height": 960,
+      "sha256": "90a5d887df740e9d097396fc85213aa8e0609c277aa42c48e97d88534b6910c1"
+    },
+    {
+      "file": "station-held.png",
+      "route": "facilities.html#station/6/at-grade/1/1000/train-door",
+      "width": 1440,
+      "height": 960,
+      "sha256": "2e6293d255ae275b02da1b9bd6086c81090c6a4e983960808db960163dff1a83"
+    },
+    {
+      "file": "station-recovery.png",
+      "route": "facilities.html#station/6/at-grade/2/1000/lift-a",
+      "width": 1440,
+      "height": 960,
+      "sha256": "1f92dbf5f6a8998e0e2b463fa68b88dafb7369a8623c5b1507b6ee271dd4a10b"
+    },
+    {
+      "file": "workshop-default.png",
+      "route": "facilities.html#workshop/2/default/0/0/exchange",
+      "width": 1440,
+      "height": 960,
+      "sha256": "a1ee229fb797d5becd48b90e33bdc7e41d137b60d98cf37bc53821d1d33ac150"
+    },
+    {
+      "file": "workshop-held.png",
+      "route": "facilities.html#workshop/6/default/1/1000/vehicle",
+      "width": 1440,
+      "height": 960,
+      "sha256": "9182c00c71c01a759be829da98a65067c44418d27ddc43c8989f8d2b998eb9d0"
+    },
+    {
+      "file": "workshop-recovery.png",
+      "route": "facilities.html#workshop/6/default/2/1000/release",
+      "width": 1440,
+      "height": 960,
+      "sha256": "b4e3068343981b9e40ef745d3f29d67e0b1205de26695cd34aaedcaafe4df7f5"
+    },
+    {
+      "file": "stores-default.png",
+      "route": "facilities.html#stores/2/default/0/0/stock",
+      "width": 1440,
+      "height": 960,
+      "sha256": "daeab7349032fa4b9325692e7763e1f316d8a683de74ea6975af2eab155f5e6d"
+    },
+    {
+      "file": "ventilation-default.png",
+      "route": "facilities.html#ventilation/2/default/0/0/branch",
+      "width": 1440,
+      "height": 960,
+      "sha256": "c7ae33af9e6073a2e137a15ac9a2d045022b2a7b9c583829db1a76c1180df3b9"
+    },
+    {
+      "file": "guideway-elevated.png",
+      "route": "facilities.html#guideway/2/elevated/0/0/ground",
+      "width": 1440,
+      "height": 960,
+      "sha256": "6479e31553c962539880ea87bbbfb11a3bee24509c39c9212b72d839f1c86b62"
+    },
+    {
+      "file": "guideway-surface.png",
+      "route": "facilities.html#guideway/2/surface/0/0/ground",
+      "width": 1440,
+      "height": 960,
+      "sha256": "3ba0261e4c973ac66f36081e37003991aa68f835f0a185a95e6c46c905f5bb5d"
+    },
+    {
+      "file": "guideway-tunnel.png",
+      "route": "facilities.html#guideway/2/tunnel/0/0/ground",
+      "width": 1440,
+      "height": 960,
+      "sha256": "a8df06b3296838c250ca1bea3e3d4e5da4dae7abd4747fadf88009832e85d4bd"
+    },
+    {
+      "file": "plant-default.png",
+      "route": "facilities.html#plant/2/default/0/0/hall",
+      "width": 1440,
+      "height": 960,
+      "sha256": "93e2bcf2fe284b8e9bf9a5c4e991b419bbfac27acb560071fb7fd64b9becdf18"
+    },
+    {
+      "file": "drainage-default.png",
+      "route": "facilities.html#drainage/2/default/0/0/pit",
+      "width": 1440,
+      "height": 960,
+      "sha256": "9d72e6a9713a7ffb0e176d4467d9f7608811f63d7ee4dd774b29b6cf7af3a701"
+    },
+    {
+      "file": "maintenance-0.png",
+      "route": "facilities.html#workshop/6/default/0/0/vehicle",
+      "width": 1440,
+      "height": 960,
+      "sha256": "1446cfc087d3cfa17a066595c3537e44b62544f6a4af01dd6ef380d03126208c"
+    },
+    {
+      "file": "maintenance-4.png",
+      "route": "facilities.html#workshop/6/default/0/500/machining",
+      "width": 1440,
+      "height": 960,
+      "sha256": "a5975b3bac45efc72c1eed01308c01bbde13b3f5939a20f6361c6b9c8caa559b"
+    },
+    {
+      "file": "maintenance-7.png",
+      "route": "facilities.html#workshop/6/default/0/875/release",
+      "width": 1440,
+      "height": 960,
+      "sha256": "fad108f4488959c8cd235a0310649019aeeeed4e4407daa0e5e6fa6d88ecc257"
+    },
+    {
+      "file": "maintenance-8.png",
+      "route": "facilities.html#workshop/6/default/0/1000/release",
+      "width": 1440,
+      "height": 960,
+      "sha256": "cee15703cbfac3fb8c23a4a606ab97f4dfd12523e5c3d0edb4456223b92a8098"
+    },
+    {
+      "file": "phone-station.png",
+      "route": "facilities.html#station/6/underground/1/400/fare-line",
+      "width": 390,
+      "height": 844,
+      "sha256": "bf3b89df64a300e3d472de99bee0456991e8f6499a249a3fdf236dab8158ca19"
+    },
+    {
+      "file": "phone-workshop.png",
+      "route": "facilities.html?draw=illustrated#workshop/5/default/0/750/verification",
+      "width": 320,
+      "height": 740,
+      "sha256": "d36de8409ebd67f2567967edf1d8d50f66db68a3fdd222d1c6f902618247d0e9"
+    }
+  ],
+  "errors": [],
+  "browser": "Chromium 149.0.7827.55 · Playwright · SwiftShader"
+}
