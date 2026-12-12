@@ -12,13 +12,19 @@ I work in the railway industry, and I often see graduates arrive with strong eng
 
 I built Railway Anatomy to make that picture easier to explore. You can start with a familiar place or piece of equipment, look inside it, and follow the relationships into other systems. I hope it gives young professionals a useful starting point, and helps experienced practitioners see beyond their own discipline, compare explanations and share what they know.
 
-## Illustrated spatial views
+## Start with a question
 
-I use ink and tone to make parts easier to distinguish in the working models. You can still select a component, look inside an assembly or play a movement through.
+- **What connects the railway?** Switch between train movements, traction power and information links. Pick a numbered place to see what it does. Use the matching list to reach a place hidden behind another object.
+- **Can a section still be occupied after an axle leaves?** Use **Find anything** and enter `second axle stays`. Step through the crossing of the exit head. Open **Compare** to try the complete passage, track circuit and balise cases.
+- **Where should I begin?** Open **Learn** for 32 lessons in five groups. The lesson list and **Next** follow the same order. **Field guide** opens the in-app reference. **Read** opens the selected entry in the standalone reading directory.
 
-The physical equipment views use an adaptation of April Zhu’s [Colorfigures](https://april-zhu.com/colorfigures) ink and three-tone drawing style. Existing geometry, assembly identities, cameras, picking, cutaway/separation recipes and playback are retained. Information, electrical and process diagrams keep their existing representations.
+[Review the changes, example journeys and test coverage](docs/FIELD-GUIDE-10.4.md).
 
-Paths are composited on a 2D canvas and reused while their geometry, camera and material stay unchanged. Three.js supplies geometry and interaction. This painter has no GPU depth buffer; intersecting surfaces remain a limit of the illustration. The complete Colorfigures MIT notice is included in the static application.
+## Two ways to see the equipment
+
+**Model options → Drawing** switches between Studio 3D and an ink illustration. The illustrated renderer also works when the browser cannot start WebGL. Both use the same underlying geometry, component identities and animation state definitions. Electrical, information and process diagrams show relationships that are hard to see in equipment views.
+
+The illustrated view adapts April Zhu’s [Colorfigures](https://april-zhu.com/colorfigures) ink and three-tone drawing style. Three.js supplies geometry and interaction. The illustration reuses paths on a 2D canvas when geometry, camera and material stay unchanged. Intersecting surfaces can appear in the wrong order because this renderer has no GPU depth buffer. The Colorfigures MIT notice is included in the static application.
 
 ## Explore from the railway to its parts
 
@@ -33,11 +39,11 @@ Different questions need different representations:
 | **2D people and processes** | Who contributes, which information crosses a boundary and what remains unresolved | Configuration change, asset handover, worksite handback, maintenance release, duty handover and incident coordination |
 | **Reading and guided exploration** | Why an interface matters and where to investigate further | Component explanations, system guides, public sources and optional learning questions |
 
-In a model, select equipment to inspect it, frame it or isolate its visible assembly. Authored cutaways and separation expose parts where that helps explain construction. Comparisons change the represented equipment or relationship; phase controls explain selected mechanisms and information exchanges. Sequences have named steps, manual previous/next controls and a finite end state; repeating is optional. Numbered pins remain attached to visible equipment and correspond to a fixed parts key. The complete explanation and public references open below the workspace.
+Select equipment to frame it or isolate its assembly. Where a cutaway or separation is available, use **Model options** to see inside. Use **Step** to inspect an event or the sequence slider to review the transition. The part key remains available even when pins are hidden for a close-up or playback.
 
-Use the six **Connected studies** workspaces to follow vehicle, energy, track, station, information or maintenance questions. The **Assembly anatomy** panel keeps an individual part, its parent assembly, inspection recipe, physical path and sources together. Expand a branch or search for a covered bearing, terminal or casing; technology alternatives stay outside the current configuration. **Study & check** pairs anatomy questions with applied calculations and evidence cases.
+**Browse by topic** connects six study areas across the model. The assembly panel groups parts with their inspection views, physical paths and sources. **Study & check** pairs anatomy questions with applied calculations and evidence cases.
 
-Use **Find anything** (or `/` / `Ctrl+K`) to jump directly to a view, component, process, interface or tour. The sidebar groups the current study into visible sections, and **Jump to view** plus previous/next controls make adjacent topics reachable. **Find a railway view** filters the local hierarchy; **Browse by system** retains the original area navigation. On a phone, **Browse railway** opens that same hierarchy. The inspection dock keeps a numbered part selector, equipment search and the selected explanation together; **Show parts list** opens the complete key.
+Use **Find anything** (`/` or `Ctrl+K`) to find views, cases, components, processes, interfaces, roles, guides and lessons. **Find a view** filters the sidebar. On phones, **Browse railway** opens the same hierarchy.
 
 The railway also has systems that cross physical boundaries. Power supply reaches trains and stations; communications connect endpoints in several locations; train control combines onboard, trackside and control-centre functions. The navigation and cross-links preserve these relationships instead of giving each component only one place in a rigid tree.
 
@@ -47,7 +53,7 @@ The models cover track and guideway, vehicles and propulsion, traction power, tr
 
 ### Follow a point machine
 
-Choose **Guided tours → Follow a point machine**, or [open the journey](https://haitaowu12.github.io/railway-anatomy/#learn/point-proof). **Move, lock & detect** follows six stages through two operating rods, two blade detector rods and positive locking. The near blade, far blade, locks and A/B/neither indication readouts follow the illustrated mechanism. Use the stage buttons, previous/next controls or playback.
+Choose **Learn → Follow a point machine**, or [open the journey](https://haitaowu12.github.io/railway-anatomy/#learn/point-proof). **Move, lock & detect** follows six stages through two operating rods, two blade detector rods and positive locking. The near blade, far blade, locks and A/B/neither indication readouts follow the illustrated mechanism. Use the stage buttons, previous/next controls or playback.
 
 Compare **Complete throw**, **Stopped short** and **One detector missing**, then choose **Follow the indication** to trace the same outcome into the interlocking. The point condition appears alongside the other required route inputs. Links and history retain the chapter, case and stage.
 
@@ -55,7 +61,7 @@ The [point-machine study notes](docs/POINT-MACHINE-STUDY.md) distinguish this fo
 
 ### Follow wheels through a turnout
 
-Continue from the point-machine journey with **Follow wheels**, or choose **Guided tours → Follow wheels through a turnout**. Setting A connects to the straight route and setting B to the diverging route. The selected blades remain locked while the two wheels pass through the switch, closure rails and crossing. Changing the route returns the wheelset to its approach.
+Continue from the point-machine journey with **Follow wheels**, or choose **Learn → Follow wheels through a turnout**. Setting A connects to the straight route and setting B to the diverging route. The selected blades remain locked while the two wheels pass through the switch, closure rails and crossing. Changing the route returns the wheelset to its approach.
 
 Use **Whole turnout** to follow the selected route, then **Crossing close-up** to see what happens at the two wheels. The wing rail and crossing nose support the tread of one wheel. Across the axle, the opposite check rail can guide the back of the other wheel’s flange. You can select the nose, wing rails and wheelset individually.
 
@@ -140,7 +146,7 @@ After changing catalog explanations, guides or sources, regenerate the static re
 npm run reading
 ```
 
-Automated checks cover content references, routes, model construction and selected behavioural invariants. Changes to presentation or interaction also need inspection in a browser. Record the viewport, renderer and journeys actually checked; a passing script does not establish visual quality on every device. The [revision 10 OCC correction record](docs/OCC-REVISION-10.md) and [browser audit](docs/AUDIT-10.md) describe the current changes and evidence. The [revision 9 correction record](docs/REVISION-9.md), [representation inventory](docs/REPRESENTATION-AUDIT.md) and [control-interface review](docs/CONTROL-INTERFACES.md) retain their earlier review context. The [revision 8 release record](docs/REVISION-8.md) maps the assembly, rendering, consolidation and applied-study work to its verification scope. The [revision 7 review](docs/REVISION-7.md) retains its earlier layout comparison and screenshots. The [revision 6 review](docs/REVISION-6.md) remains available for its earlier baseline. Historical review records in `docs/` describe their own revisions and scope.
+Automated checks cover content references, routes, model construction and selected behavioural invariants. Changes to presentation or interaction also need inspection in a browser. Record the viewport, renderer and journeys actually checked; a passing script does not establish visual quality on every device. See the [10.4 field guide review](docs/FIELD-GUIDE-10.4.md) for the current checks. The [revision 10 OCC correction record](docs/OCC-REVISION-10.md) and [browser audit](docs/AUDIT-10.md) describe the earlier changes and evidence. The [revision 9 correction record](docs/REVISION-9.md), [representation inventory](docs/REPRESENTATION-AUDIT.md) and [control-interface review](docs/CONTROL-INTERFACES.md) retain their earlier review context. The [revision 8 release record](docs/REVISION-8.md) maps the assembly, rendering, consolidation and applied-study work to its verification scope. The [revision 7 review](docs/REVISION-7.md) retains its earlier layout comparison and screenshots. The [revision 6 review](docs/REVISION-6.md) remains available for its earlier baseline. Historical review records in `docs/` describe their own revisions and scope.
 
 ## Where the code lives
 
@@ -148,21 +154,21 @@ The [content and navigation review](docs/CONTENT-REVIEW.md) records confirmed de
 
 | Area | Files |
 |---|---|
-| Application and navigation | `dist/index.html`, `style.css`, `depth.css`, `app.js`, `navigation.js`, `navigation-search.js`, `navigation.css`, `learning-workspaces.js` |
+| Application and navigation | `dist/index.html`, `style.css`, `depth.css`, `app.js`, `navigation.js`, `navigation-search.js`, `explorer.css`, `navigation.css`, `learning-workspaces.js` |
 | Physical identity and connected study UI | `dist/assembly-contract.js`, `depth-ui.js`, `labs-ui.js` |
 | Detailed shared construction and applied cases | `dist/mechanical-details.js`, `equipment-details.js`, `depth-content.js`, `physical-labs.js`, `evidence-labs.js` |
 | Concepts, sources and view configuration | `dist/catalog.js`, `atlas-config.js`, domain-specific `*-data.js` modules |
 | Equipment models and interaction | `dist/viewer.js`, `model.js`, `*-models.js`, `network-model.js`, `exploration.js` |
-| Technology comparisons | `dist/technology.js`, `electrification.js`, `platform-config.js`, `comparisons.js` |
+| Technology comparisons | `dist/technology.js`, `electrification.js`, `platform-config.js`, `comparisons.js`, `variant-guide.js` |
 | Control responsibilities and optional connections | `dist/control-interfaces-data.js`, `control-interfaces-ui.js`, `control-interfaces.css` |
 | Representation choices and dependency diagrams | `dist/representation-guidance.js`, `system-diagrams.js`, `topology-status.css` |
 | Information and electrical diagrams | `dist/communications-data.js`, `topology-ui.js`, `electrical-explainers.js` |
 | Playback and pins | `dist/interaction-state.js`, `motion-guides.js`, `turnout-journey.js` |
 | People and process diagrams | `dist/process-data.js`, `process-extensions.js`, `process-ui.js` |
-| Learning and reading | `dist/tours.js`, `reading-guides.js`, `reading.html`, `scripts/generate-reading.mjs` |
+| Learning and reading | `dist/tours.js`, `reading-guides.js`, `reading-search.js`, `reading.html`, `scripts/generate-reading.mjs` |
 | Checks | `scripts/check-site.mjs` and the focused `scripts/check-*.mjs` suites |
 
-The site uses the Colorfigures drawing adapter for physical models, with the existing camera and geometry model retained. There is no application account or backend. Saved exploration choices and learning progress remain in the visitor's browser. External reading links open their publishers' sites.
+There is no application account or backend. Saved exploration choices and learning progress remain in the visitor's browser. External reading links open their publishers' sites.
 
 ## Publication and licence
 
