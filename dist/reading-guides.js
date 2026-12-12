@@ -71,6 +71,9 @@ export function readingPicksFor(id){
   return [...(study?[study.reading]:[]),...caseReadingsFor(id)];
 }
 export const alternatives={
+  CI10:[['Grundfos · Level controller course and comparison of the LC 231 and LC 241','https://www.grundfos.com/uk/learn/ecademy/all-courses/lc-level-controllers/an-introduction-to-the-lc-level-controller']],
+  E03:[['Indian Railway Board · Find Traction Motor and Gear Box of Train Set under electrical engineering publications, 2019–20','https://rb.indianrailways.gov.in/public/cms/viewContents?documentMasterId=13455']],
+  RDX05:[['Transportation Safety Board · HTML report R23D0108, section 1.3','https://www.tsb.gc.ca/eng/rapports-reports/rail/2023/r23d0108/r23d0108.html']],
   EL11:[
     ['Schunk · Pantograph designs','https://www.schunk-group.com/transit-systems/en/products/pantographs-rail'],
     ['Schunk · Contact strips','https://www.schunk-group.com/transit-systems/en/products/contact-strip']
@@ -78,8 +81,8 @@ export const alternatives={
   'N-AIRSPRING':[['Google Patents · Same patent and figures','https://patents.google.com/patent/DE202011110308U1/en']],
   A01:[['EUR-Lex · Boarding aids in the EU accessibility specification','https://eur-lex.europa.eu/eli/reg/2014/1300/2023-09-28/eng']]
 };
-function relatedReadings(id){
-  return (alternatives[id]||[]).map(([label,url])=>'<small>Related reading · <a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'+accessNote(url)+'</small>').join('');
+export function relatedReadings(id){
+  return (alternatives[id]||[]).map(([label,url])=>'<small class="source-lookup">Related reading · <a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a></small>'+accessNote(url)).join('');
 }
 export function readingPicksMarkup(entries,sources,esc){
   const refs=entries.map(p=>[p,sources.get(p.source)]).filter(([,source])=>source);

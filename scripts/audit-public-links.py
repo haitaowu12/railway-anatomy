@@ -46,12 +46,14 @@ def main():
         refs.extend(json.loads(subprocess.check_output(["node","--input-type=module","-e",
             """import {chapters} from './dist/chapter-study.js';
                import {experiments} from './dist/lab-data.js';
+               import {comparisons} from './dist/evidence-comparisons.js';
                import {CASES} from './dist/worked-cases.js';
                import {alternatives} from './dist/reading-guides.js';
                import {SOURCES} from './dist/catalog.js';
                const byId=new Map(SOURCES.map(s=>[s.id,s.url]));
                const cite=(id,key)=>({id,url:byId.get(key)||key});
                console.log(JSON.stringify([
+                 ...Object.entries(comparisons).map(([id,c])=>cite('comparison/'+id,c.source)),
                  ...experiments.map(e=>cite('lab/'+e.id,e.source)),
                  ...CASES.map(c=>cite('case/'+c.id,c.url)),
                  ...Object.entries(alternatives).flatMap(([id,rows])=>rows.map(([,u],i)=>cite('alternative/'+id+'/'+i,u))),
@@ -66,7 +68,7 @@ def main():
     codes = {}
     if args.retry:
         codes = {r["url"]:r["status"] for r in json.loads(args.retry.read_text())["documents"]
-                 if 200 <= r["status"] < 300 and r["url"] in urls}
+                 if r["status"] == 200 and r["url"] in urls}
     locks = {urlparse(u).netloc:Semaphore(2) for u in urls}
     remaining = sorted(set(urls) - set(codes))
     # Interleave hosts so one publisher cannot block the whole queue.

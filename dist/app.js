@@ -35,7 +35,7 @@ import {PROCESS_VIEWS,PEOPLE_ROLES,TRAIN_CONTROL_TAXONOMY} from './process-data.
 import {PROCESS_REDIRECTS,PROCESS_COMPONENTS,processFor,processStepFor,renderProcessPage,renderPeoplePage} from './process-ui.js';
 import {topologyMarkup,topologyPresentation} from './topology-ui.js';
 import {ABOUT_HTML} from './project-about.js';
-import {READING_GUIDES,readingPicksFor,readingPicksMarkup} from './reading-guides.js';
+import {READING_GUIDES,readingPicksFor,readingPicksMarkup,relatedReadings} from './reading-guides.js';
 import {SOURCES,CONCEPTS,ARCHITECTURES} from './catalog.js';
 import {TOURS,LESSON_GROUPS} from './tours.js';
 import {LEARNING_WORKSPACES,workspaceRoute,workspaceFor,applyAnatomyQuery,writeAnatomyQuery} from './learning-workspaces.js';
@@ -1029,7 +1029,7 @@ function openSources(sourceId){
   const version=document.querySelector('meta[name="application-version"]')?.content;
   $('#dialog-title').textContent=sourceId?'Public reference':'About this atlas'+(version?' · v'+version:'');
   const records=sourceId?[sources.get(sourceId)].filter(Boolean):SOURCES;
-  $('#dialog-body').innerHTML=(sourceId?'':ABOUT_HTML+`<p><button id="reset-progress" class="open-in-model">Reset guided-tour progress on this device</button></p><h3>Public references</h3><p><a href="./reading.html">Open the complete reading directory →</a></p>`)+records.map(s=>`<section class="source-record ${sourceId?'highlight':''}"><span class="source-id">${safe(s.publisher)}</span><h3>${safe(s.title)}</h3><p>${safe(s.description)}</p><p><small>${safe(s.scope)}</small></p>${accessNote(s.id)}<a href="${safe(s.url)}" target="_blank" rel="noopener">Read the public source ↗</a></section>`).join('');
+  $('#dialog-body').innerHTML=(sourceId?'':ABOUT_HTML+`<p><button id="reset-progress" class="open-in-model">Reset guided-tour progress on this device</button></p><h3>Public references</h3><p><a href="./reading.html">Open the complete reading directory →</a></p>`)+records.map(s=>`<section class="source-record ${sourceId?'highlight':''}"><span class="source-id">${safe(s.publisher)}</span><h3>${safe(s.title)}</h3><p>${safe(s.description)}</p><p><small>${safe(s.scope)}</small></p>${accessNote(s.id)}<a href="${safe(s.url)}" target="_blank" rel="noopener">Read the public source ↗</a>${relatedReadings(s.id)}</section>`).join('');
   $('#about-dialog').showModal();$('#dialog-body').scrollTop=0;
 }
 
@@ -1315,6 +1315,7 @@ document.addEventListener('keydown',e=>{const n=e.target.closest?.('[data-topolo
 for(const cards of $$('.journey-cards'))cards.innerHTML=tripCards(safe);
 const navigationSearch=createNavigationSearch($('#navigator-dialog'),{index:buildNavigationIndex({views:VIEWS,concepts:CONCEPTS,tours:TOURS,processes:PROCESS_VIEWS,domains:DOMAINS,roles:PEOPLE_ROLES,guides:READING_GUIDES}),onNavigate:item=>{
   rememberCurrentEntry();historyMode='push';const origin={...routeState(state),returnContext};
+  if(item.kind==='experiment'){location.assign('./experiments.html#'+item.id);return;}
   if(item.kind==='facility'){location.assign('./facilities.html#'+item.id);return;}
   if(item.kind==='view'||item.kind==='case'){setView(item.id,item.variant);returnContext=origin;render();}else if(item.kind==='component')selectComponent(item.id,{explore:true,primary:true});else if(item.kind==='process')openProcess(item.id);else if(item.kind==='interface')openInterfaces({domain:item.id});else if(item.kind==='role')openPeople(item.id);else if(item.kind==='guide')openReference(item.id,true);else if(item.kind==='tour'){state.lesson=Number(item.id);applyLesson();}
 }});

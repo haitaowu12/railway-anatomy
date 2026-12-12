@@ -1,3 +1,4 @@
+import {comparisons} from '../dist/evidence-comparisons.js';
 import assert from 'node:assert/strict';
 import {CONCEPTS,SOURCES} from '../dist/catalog.js';
 import {FACILITIES} from '../dist/facility-catalog.js';
@@ -65,6 +66,13 @@ const results={
 assert.deepEqual(Object.keys(paths).sort(),Object.keys(results).sort());
 for(const [name,path] of Object.entries(paths)){
   const rows=journey(name),end=rows.at(-1);
+  const c=comparisons[name];
+  reference(c.source);
+  assert.equal(c.states.length,2);
+  assert.equal(c.labels.length,3);
+  for(const [,readings,reason] of c.states){assert.equal(readings.length,3);valid(reason,name);}
+  const n=c.states[0][1].filter((v,i)=>v!==c.states[1][1][i]).length;
+  assert(n>0&&n<3,name);
   assert.equal(rows.length,7);assert.equal(path.steps.length,7);assert.equal(path.connect.length,7);
   assert([0,1].includes(path.test[3]));
   for(const [i,field] of ['start','compare'].entries()){

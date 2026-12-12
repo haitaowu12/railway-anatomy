@@ -1,3 +1,4 @@
+import {experiments,paths} from './lab-data.js';
 import {PLACES} from './facility-directory.js';
 import {CONTROL_DOMAINS} from './control-interfaces-data.js';
 import {PROCESS_REDIRECTS,processFor} from './process-ui.js';
@@ -20,6 +21,7 @@ export function buildNavigationIndex({views,concepts,tours,processes,domains,rol
  for(const r of roles)result.push({kind:'role',id:r.id,title:r.label,subtitle:'People and responsibilities',search:[r.label,r.id,r.summary,...(r.responsibilities||[])].join(' ')});
  for(const g of guides)result.push({kind:'guide',id:g.id,title:g.title,subtitle:'Reading guide',search:[g.title,g.id,g.summary].join(' ')});
  for(const d of CONTROL_DOMAINS)result.push({kind:'interface',id:d.id,title:d.label,subtitle:'Control responsibilities and optional interfaces',search:[d.label,d.short,d.local,d.supervisor,d.role,...d.monitor,...d.components].join(' ')});
+ for(const lab of experiments)result.push({kind:'experiment',id:lab.id,title:lab.title,subtitle:paths[lab.chain].name+' · Experiment',search:['experiment experiments lab',lab.title,lab.id,lab.control,lab.output,paths[lab.chain].name].join(' ')});
  for(const [id,name] of PLACES){
    const aliases={backup:'alternate fallback control room handover',control:'OCC operations control centre desks wall',station:'underground elevated at grade interchange fare gates',power:'traction power substation',telecom:'telecommunications fibre',drainage:'wash water drainage',workshop:'maintenance bogie crane',plant:'electrical mechanical HVAC'};
    result.push({kind:'facility',id,title:name,subtitle:'Facility · six levels of exploration',search:[id,name,'facility facilities building journey scenario',aliases[id]].join(' ')});
@@ -32,7 +34,7 @@ export function searchNavigation(index,query,limit=24){
 }
 export function createNavigationSearch(dialog,{index,onNavigate}){
  const input=dialog.querySelector('input'),results=dialog.querySelector('[data-navigation-results]');
- const labels={facility:'Facility',interface:'Interface',view:'View',component:'Part / function',tour:'Tour',role:'Role',guide:'Guide',case:'Case',process:'Process'};
+ const labels={experiment:'Experiment',facility:'Facility',interface:'Interface',view:'View',component:'Part / function',tour:'Tour',role:'Role',guide:'Guide',case:'Case',process:'Process'};
  const pageSize=24;
  let matches=[],shown=0;
  function more(){

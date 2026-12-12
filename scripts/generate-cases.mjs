@@ -54,6 +54,7 @@ export async function generateCases(){
 </header>
 <main id="study">
   <h1>Worked cases</h1>
+  <a href="./experiments.html">Continue to the engineering experiments →</a>
   <a id="case-return" hidden>Return to the original equipment →</a>
   <p id="subtitle">Predict what will change, then test one assumption. All values are illustrative and have no operational authority.</p>
   <nav id="index" aria-label="Worked cases">${CASES.map(c=>`<a href="#${c.id}">${c.short}</a>`).join('')}</nav>

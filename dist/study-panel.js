@@ -1,3 +1,4 @@
+import {chapterStudy} from './chapter-study.js';
 import {CASES} from './worked-cases.js';
 import {studyById} from './study-data.js';
 import {facilityTargets} from './facility-exercises.js';
@@ -32,6 +33,6 @@ export function studyPanel(id,{inFacility=false}={}){
         <h4>Evidence to look for</h4>
         <p>${escape(a.evidence)}</p>
       </details>
-    </details>${jump}${exercise?'<a class="facility-study" href="./cases.html#'+exercise.id+'">Try the worked case · '+escape(exercise.title)+' →</a>':''}
+    </details>${chapterStudy(id)}${jump}${exercise?'<a class="facility-study" href="./cases.html#'+exercise.id+'">Try the worked case · '+escape(exercise.title)+' →</a>':''}
   </section>`;
 }

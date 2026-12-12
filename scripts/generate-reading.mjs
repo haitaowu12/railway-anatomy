@@ -9,7 +9,7 @@ import {DOMAINS,VIEWS,relatedFor,domainFor,viewFor,variantFor} from '../dist/mod
 import {processFor,processStepFor} from '../dist/process-ui.js';
 import {PROCESS_VIEWS,PEOPLE_ROLES} from '../dist/process-data.js';
 import {CONTROL_INTERFACE_CONCEPTS,getInterfaceContext} from '../dist/control-interfaces-data.js';
-import {READING_GUIDES,readingPicksFor,readingPicksMarkup} from '../dist/reading-guides.js';
+import {READING_GUIDES,readingPicksFor,readingPicksMarkup,relatedReadings} from '../dist/reading-guides.js';
 import {platformForComponent} from '../dist/platform-config.js';
 import {ELECTRIFICATION_CHOICES} from '../dist/electrification.js';
 
@@ -67,7 +67,7 @@ function source([first,...others]){
   const back=users.size?`<details class="uses"><summary>Cited in ${users.size} ${users.size===1?'entry':'entries'}</summary>${[...users].map(([anchor,label])=>jump(anchor,label)).join('')}</details>`:'';
   return `${entry(first.id,'source',first.title,first.publisher)}
   <small>${esc(first.id)} · ${esc(first.publisher)}</small><h3>${esc(first.title)}</h3><p>${esc(first.description)}</p><p>${esc(first.scope)}</p>${notes}
-  ${accessNote(first.id)}<a href="${esc(first.url)}" target="_blank" rel="noopener">Read the public source ↗︎</a>${back}</article>`;
+  ${accessNote(first.id)}<a href="${esc(first.url)}" target="_blank" rel="noopener">Read the public source ↗︎</a>${relatedReadings(first.id)}${back}</article>`;
 }
 function concept(id,d){
   const c=parts.get(id),url=destination(id);
@@ -135,7 +135,7 @@ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 <nav id="contents" aria-label="Reading contents"><h2>Contents</h2>${shelves.map(navItem).join('')}
 <h2>Components & functions</h2>${DOMAINS.map(d=>navItem(['domain-'+d.id,d.label,d.parts.length])).join('')}</nav>
 <div id="start">
-<h1>Reading & sources</h1><p><a href="./facilities.html">Study facilities from site layout to operating scenarios →</a> · <a href="./cases.html">Try six worked cases →</a></p><p>Explore ${CONCEPTS.length} concepts and ${publishers.length} public references. Follow a guide into the model or trace a claim back to its source.</p>
+<h1>Reading & sources</h1><p><a href="./facilities.html">Study facilities from site layout to operating scenarios →</a> · <a href="./cases.html">Try six worked cases →</a> · <a href="./experiments.html">Run an engineering experiment →</a></p><p>Explore ${CONCEPTS.length} concepts and ${publishers.length} public references. Follow a guide into the model or trace a claim back to its source.</p>
 <section id="reading-search" class="reading-search" aria-label="Find a reading entry" hidden><div class="reading-search-fields">
 <label for="reading-query">Search the directory<input type="search" id="reading-query" placeholder="Try axle counter or SkyTrain" autocomplete="off" aria-controls="reading-results" aria-describedby="reading-status"></label>
 <label for="reading-kind">Look in<select id="reading-kind"><option value="all">All entries</option><option value="concept">Components & functions</option><option value="guide">System guides</option><option value="case">Case readings</option><option value="process">People & processes</option><option value="architecture">Technology & control</option><option value="source">Public sources</option></select></label>

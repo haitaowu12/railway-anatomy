@@ -265,7 +265,9 @@ for(const [kind,id] of [['guide',READING_GUIDES[0].id],['component','balise']]){
 }
 assert.equal(harness.parse('https://example.test/#learn/not-a-lesson').page,'learn-index');
 assert.equal(searchNavigation(navigationIndex,'second axle stays')[0].variant,'axle-counter-stopped');
-const finderCases=[['onboard driving','role','onboard-operator'],['both wheels','guide','turnout-wheels'],['point drive','view','switch-drive'],['switch machine','view','switch-drive'],['turnout motor','tour',String(TOURS.findIndex(t=>t.id==='point-proof'))],[' BMS ','interface','building'],['TVCS','interface','tunnel'],['pump level','interface','drainage'],['ATP','interface','signalling'],['duty handover','process','duty-handover']];
+import {labById} from '../dist/lab-data.js';
+assert.equal(navigationIndex.filter(item=>item.kind==='experiment').length,labById.size);
+const finderCases=[['experiment transformer-taps','experiment','transformer-taps'],['onboard driving','role','onboard-operator'],['both wheels','guide','turnout-wheels'],['point drive','view','switch-drive'],['switch machine','view','switch-drive'],['turnout motor','tour',String(TOURS.findIndex(t=>t.id==='point-proof'))],[' BMS ','interface','building'],['TVCS','interface','tunnel'],['pump level','interface','drainage'],['ATP','interface','signalling'],['duty handover','process','duty-handover']];
 for(const [query,kind,id]of finderCases)assert(searchNavigation(navigationIndex,query).some(item=>item.kind===kind&&item.id===id),`Finder cannot reach ${kind}/${id} using ${query}`);
 assert.equal(searchNavigation(navigationIndex,' BMS ')[0].id,'building','An exact acronym should find the correct owner, not a similarly labelled system');
 assert.equal(searchNavigation(navigationIndex,'duty handover')[0].kind,'process','The decision/evidence destination should precede a physical proxy');
@@ -273,7 +275,7 @@ assert.deepEqual(searchNavigation(navigationIndex,'BMS nonexistentzz'),[],'Multi
 assert.deepEqual(searchNavigation(navigationIndex,'  '),[]);
 assert(!navigationIndex.some(item=>item.kind==='view'&&PROCESS_REDIRECTS[item.id]),'Finder exposes a legacy process-only 3D destination');
 for(const item of navigationIndex){
-  const known=item.kind==='facility'?PLACES.some(([id])=>id===item.id):item.kind==='case'?VIEWS[item.id]?.variants?.some(v=>v.id===item.variant&&!processFor(item.id,v.component,v.id)):item.kind==='view'?Boolean(VIEWS[item.id]):item.kind==='component'?CONCEPTS.some(c=>c.id===item.id):item.kind==='process'?Boolean(PROCESS_VIEWS[item.id]):item.kind==='interface'?CONTROL_DOMAINS.some(d=>d.id===item.id):item.kind==='tour'?Boolean(TOURS[Number(item.id)]):item.kind==='role'?PEOPLE_ROLES.some(r=>r.id===item.id):item.kind==='guide'?READING_GUIDES.some(g=>g.id===item.id):false;
+  const known=item.kind==='experiment'?labById.has(item.id):item.kind==='facility'?PLACES.some(([id])=>id===item.id):item.kind==='case'?VIEWS[item.id]?.variants?.some(v=>v.id===item.variant&&!processFor(item.id,v.component,v.id)):item.kind==='view'?Boolean(VIEWS[item.id]):item.kind==='component'?CONCEPTS.some(c=>c.id===item.id):item.kind==='process'?Boolean(PROCESS_VIEWS[item.id]):item.kind==='interface'?CONTROL_DOMAINS.some(d=>d.id===item.id):item.kind==='tour'?Boolean(TOURS[Number(item.id)]):item.kind==='role'?PEOPLE_ROLES.some(r=>r.id===item.id):item.kind==='guide'?READING_GUIDES.some(g=>g.id===item.id):false;
   assert(known,`Finder points to a missing destination: ${item.kind}/${item.id}`);
 }
 console.log(`PASS production route round trips: ${routes} view/variant/mode routes, 40 independent vehicle configurations, 8 electrical/propulsion bookmarks, ${processRoutes} process-step routes across ${Object.keys(PROCESS_VIEWS).length} processes, legacy process/electrification redirects, connection-mode bookmarks, ETCS radio bookmarks, 6 history/context presentation combinations, malformed-route fallback, parent trails and process-menu resize events`);

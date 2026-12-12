@@ -1,3 +1,4 @@
+import {labLinks,reminder,fromExperiment} from './lab-context.js';
 import {casePlace,safeOrigin} from './case-route.js';
 import {figure} from './case-figures.js';
 import {studyById} from './study-data.js';
@@ -57,7 +58,14 @@ function showObservation(){
   const trial=CASES.find(c=>c.id===query.get('trial'));
   const host=$('#case-observation');
   host.hidden=true;
-  if(!trial)return;
+  if(!trial){
+    const origin=fromExperiment(query);
+    if(origin&&origin.lab.site===f.id&&origin.lab.item===selected){
+      if(host.dataset.view!=='lab'){host.dataset.view='lab';host.innerHTML=reminder(query);}
+      host.hidden=false;
+    }
+    return;
+  }
   const a=casePlace(trial,query.get('value'));
   if(f.id!==a.site)return;
   const same=hash().slice(1)===a.route;
@@ -103,7 +111,12 @@ function updateReturnLinks(){
   const trial=caseFor(f.id);
   if(a&&trial)a.href='./cases.html?via='+via+'#'+trial.id;
   const entry=$('#inspect [data-reading-topic]');
-  if(entry)entry.href='./reading.html?via='+via+'&topic='+entry.dataset.readingTopic+'#concept-'+entry.dataset.readingTopic;
+  if(entry){
+    const ref=new URLSearchParams(query);
+    ref.delete('draw');
+    ref.set('via',here);ref.set('topic',entry.dataset.readingTopic);
+    entry.href='./reading.html?'+ref+'#concept-'+entry.dataset.readingTopic;
+  }
   const mode=new URLSearchParams(query);
   mode.set('draw',stage.gpu?'illustrated':'studio');
   $('#mode').href='?'+mode+hash();
@@ -121,6 +134,7 @@ function activity(entry){
     return '<a data-task="'+i+'" href="'+hash(f.id,5,variant,i,position,entry.id)+'" '+(here?'aria-current="step"':'')+'>'+label+'</a>';
   }).join('');
   return `<section class="item-task" data-exercise="${entry.id}">
+    ${labLinks(f.id,entry.id)}
     <h4>Compare in the model</h4>
     <p>${esc(question)}</p>
     <p class="caption">Watch ${esc(entry.label)} alongside ${esc(model.items.get(peer).label)} at ${Number((time/10).toFixed(1))}%.</p>

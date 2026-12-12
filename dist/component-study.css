@@ -45,3 +45,14 @@
 .lesson-readings .reading-picks>small,.lesson-readings .reading-picks>h3{display:none}
 .lesson-readings h4{margin:12px 0 8px;font-size:15px}
 .lesson-readings section+section{margin-top:14px;border-top:1px solid #cbdcf0}
+.component-study .chapter-study{background:#f7faf9;border-color:#c2ded6}
+.component-study .chapter-study summary{color:#00645c}
+.component-study .chapter-study h4{margin-top:13px}
+.component-study .tiers{padding:0;list-style:none;display:block;margin:5px 0 12px}
+.component-study .tiers li{border-top:1px solid #cfdde5;padding:12px 0 8px;margin:0}
+.component-study .tiers b{color:#065e58}
+.component-study .tiers li a,.lab-context a{font-weight:600;font-size:14px;text-decoration:underline;color:#2049b1}
+.component-study .tiers small{display:block;font-size:14px;margin:6px 0}
+.lab-context{margin:10px 0;padding:12px;background:#eff8f5;border-radius:6px;color:#113956}
+.lab-context p{font-size:15px;margin:6px 0}
+.resume-facility{padding:10px 12px;background:#e0f3f2;border-radius:6px}

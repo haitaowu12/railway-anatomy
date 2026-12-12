@@ -1,9 +1,9 @@
 {
   "statuses": {
-    "200": 312,
+    "200": 315,
+    "0": 10,
+    "403": 22,
     "202": 1,
-    "0": 8,
-    "403": 21,
     "406": 1
   },
   "documents": [
@@ -388,6 +388,7 @@
     },
     {
       "ids": [
+        "comparison/environment",
         "lab/fan-demand"
       ],
       "url": "https://handbook.ashrae.org/Handbooks/S16/SI/s16_ch21/s16_ch21_si.aspx",
@@ -877,6 +878,13 @@
     },
     {
       "ids": [
+        "alternative/E03/0"
+      ],
+      "url": "https://rb.indianrailways.gov.in/public/cms/viewContents?documentMasterId=13455",
+      "status": 0
+    },
+    {
+      "ids": [
         "lab/field-sampling"
       ],
       "url": "https://reference.opcfoundation.org/specs/OPC-10000-4/5.13.1.2",
@@ -885,6 +893,7 @@
     {
       "ids": [
         "DP05",
+        "comparison/reporting",
         "lab/gateway-age",
         "chapter/scada-rtu/1"
       ],
@@ -1403,6 +1412,13 @@
     },
     {
       "ids": [
+        "comparison/maintenance"
+      ],
+      "url": "https://www.gov.uk/raib-reports/derailment-of-an-empty-passenger-train-at-paddington-station",
+      "status": 200
+    },
+    {
+      "ids": [
         "chapter/doors/2"
       ],
       "url": "https://www.gov.uk/raib-reports/report-14-2018-passenger-trapped-and-dragged-at-notting-hill-gate-station",
@@ -1420,6 +1436,13 @@
         "facility/drainage/3"
       ],
       "url": "https://www.grundfos.com/solutions/learn/research-and-insights/impeller",
+      "status": 0
+    },
+    {
+      "ids": [
+        "alternative/CI10/0"
+      ],
+      "url": "https://www.grundfos.com/uk/learn/ecademy/all-courses/lc-level-controllers/an-introduction-to-the-lc-level-controller",
       "status": 0
     },
     {
@@ -1558,6 +1581,13 @@
     },
     {
       "ids": [
+        "comparison/traction"
+      ],
+      "url": "https://www.jstage.jst.go.jp/article/ieejjia/9/1/9_92/_article",
+      "status": 200
+    },
+    {
+      "ids": [
         "N-JST-ROOM-CUES"
       ],
       "url": "https://www.jungmann.de/en/reference-projects/evb-eisenbahnen-und-verkehrsbetriebe-elbe-weser-bremervoerde",
@@ -1680,6 +1710,7 @@
       "ids": [
         "T02",
         "S06",
+        "comparison/movement",
         "lab/report-age",
         "chapter/train-radio/0",
         "chapter/atp/1"
@@ -2082,6 +2113,13 @@
     },
     {
       "ids": [
+        "comparison/passenger"
+      ],
+      "url": "https://www.orr.gov.uk/communications-between-stations-when-assisting-passengers",
+      "status": 200
+    },
+    {
+      "ids": [
         "D02",
         "facility/workshop/4",
         "facility/stores/2",
@@ -2464,6 +2502,13 @@
       ],
       "url": "https://www.trox-northamerica.com/downloads/29d5b7d83c086583/tunnel_damper.pdf",
       "status": 200
+    },
+    {
+      "ids": [
+        "alternative/RDX05/0"
+      ],
+      "url": "https://www.tsb.gc.ca/eng/rapports-reports/rail/2023/r23d0108/r23d0108.html",
+      "status": 403
     },
     {
       "ids": [
