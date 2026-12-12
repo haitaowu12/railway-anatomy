@@ -92,14 +92,21 @@ check('Room furniture stays fixed across legacy activity links',()=>{
 check('The default control room shows fictional shared and local display geometry, not installation details',()=>{
  const r=set('operations-centre','room',{phase:0});
  const exhibit=one(r,'occ-room-exhibit'),layout=r.root.getObjectByName('occ-equipment-layout');
- assert(exhibit.visible&&!layout.visible);
+ assert(exhibit.visible&&layout.visible);
  const worktops=nodes(r,'occ-curved-work-edge');assert.equal(worktops.length,4);
  const panels=nodes(r,'occ-abstract-panel');assert.equal(panels.length,18);
  assert(panels.every(panel=>panel.userData.decorativeScreen&&!panel.userData.component));
+ const furniture=nodes(r,'physical-console').map(n=>n.uuid);
+ const pictures=panels.map(n=>n.uuid),equipment=geometryDigest(layout);
+ assert.equal(nodes(r,'shared-display-panel').length,6);
+ assert.equal(nodes(r,'empty-console-chair').length,4);
  const desks=worktops.map(({parent})=>[parent.userData.consoleRole,parent.position.toArray()]);
  assert.deepEqual(desks.map(([role])=>role),['traffic','power','station','comms']);
  set('operations-centre','service',{phase:0});
  assert(!exhibit.visible&&layout.visible);
+ assert.deepEqual(nodes(r,'physical-console').map(n=>n.uuid),furniture,'equipment mode must retain each desk');
+ assert.deepEqual(nodes(r,'occ-abstract-panel').map(n=>n.uuid),pictures,'same local and shared screens');
+ assert.equal(geometryDigest(layout),equipment,'all installed equipment must remain in place');
  assert.deepEqual(nodes(r,'physical-console').map(desk=>[desk.userData.consoleRole,desk.position.toArray()]),desks);
 });
 check('Reference room and seated views retain the same desk, workplace and display wall',()=>{

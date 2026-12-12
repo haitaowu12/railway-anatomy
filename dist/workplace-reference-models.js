@@ -136,3 +136,32 @@ export function buildReferenceConsole(parent,api,E){
   for(const x of [-2.46,2.46])box(aisle,[.033,.014,2.37],oak,[x,.013,1.83]);
   return root;
 }
+
+export const CONTROL_WALL_LAYOUT=[['traffic','power','station'],['traffic','station','comms']];
+export function drawControlGlyph(k,parent,w,h,type,ink){
+  const color={steel:0x546973,pale:0xcde6eb};
+  const line=(x,y,s,shade=ink)=>k.box(parent,[s,.017,.011],[x*w,y*h,.045],shade);
+  line(0,.35,.85*w,color.steel);
+  if(type==='traffic'){
+    line(-.17,-.06,.42*w);line(.23,.08,.28*w);line(.04,-.22,.64*w,color.steel);
+    const bend=line(.079,.01,.19*w);bend.rotation.z=.48;
+    for(const [x,y] of [[-.30,-.06],[-.14,-.06],[.21,.08],[.33,.08]])k.box(parent,[.036,.039,.013],[x*w,y*h,.052],color.pale);
+  }else if(type==='power'){
+    line(0,-.07,.80*w,ink);
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*w*.18;
+      k.box(parent,[.014,h*(i%2?.21:.38),.012],[x,-h*.07,.043],ink);
+      k.box(parent,[.06,.05,.013],[x,h*(i%2?.09:-.26),.046],color.pale);
+    }
+  }else if(type==='station'){
+    for(const x of [-.21,.19])for(const y of [-.12,.13]){
+      k.box(parent,[w*.32,h*.16,.012],[x*w,y*h,.045],color.steel);
+      k.box(parent,[.059,.028,.013],[(x-.09)*w,y*h,.055],ink);
+    }
+  }else{
+    for(let j=0;j<4;j++){
+      line(.05,.19-j*.13,w*(.50-j*.065));
+      k.box(parent,[.039,.027,.014],[-w*.33,h*(.19-j*.13),.045],j===1?ink:color.steel);
+    }
+  }
+}

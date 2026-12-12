@@ -886,7 +886,7 @@ export const OCC_VIEW_DATA = {
         "id": "room",
         "label": "Room view",
         "title": "The shared wall sits above local task monitors",
-        "description": "See how the curved pale desks, open floor and overhead lighting frame the shared display. Screen content is abstract.",
+        "description": "Follow the four controller positions from their local task displays to the shared wall. Equipment layout keeps the same desks and racks while removing the architectural lighting. The screen diagrams are illustrative.",
         "nodes": ["Operator positions","Local monitor banks","Shared display wall","Task lighting"],
         "sources": ["N-JST-ROOM-CUES","N-NR-NOC","N-CR-RCC"],
         "component": "operations-centre",

@@ -255,9 +255,10 @@ function buildWorkshop(k){
     boxAt(k,pit,x*.68,-1.48,2.615,.105,.089,8.58,bright,'transfer-guide');
   }
   for(const end of [-1.655,6.9])boxAt(k,pit,0,-.797,end,4.34,1.61,.07,room,'pit-end-wall');
-  trackRoad(k,pit,-15.8,-2.17,0);
-  trackRoad(k,pit,2.17,level===0?19.6:24.35,0);
-  trackRoad(k,pit,2.17,4.73,5.58,false);
+  const approach=k.group(root,'workshop-approaches',pit.position.toArray());
+  trackRoad(k,approach,-15.8,-2.17,0);
+  trackRoad(k,approach,2.17,level===0?19.6:24.35,0);
+  trackRoad(k,approach,2.17,4.73,5.58,false);
   for(const side of [-1,1])for(const x of [-2.87,2.87]){
     const support=k.group(pit,'independent-carbody-support',[x,0,side*1.33]);
     boxAt(k,support,0,.08,0,.62,.16,.59,steel);

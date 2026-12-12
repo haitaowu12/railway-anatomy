@@ -1714,7 +1714,7 @@ export function createViewer(container, callbacks = {}) {
     'rail-fastening/60e1-most': {group:'most-reference-seat',camera:[5.8,4.1,6],target:[0,.83,0]},
     'communications-network/rack-front': {group:'vx-reference-rack',camera:[4,5,9],target:[0,2.65,0],bounds:{min:[-2.15,0,-1.6],max:[2.15,5.1,2.95]}},
     'communications-network/rack-rear': {group:'vx-reference-rack',camera:[-.9,4,-9],target:[0,2.65,0],bounds:{min:[-1.6,0,-2.35],max:[1.6,5.1,1.6]}},
-    'operations-centre/room': {group:'occ-room-exhibit',camera:[10.2,5.3,12],target:[0,1.9,-.6],bounds:{min:[-6,-.08,-4.8],max:[6.02,4.23,3.75]}},
+    'operations-centre/room': {group:'occ-overview-layers',camera:[11,10,17],target:[0,1.8,0],bounds:{min:[-9,-.1,-6.3],max:[9,4.35,6.3]}},
     'occ-workplace/room-reference': {group:'noc-reference-console',camera:[7,5.4,11],target:[0,1.6,0]},
     'occ-workplace/seat-reference': {group:'noc-reference-console',camera:[0,1.46,1.83],target:[0,1.48,-2.90],seated:true,monitorBank:true},
     'ek-eu-damper/air-path': {group:'generic-damper-plate',camera:[9.5,6.0,8.6],target:[0,1.2,0]},

@@ -1,4 +1,4 @@
-import { CONTROL_DESK_LAYOUT } from './workplace-reference-models.js';
+import { CONTROL_DESK_LAYOUT, CONTROL_WALL_LAYOUT, drawControlGlyph } from './workplace-reference-models.js';
 
 const color = {
   offWhite:0xe6dfcf, concrete:0xc0bdb0, paving:0x777e80, grass:0x889487,
@@ -97,39 +97,13 @@ function strip(k,parent,a,b,y,shade,width=.012){
   const mesh=k.box(parent,[Math.hypot(dx,dz),.012,width],[(a[0]+b[0])*.5,y,(a[1]+b[1])*.5],shade);
   mesh.rotation.y=-Math.atan2(dz,dx);
 }
-function glyph(k,parent,w,h,type,ink){
-  const line=(x,y,s,shade=ink)=>k.box(parent,[s,.017,.011],[x*w,y*h,.045],shade);
-  line(0,.35,.85*w,color.steel);
-  if(type==='traffic'){
-    line(-.17,-.06,.42*w);line(.23,.08,.28*w);line(.04,-.22,.64*w,color.steel);
-    const bend=line(.079,.01,.19*w);bend.rotation.z=.48;
-    for(const [x,y] of [[-.30,-.06],[-.14,-.06],[.21,.08],[.33,.08]])k.box(parent,[.036,.039,.013],[x*w,y*h,.052],color.pale);
-  }else if(type==='power'){
-    line(0,-.07,.80*w,ink);
-    for(let i=0;i<4;i++){
-      const x=(i-1.5)*w*.18;
-      k.box(parent,[.014,h*(i%2?.21:.38),.012],[x,-h*.07,.043],ink);
-      k.box(parent,[.06,.05,.013],[x,h*(i%2?.09:-.26),.046],color.pale);
-    }
-  }else if(type==='station'){
-    for(const x of [-.21,.19])for(const y of [-.12,.13]){
-      k.box(parent,[w*.32,h*.16,.012],[x*w,y*h,.045],color.steel);
-      k.box(parent,[.059,.028,.013],[(x-.09)*w,y*h,.055],ink);
-    }
-  }else{
-    for(let j=0;j<4;j++){
-      line(.05,.19-j*.13,w*(.50-j*.065));
-      k.box(parent,[.039,.027,.014],[-w*.33,h*(.19-j*.13),.045],j===1?ink:color.steel);
-    }
-  }
-}
 function screen(k,parent,at,w,h,type,ink,angle=0){
   const p=k.group(parent,'display-'+type,at);
   p.rotation.y=angle;
   k.box(p,[w+.05,h+.05,.09],[0,0,-.026],color.graphite);
   k.box(p,[w,h,.018],[0,0,.026],color.dark);
   const art=k.group(p,'synthetic-readout');
-  glyph(k,art,w,h,type,ink);
+  drawControlGlyph(k,art,w,h,type,ink);
   const warning=k.group(p,'readout-quality');
   warning.visible=false;
   k.box(warning,[w*.84,.041,.024],[0,-h*.34,.06],color.amber);
@@ -151,7 +125,22 @@ function chair(k,parent,at,ink){
     k.cylinder(arm,.039,.04,[0,.053,.31],color.graphite,'x');
   }
 }
-function desk(k,room,spec,focused,backup){
+function seatedOperator(k,desk,at,shirt){
+  // Feet face the worktop, with thighs beneath it and forearms over the front edge.
+  const p=k.group(desk,'seated-controller',at),skin=0xae7858,trouser=0x243949;
+  k.cylinder(p,.174,.48,[0,.852,-.053],shirt).rotation.x=-.09;
+  k.cylinder(p,.064,.10,[0,1.12,-.082],skin);
+  k.sphere(p,.126,[0,1.248,-.096],skin);
+  k.sphere(p,.113,[0,1.301,-.073],0x41322d);
+  for(const side of [-1,1]){
+    const leg=.106*side,arm=.209*side;
+    k.path(p,[[leg,.60,-.013],[leg,.59,-.407],[leg,.113,-.446]],trouser,.073);
+    k.box(p,[.145,.092,.246],[leg,.058,-.513],0x202d3a);
+    k.path(p,[[arm,1.00,-.062],[arm,.845,-.293]],shirt,.055);
+    k.path(p,[[arm,.845,-.293],[arm,.895,-.511],[arm,.883,-.585]],skin,.036);
+  }
+}
+function desk(k,room,spec,backup){
   const {id,label,x,z}=spec;
   const role=roles[id];
   const desk=k.item(room,id,label,role.description,[x,0,z],[0,1.25,0]);
@@ -186,12 +175,9 @@ function desk(k,room,spec,focused,backup){
   k.box(voice,[.12,.027,.045],[-.032,.058,-.044],role.ink);
   k.path(voice,[[.067,.043,-.086],[.067,.14,-.086],[.103,.24,-.038]],color.steel,.014);
   k.box(voice,[.057,.035,.057],[.103,.251,-.038],color.graphite);
-  const seatAt=focused?[.62,0,1.14]:[.01,0,1.07];
+  const seatAt=[0,0,.91];
   chair(k,desk,seatAt,role.ink);
-  if(k.level>=1&&k.level!==3&&(k.level<4||focused||id==='comms')){
-    const operator=k.person(desk,[-.67,0,1.0],id==='comms'?0x5e648b:0x476e83);
-    operator.rotation.y=Math.PI*.79;
-  }
+  if(k.level!==3)seatedOperator(k,desk,seatAt,id==='comms'?0x5e648b:0x476e83);
   k.box(desk,[.063,.064,.039],[-1.9,.79,.50],backup?color.green:color.cyan);
   return main;
 }
@@ -283,7 +269,7 @@ function sharedDisplay(k,room,backup){
   for(const side of [-1,1])for(let i=0;i<5;i++)k.box(wall,[.041,2.87,.13],[side*(4.43+i*.145),1.48,-.11],color.timber);
   const screens=[];
   for(let j=0;j<2;j++)for(let i=0;i<3;i++){
-    const type=[['traffic','power','station'],['traffic','station','comms']][j][i];
+    const type=CONTROL_WALL_LAYOUT[j][i];
     screens.push(screen(k,wall,[(i-1)*2.68,1.54+j*.95,.027],2.59,.88,type,roles[type].ink));
   }
   const label=backup
@@ -450,7 +436,7 @@ function buildControl(k,backup){
   fieldEquipment(k,room,backup);
   primaryMarker(k,room,backup);
   const displays=sharedDisplay(k,room,backup);
-  const desks=CONTROL_DESK_LAYOUT.map(spec=>desk(k,room,spec,spec.id==='traffic',backup));
+  const desks=CONTROL_DESK_LAYOUT.map(spec=>desk(k,room,spec,backup));
   for(const spec of racks)rack(k,room,spec);
   coordination(k,room,backup);
   if(k.level>=4)traces(k,room,backup);
@@ -476,6 +462,7 @@ function buildControl(k,backup){
   applyStatus(0);
   if(k.level>=4)k.update(applyStatus);
   if(k.level===3)k.fit([7.10,1.26,-2.39],5.55,[1,.55,1.55]);
+  else if(k.level===1)k.fit([2.25,1.3,-.10],24,[.60,.95,1.4]);
   else if(k.level===2)k.fit([2.25,1.18,-.10],24,[.85,.88,1.35]);
   else if(k.level===0)k.fit([-2.2,.78,.36],36,[1,.78,1.25]);
   else k.fit([-1.25,1.13,.16],32,[.78,.9,1.38]);

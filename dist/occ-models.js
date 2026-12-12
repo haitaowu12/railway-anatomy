@@ -1,7 +1,7 @@
 /* Original public teaching geometry. Room dimensions, equipment quantities and
  * software deployment are illustrative. This module builds physical workplace
  * equipment; functional responsibilities belong in Interfaces. */
-import {buildReferenceConsole,CONTROL_DESK_LAYOUT} from './workplace-reference-models.js';
+import {buildReferenceConsole,CONTROL_DESK_LAYOUT,CONTROL_WALL_LAYOUT,drawControlGlyph} from './workplace-reference-models.js';
 import {createEquipmentDetails} from './equipment-details.js';
 import {createCommunicationsAssemblies} from './communications-models.js';
 import {plateWithOpenings,perforatedPanel} from './precision-geometry.js';
@@ -32,9 +32,15 @@ export function buildOccView(id,api){
   // Display content is a single non-interactive image surface. No alarm,
   // authority, request or recording concept becomes a tiny physical component.
   // Select the application workspace to read those functions at useful scale.
-  function displaySurface(parent,w,h){
+  function displaySurface(parent,w,h,mode){
     const p=group(parent,'illustrative-screen-image');p.userData.decorativeScreen=true;
     mesh(p,new THREE.PlaneGeometry(w,h,12,8),new THREE.MeshBasicMaterial({color:0x233d48}),[0,0,.014]);
+    if(id==='operations-centre'){
+      const art=group(p,'occ-abstract-panel');
+      art.userData.decorativeScreen=true;
+      const inks={traffic:0x65dbe1,power:0xf5b259,station:0x87d5ab,comms:0xc3abee};
+      drawControlGlyph({box:(node,size,pos,tint)=>box(node,size,mat(tint),pos)},art,w,h,mode,inks[mode]);
+    }
     return {node:p,set(_t,{available=true}={}){p.visible=available;}};
   }
   function monitor(parent,component,at=[0,0,0],w=2.3,h=1.3,mode='traffic',options={}){
@@ -54,7 +60,7 @@ export function buildOccView(id,api){
     const supply=group(p,'monitor-power-board',[-w*.3,-h*.13,-.03]);box(supply,[w*.21,h*.42,.055],P.board);
     for(const y of [-.12,.12])cylinder(supply,.055,.13,M.copper,[0,y,.07],[Math.PI/2,0,0],10);separate(supply,[-w*.4,.1,-.45],'Monitor power board');
     const panel=group(p,'monitor-lcd-panel');box(panel,[w*.97,h*.95,.035],P.dark,[0,0,.1]);separate(panel,[0,0,.44],'LCD panel');
-    const display=displaySurface(panel,w*.91,h*.87);display.node.position.z=.125;
+    const display=displaySurface(panel,w*.91,h*.87,mode);display.node.position.z=.125;
     if(options.wallMounted){
       const mount=group(p,'display-wall-bracket');
       for(const x of [-w*.28,w*.28])box(mount,[.09,h*.72,.065],M.steel,[x,0,-.25]);
@@ -136,8 +142,18 @@ export function buildOccView(id,api){
     const radio=assembly(p,'operations-radio-dispatch',[1.75,1.4,.25]);box(radio,[.5,.16,.51],P.dark);box(radio,[.29,.14,.27],P.blue,[0,.12,-.04]);
     const hand=group(radio,'communications-handset',[.35,.19,0]);box(hand,[.14,.52,.14],P.dark);
     for(const y of [-.22,.22])box(hand,[.21,.13,.19],P.blue,[0,y,0]);separate(hand,[.35,.4,.2],'Communications handset');cable(radio,[[.3,0,0],[.2,-.07,.3],[-.12,.1,.16]],P.dark,.017);
-    const main=monitor(p,'occ-task-display',[-.73,2.48,-.47],2.45,1.37,mode,{information,legacy});main.node.name='task-monitor';
-    const side=monitor(p,'occ-task-display',[1.35,2.42,-.13],1.42,1.25,'station');side.node.name='event-monitor';
+    const campus=id==='operations-centre';
+    const main=monitor(p,'occ-task-display',campus?[0,2.20,-.48]:[-.73,2.48,-.47],campus?1.68:2.45,campus?.87:1.37,mode,{information,legacy});main.node.name='task-monitor';
+    const side=monitor(p,'occ-task-display',campus?[1.55,2.15,-.36]:[1.35,2.42,-.13],campus?1.22:1.42,campus?.75:1.25,campus?'comms':'station');side.node.name='event-monitor';
+    if(campus){
+      side.node.rotation.y=-.17;
+      const left=monitor(p,'occ-task-display',[-1.55,2.15,-.36],1.22,.75,mode);
+      left.node.rotation.y=.17;
+      const trim=group(p,'occ-curved-work-edge');
+      const edge=[];
+      for(let i=-12;i<=12;i++)edge.push([i*.18,1.25,.977+.112*(i/12)**2]);
+      cable(trim,edge,mat(0xcaa577),.053);
+    }
     const local=clientComputer(p,[-1.20,.81,-.18],false),receiver=clientComputer(p,[-1.84,1.4625,-.12],true);
     local.node.visible=!remote;receiver.node.visible=remote;
     const hostAt=(remote?receiver:local).node.position.toArray(),hostWidth=remote?.78:1.1,hostDepth=remote?.55:.8;
@@ -152,13 +168,23 @@ export function buildOccView(id,api){
     }
     E.route(p,{name:'console-display-supply',label:'Task monitor supply lead',points:[[.65,.85,-.71],[.65,.76,-.76],[1.50,.88,-.72],[1.50,1.12,-.72],[1.50,1.38,-.72],[1.50,1.46,-.72],[.84,1.52,-.83],[.12,1.76,-.78],[-.142,2.0142,-.66]],kind:'power',from:'Console power distribution',to:'Task monitor supply',sources:['DP03']});
     E.paths(p,[{id:'console-input-to-frame',label:remote?'Remote workstation path':'Local workstation path',description:'The input lead connects the keyboard to the computer or remote interface. A separate video lead carries the picture to the monitor.',steps:[{label:'Keyboard',nodeName:'removable-keyboard'},{label:'Input lead',nodeName:'console-input-cable'},{label:remote?'KVM receiver':'Local computer',conceptId:remote?'occ-kvm-interface':'occ-client-computer',nodeName:remote?'occ-kvm-interface':'occ-client-computer'},{label:'Video lead',nodeName:'console-video-cable'},{label:'Task monitor',nodeName:'task-monitor'}],sources:['OC08','OC09']}]);
-    chair(p,[-.65,0,1.65]);
+    chair(p,[campus?0:-.65,0,1.65]);
     return {node:p,main,side,local,receiver,set(){main.display.set(0);side.display.set(0);local.active.set(true);receiver.active.set(true);}};
   }
   function sharedWall(parent,at=[0,0,0],scale=1){
     const p=assembly(parent,'occ-shared-display',at,scale);
+    const displays=[];
+    if(id==='operations-centre'){
+      box(p,[10.10,4.17,.25],P.frame,[0,2.085,-.08]);
+      for(const side of [-1,1])for(let i=0;i<4;i++)box(p,[.04,3.75,.16],M.steel,[side*(4.32+i*.18),1.97,.16]);
+      for(const [j,row] of CONTROL_WALL_LAYOUT.entries())for(const [i,mode] of row.entries()){
+        const m=monitor(p,'occ-shared-display',[(i-1)*2.79,1.93+j*1.24,.38],2.67,1.10,mode,{wallMounted:true});
+        m.node.name='shared-display-panel';displays.push({...m,mode});
+      }
+    }else{
     for(const x of [-2.7,2.7])box(p,[.14,3.4,.2],M.steel,[x,1.7,0]);box(p,[6.5,2.5,.18],P.frame,[0,2.4,0]);
-    const displays=[];for(const [x,mode]of [[-1.6,'traffic'],[1.6,'power']]){const m=monitor(p,'occ-shared-display',[x,2.5,.38],3.02,1.9,mode,{wallMounted:true});m.node.name='shared-display-panel';displays.push({...m,mode});}
+    for(const [x,mode]of [[-1.6,'traffic'],[1.6,'power']]){const m=monitor(p,'occ-shared-display',[x,2.5,.38],3.02,1.9,mode,{wallMounted:true});m.node.name='shared-display-panel';displays.push({...m,mode});}
+    }
     const controllerOwner=assembly(p,'occ-display-controller',[0,.65,.05]);
     box(controllerOwner,[.92,.035,.68],P.frame,[0,-.15,0]);
     const controller=pictureDistributor(controllerOwner);
@@ -173,7 +199,7 @@ export function buildOccView(id,api){
   function systems(parent,{at=[0,0,0],scale=1}={}){
     const p=assembly(parent,'operations-equipment-room',at,scale);
     box(p,[9.65,.06,2.08],M.deck,[0,-.02,0]);
-    const compute=cabinet(p,[-3.3,0,0]),network=cabinet(p,[0,0,0]),power=cabinet(p,[3.3,0,0]);
+    const compute=cabinet(p,[0,0,0]),network=cabinet(p,[-3.3,0,0]),power=cabinet(p,[3.3,0,0]);
     const a=F.server(compute,'occ-application-service',[0,.35,0],.9);a.node.name='application-host-a';
     const b=F.server(compute,'occ-alternate-service',[0,2.8,0],.9);b.node.name='application-host-b';
     const sw=F.networkSwitch(network,[0,4.6,0],2.6,'occ-supervisory-network');
@@ -207,52 +233,14 @@ export function buildOccView(id,api){
     exhibit.name='occ-room-exhibit';
     const ref=['N-JST-ROOM-CUES','N-NR-NOC','N-CR-RCC'];
     E.inspect(exhibit,'Control room exhibit',{sources:ref,description:'An original room composed to show the separation between local and shared information. Furniture appearance is photo-informed.'});
-    const graphite=mat(0x333843,.74,.18),ink=mat(0x1f2537,.59,.19),oak=mat(0xcaa577,.66,.09);
-    const fabric=mat(0x70798d,.92,.05),soft=mat(0xafbacd,.92,.08),alum=mat(0x8894a8,.67,.27),glass=mat(0xa7bbd2,.49,.17);
+    const graphite=mat(0x333843,.74,.18),ink=mat(0x1f2537,.59,.19);
+    const soft=mat(0xafbacd,.92,.08),alum=mat(0x8894a8,.67,.27),glass=mat(0xa7bbd2,.49,.17);
     const lamp=new THREE.MeshStandardMaterial({color:0xf3e8d6,emissive:0xe7f1ff,emissiveIntensity:.55,roughness:.4});
-    const monitorField=new THREE.MeshBasicMaterial({color:0x31465e}),indigo=new THREE.MeshBasicMaterial({color:0x7591bb}),slate=new THREE.MeshBasicMaterial({color:0x52757c});
-    box(exhibit,[18,.16,12.6],fabric,[0,-.08,0]);
+    // One shared set of consoles, displays and cabinets. Room adds architectural context.
     for(let x=-8.4;x<8.9;x+=.7)box(exhibit,[.01,.009,12.53],graphite,[x,.002,0]);
     for(let z=-5.6;z<6;z+=.7)box(exhibit,[17.93,.008,.013],graphite,[0,.003,z]);
-    const wall2=E.inspect(part(exhibit,'occ-shared-display',[-3.1,0,-4.5]),'Shared display wall',{sources:ref});
-    box(wall2,[9.6,4.22,.24],soft,[0,2.11,-.24]);
-    box(wall2,[7.94,2.65,.27],ink,[0,2.54,0]);
-    function panel(parent,x,y,z,w,h,index,shared=false){
-      const panel=group(parent,'occ-abstract-panel',[x,y,z]);panel.userData.decorativeScreen=true;
-      box(panel,[w,h,.079],ink);box(panel,[w-.045,h-.045,.013],monitorField,[0,0,.045]);
-      // Abstract columns only: no real displays, text, routes or control state.
-      for(let i=0;i<(shared?7:4);i++){
-        const bw=w/(shared?9:6),height=h*(.18+((i*11+index*3)%9)*.046);
-        box(panel,[bw*.59,height,.009],i%2?indigo:slate,[-w*.34+i*bw,-h*.27+height*.5,.057]);
-      }
-      return panel;
-    }
-    for(let i=0;i<3;i++)for(let j=0;j<2;j++)panel(wall2,(i-1)*2.51,2.0+j*1.12,.16,2.47,1.08,i+j*3,true);
-    for(const side of [-1,1])for(let i=0;i<4;i++)box(wall2,[.038,3.65,.12],alum,[side*(4.09+i*.17),1.91,-.08]);
     const positions=CONTROL_DESK_LAYOUT.map(d=>({...d,at:[d.x-3.2,0,d.z+.45]}));
-    for(const {id:position,label,at} of positions){
-      const desk=E.inspect(part(exhibit,'occ-console',at),label+' desk and local task monitors',{sources:ref});
-      desk.userData.consoleRole=position;
-      desk.scale.set(.86,.86,.86);
-      const shape=new THREE.Shape();shape.moveTo(-2.13,-.49);
-      shape.quadraticCurveTo(0,-.87,2.13,-.49);shape.lineTo(2.13,.69);
-      shape.quadraticCurveTo(0,.29,-2.13,.69);shape.closePath();
-      // Invert the planar profile as it rotates to horizontal.
-      const top=mesh(desk,new THREE.ExtrudeGeometry(shape,{depth:.068,bevelEnabled:true,bevelThickness:.017,bevelSize:.022,bevelSegments:2,curveSegments:20}),oak,[0,1.04,0],[-Math.PI/2,0,0]);
-      top.name='occ-curved-work-edge';
-      for(const x of [-1.77,1.77]){
-        box(desk,[.15,1.05,.64],graphite,[x,.535,.02]);box(desk,[.24,.055,.92],ink,[x,.056,.03]);
-        box(desk,[.37,.66,.46],graphite,[x*.66,.38,-.19]);
-      }
-      box(desk,[3.6,.29,.14],graphite,[0,.83,-.35]);
-      const bank=E.inspect(part(desk,'occ-task-display'),'Local monitor bank',{sources:ref});
-      for(let i=0;i<3;i++){
-        const x=(i-1)*1.11,z=.0-Math.abs(i-1)*.10;
-        const screen=panel(bank,x,1.52,z,1.035,.57,i);screen.rotation.y=(1-i)*.20;
-        box(bank,[.075,.32,.08],alum,[x,1.25,z-.07]);box(bank,[.27,.035,.23],ink,[x,1.12,z+.05]);
-      }
-      box(desk,[.62,.03,.205],ink,[-.20,1.13,.42]);
-      box(desk,[.10,.032,.16],ink,[.40,1.13,.40]);chair(desk,[0,0,1.48]);
+    for(const {at} of positions){
       for(const x of [-1.05,1.05])cylinder(exhibit,.014,.68,alum,[at[0]+x,3.54,at[2]-.05],null,8);
       roundedPanel(exhibit,3.12,.09,.41,alum,[at[0],3.2,at[2]-.05],.038);
       box(exhibit,[2.94,.013,.32],lamp,[at[0],3.147,at[2]-.05]);
@@ -273,16 +261,21 @@ export function buildOccView(id,api){
     });
     const technical=systems(room,{at:[5.5,0,-1.8],scale:.53});
     const boundary=group(room,'technical-room-boundary');box(boundary,[.13,1,8.8],P.frame,[2.45,.5,-1.6]);for(const z of [-4.6,2.1])box(boundary,[.12,3.5,.12],P.frame,[2.45,1.75,z]);
-    cableTray(room,[[5.5,.1,2.0],[1.2,.1,2.0],[1.2,.1,-2.2],[-5.7,.1,-2.2]]);
-    const perimeter=group(exhibit,'technical-room-glazing');
-    for(const z of [-4.2,2.65])box(perimeter,[.11,3.28,.11],ink,[2.45,1.64,z]);
-    box(perimeter,[.10,.82,6.85],graphite,[2.45,.41,-.775]);
-    box(perimeter,[.09,.11,6.85],alum,[2.45,.87,-.775]);
-    for(const x of [3.75,5.5,7.25]){
-      box(exhibit,[1.32,2.7,1.02],graphite,[x,1.35,-1.8]);
-      for(let shelf=0;shelf<9;shelf++)box(exhibit,[1.14,.028,.025],alum,[x,.32+shelf*.23,-1.283]);
+    // The trunk runs at the rack heads and branches behind each desk row.
+    cableTray(room,[[5.5,3.39,-1.8],[5.5,3.39,-3.14],[1.83,3.39,-3.14],[1.83,3.39,2.20]]);
+    cable(room,[[5.5,3.4,-1.8],[5.5,2.44,-1.8]],P.cyan,.04);
+    for(const row of [-.6,3.3]){
+      cableTray(room,[[1.83,3.39,row-1.1],[-5.7,3.39,row-1.1]]);
+      for(const x of [-5.7,-.7]){
+        const drop=group(room,'desk-service-drop',[x,0,row-1.1]);
+        box(drop,[.075,2.56,.075],M.steel,[0,2.12,0]);
+        cable(drop,[[0,3.4,.06],[0,.91,.06],[0,.91,.47]],P.cyan,.022);
+      }
     }
-    updates.push(s=>{const view=s.variant==='room';exhibit.visible=view;physical.visible=!view;desks.forEach(d=>d.set());wall.set();technical.set();});
+    updates.push(s=>{
+      exhibit.visible=s.variant==='room';
+      desks.forEach(d=>d.set());wall.set();technical.set();
+    });
   }else if(id==='occ-equipment'){
     const room=assembly(root,'operations-equipment-room');floor(room,14.7,8.1);
     const technical=systems(room,{at:[1.2,0,-.75]}),console=consoleAssembly(room,[-5.2,0,1.8],.58,{remote:true});
