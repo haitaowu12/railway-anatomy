@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {CONCEPTS,SOURCES,ARCHITECTURES} from '../dist/catalog.js';
 import {ELECTRIFICATION_CHOICES} from '../dist/electrification.js';
-import {READING_GUIDES} from '../dist/reading-guides.js';
+import {READING_GUIDES,alternatives} from '../dist/reading-guides.js';
 import {domainForView} from '../dist/navigation.js';
 import {DOMAINS,VIEWS,RELATED,domainFor,viewFor} from '../dist/model.js';
 import {PROCESS_VIEWS,PEOPLE_ROLES} from '../dist/process-data.js';
@@ -165,8 +165,18 @@ check('The generated source directory retains publisher, explanation and public-
   const sourceSection=html.split('<section id="references">')[1];
   assert(sourceSection,'Missing public references');
   const displayedUrls=[...sourceSection.matchAll(/href="([^"]+)" target="_blank"/g)].map(match=>decode(match[1]));
-  assert.equal(displayedUrls.length,sourceUrls.size,'Show each public URL once');
-  assert.deepEqual(new Set(displayedUrls),sourceUrls,'Reference directory lost or changed a public URL');
+  const allUrls=new Set(sourceUrls);
+  for(const [id,readings] of Object.entries(alternatives)){
+    const record=byId.get(id);
+    assert(record,'Unknown parent reference '+id);
+    for(const [title,url] of readings){
+      assert.equal(new URL(url).protocol,'https:');
+      assert(record.includes('href="'+esc(url)+'"')&&record.includes(esc(title)),'Missing alternative for '+id);
+      allUrls.add(url);
+    }
+  }
+  assert.equal(displayedUrls.length,allUrls.size,'Show each public and supplemental URL once');
+  assert.deepEqual(new Set(displayedUrls),allUrls,'Reference directory lost or changed a public or supplemental URL');
   assert(html.includes(`Explore ${CONCEPTS.length} concepts and ${sourceUrls.size} public references`),'Reading headline has stale release counts');
   for(const source of SOURCES){
     const article=byId.get(source.id) ?? articles.find(item=>item.body.includes(`<section id="${esc(source.id)}">`))?.body;
