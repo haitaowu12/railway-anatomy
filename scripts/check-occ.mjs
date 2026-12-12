@@ -93,11 +93,14 @@ check('The default control room shows fictional shared and local display geometr
  const r=set('operations-centre','room',{phase:0});
  const exhibit=one(r,'occ-room-exhibit'),layout=r.root.getObjectByName('occ-equipment-layout');
  assert(exhibit.visible&&!layout.visible);
- const worktops=nodes(r,'occ-curved-work-edge');assert.equal(worktops.length,2);
- const panels=nodes(r,'occ-abstract-panel');assert.equal(panels.length,12);
+ const worktops=nodes(r,'occ-curved-work-edge');assert.equal(worktops.length,4);
+ const panels=nodes(r,'occ-abstract-panel');assert.equal(panels.length,18);
  assert(panels.every(panel=>panel.userData.decorativeScreen&&!panel.userData.component));
+ const desks=worktops.map(({parent})=>[parent.userData.consoleRole,parent.position.toArray()]);
+ assert.deepEqual(desks.map(([role])=>role),['traffic','power','station','comms']);
  set('operations-centre','service',{phase:0});
  assert(!exhibit.visible&&layout.visible);
+ assert.deepEqual(nodes(r,'physical-console').map(desk=>[desk.userData.consoleRole,desk.position.toArray()]),desks);
 });
 check('Reference room and seated views retain the same desk, workplace and display wall',()=>{
  const r=set('occ-workplace','room-reference'),root=one(r,'noc-reference-console'),digest=geometryDigest(root);

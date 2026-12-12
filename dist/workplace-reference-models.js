@@ -1,6 +1,12 @@
 // Published exterior geometry and visible furniture relationships only.
 // No actual equipment payload, room plan or operational display is reproduced.
 export const VX_IT_5310118=Object.freeze({width:.6,height:2,depth:1.2,railSpacing:.465,levelSpacing:.720,units:42,unitPitch:.04445});
+export const CONTROL_DESK_LAYOUT=Object.freeze([
+  {id:'traffic',label:'Traffic supervision',x:-2.5,z:-1.05},
+  {id:'power',label:'Traction power',x:2.5,z:-1.05},
+  {id:'station',label:'Station systems',x:-2.5,z:2.85},
+  {id:'comms',label:'Operational communications',x:2.5,z:2.85},
+]);
 export function buildReferenceRack(parent,api,E){
   const {THREE,group,part,box,cylinder,tube,mat}=api;
   const source=['N-VX-5310118'],mark=(p,name,label,description,refs=source)=>E.inspect(group(p,name),label,{description,sources:refs});

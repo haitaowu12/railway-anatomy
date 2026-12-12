@@ -1,7 +1,7 @@
 /* Original public teaching geometry. Room dimensions, equipment quantities and
  * software deployment are illustrative. This module builds physical workplace
  * equipment; functional responsibilities belong in Interfaces. */
-import {buildReferenceConsole} from './workplace-reference-models.js';
+import {buildReferenceConsole,CONTROL_DESK_LAYOUT} from './workplace-reference-models.js';
 import {createEquipmentDetails} from './equipment-details.js';
 import {createCommunicationsAssemblies} from './communications-models.js';
 import {plateWithOpenings,perforatedPanel} from './precision-geometry.js';
@@ -211,11 +211,11 @@ export function buildOccView(id,api){
     const fabric=mat(0x70798d,.92,.05),soft=mat(0xafbacd,.92,.08),alum=mat(0x8894a8,.67,.27),glass=mat(0xa7bbd2,.49,.17);
     const lamp=new THREE.MeshStandardMaterial({color:0xf3e8d6,emissive:0xe7f1ff,emissiveIntensity:.55,roughness:.4});
     const monitorField=new THREE.MeshBasicMaterial({color:0x31465e}),indigo=new THREE.MeshBasicMaterial({color:0x7591bb}),slate=new THREE.MeshBasicMaterial({color:0x52757c});
-    box(exhibit,[12.1,.16,9.8],fabric,[0,-.08,0]);
-    for(let x=-5.6;x<6;x+=.7)box(exhibit,[.01,.009,9.77],graphite,[x,.002,0]);
-    for(let z=-4.6;z<5;z+=.7)box(exhibit,[12.03,.008,.013],graphite,[0,.003,z]);
-    const wall2=E.inspect(part(exhibit,'occ-shared-display',[0,0,-4.35]),'Shared display wall',{sources:ref});
-    box(wall2,[11.83,4.22,.24],soft,[0,2.11,-.24]);
+    box(exhibit,[18,.16,12.6],fabric,[0,-.08,0]);
+    for(let x=-8.4;x<8.9;x+=.7)box(exhibit,[.01,.009,12.53],graphite,[x,.002,0]);
+    for(let z=-5.6;z<6;z+=.7)box(exhibit,[17.93,.008,.013],graphite,[0,.003,z]);
+    const wall2=E.inspect(part(exhibit,'occ-shared-display',[-3.1,0,-4.5]),'Shared display wall',{sources:ref});
+    box(wall2,[9.6,4.22,.24],soft,[0,2.11,-.24]);
     box(wall2,[7.94,2.65,.27],ink,[0,2.54,0]);
     function panel(parent,x,y,z,w,h,index,shared=false){
       const panel=group(parent,'occ-abstract-panel',[x,y,z]);panel.userData.decorativeScreen=true;
@@ -228,9 +228,12 @@ export function buildOccView(id,api){
       return panel;
     }
     for(let i=0;i<3;i++)for(let j=0;j<2;j++)panel(wall2,(i-1)*2.51,2.0+j*1.12,.16,2.47,1.08,i+j*3,true);
-    for(const side of [-1,1])for(let i=0;i<7;i++)box(wall2,[.038,3.65,.12],alum,[side*(4.22+i*.22),1.91,-.08]);
-    for(const side of [-1,1]){
-      const desk=E.inspect(part(exhibit,'occ-console',[side*2.65,0,.7]),'Curved work surface and local task monitors',{sources:ref});
+    for(const side of [-1,1])for(let i=0;i<4;i++)box(wall2,[.038,3.65,.12],alum,[side*(4.09+i*.17),1.91,-.08]);
+    const positions=CONTROL_DESK_LAYOUT.map(d=>({...d,at:[d.x-3.2,0,d.z+.45]}));
+    for(const {id:position,label,at} of positions){
+      const desk=E.inspect(part(exhibit,'occ-console',at),label+' desk and local task monitors',{sources:ref});
+      desk.userData.consoleRole=position;
+      desk.scale.set(.86,.86,.86);
       const shape=new THREE.Shape();shape.moveTo(-2.13,-.49);
       shape.quadraticCurveTo(0,-.87,2.13,-.49);shape.lineTo(2.13,.69);
       shape.quadraticCurveTo(0,.29,-2.13,.69);shape.closePath();
@@ -250,22 +253,35 @@ export function buildOccView(id,api){
       }
       box(desk,[.62,.03,.205],ink,[-.20,1.13,.42]);
       box(desk,[.10,.032,.16],ink,[.40,1.13,.40]);chair(desk,[0,0,1.48]);
-      for(const x of [-1.05,1.05])cylinder(exhibit,.014,.68,alum,[side*2.65+x,3.54,.65],null,8);
-      roundedPanel(exhibit,3.12,.09,.41,alum,[side*2.65,3.2,.65],.038);
-      box(exhibit,[2.94,.013,.32],lamp,[side*2.65,3.147,.65]);
+      for(const x of [-1.05,1.05])cylinder(exhibit,.014,.68,alum,[at[0]+x,3.54,at[2]-.05],null,8);
+      roundedPanel(exhibit,3.12,.09,.41,alum,[at[0],3.2,at[2]-.05],.038);
+      box(exhibit,[2.94,.013,.32],lamp,[at[0],3.147,at[2]-.05]);
     }
     for(let i=0;i<7;i++){
-      box(exhibit,[.12,3.95,.09],ink,[-5.91,2,-3.59+i*1.10]);
-      box(exhibit,[.065,2.73,1.02],glass,[-5.97,2.52,-3.04+i*1.10]);
+      box(exhibit,[.12,3.95,.09],ink,[-8.81,2,-3.59+i*1.10]);
+      box(exhibit,[.065,2.73,1.02],glass,[-8.87,2.52,-3.04+i*1.10]);
     }
-    box(exhibit,[.13,1.17,9.15],soft,[-5.92,.62,-.1]);
-    box(exhibit,[.16,.08,9.12],alum,[-5.92,1.21,-.1]);
+    box(exhibit,[.13,1.17,9.15],soft,[-8.82,.62,-.1]);
+    box(exhibit,[.16,.08,9.12],alum,[-8.82,1.21,-.1]);
     const enclosure=group(room,'room-cutaway-enclosure');box(enclosure,[18,3.6,.12],P.pale,[0,1.8,-6.3]);box(enclosure,[.12,3.6,12.6],P.pale,[-9,1.8,0]);shell(enclosure);separate(enclosure,[0,.6,-.5],'Room enclosure');
     const wall=sharedWall(room,[-3.1,0,-4.5],.95);
-    const desks=[[-5.7,0,-.6],[-.7,0,-.6],[-5.7,0,3.3],[-.7,0,3.3]].map((at,i)=>consoleAssembly(room,at,.78,{mode:['traffic','power','station','traffic'][i],remote:true}));
+    const desks=positions.map(({id:position,label,at})=>{
+      const desk=consoleAssembly(room,at,.78,{mode:position,remote:true});
+      desk.node.userData.consoleRole=position;
+      E.inspect(desk.node,label+' desk',{sources:ref});
+      return desk;
+    });
     const technical=systems(room,{at:[5.5,0,-1.8],scale:.53});
     const boundary=group(room,'technical-room-boundary');box(boundary,[.13,1,8.8],P.frame,[2.45,.5,-1.6]);for(const z of [-4.6,2.1])box(boundary,[.12,3.5,.12],P.frame,[2.45,1.75,z]);
     cableTray(room,[[5.5,.1,2.0],[1.2,.1,2.0],[1.2,.1,-2.2],[-5.7,.1,-2.2]]);
+    const perimeter=group(exhibit,'technical-room-glazing');
+    for(const z of [-4.2,2.65])box(perimeter,[.11,3.28,.11],ink,[2.45,1.64,z]);
+    box(perimeter,[.10,.82,6.85],graphite,[2.45,.41,-.775]);
+    box(perimeter,[.09,.11,6.85],alum,[2.45,.87,-.775]);
+    for(const x of [3.75,5.5,7.25]){
+      box(exhibit,[1.32,2.7,1.02],graphite,[x,1.35,-1.8]);
+      for(let shelf=0;shelf<9;shelf++)box(exhibit,[1.14,.028,.025],alum,[x,.32+shelf*.23,-1.283]);
+    }
     updates.push(s=>{const view=s.variant==='room';exhibit.visible=view;physical.visible=!view;desks.forEach(d=>d.set());wall.set();technical.set();});
   }else if(id==='occ-equipment'){
     const room=assembly(root,'operations-equipment-room');floor(room,14.7,8.1);
