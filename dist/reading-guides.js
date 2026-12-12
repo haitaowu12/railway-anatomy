@@ -70,7 +70,7 @@ export function readingPicksFor(id){
   const study=studyById.get(id);
   return [...(study?[study.reading]:[]),...caseReadingsFor(id)];
 }
-const alternatives={
+export const alternatives={
   EL11:[
     ['Schunk · Pantograph designs','https://www.schunk-group.com/transit-systems/en/products/pantographs-rail'],
     ['Schunk · Contact strips','https://www.schunk-group.com/transit-systems/en/products/contact-strip']
@@ -79,7 +79,7 @@ const alternatives={
   A01:[['EUR-Lex · Boarding aids in the EU accessibility specification','https://eur-lex.europa.eu/eli/reg/2014/1300/2023-09-28/eng']]
 };
 function relatedReadings(id){
-  return (alternatives[id]||[]).map(([label,url])=>'<small>Related reading · <a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a></small>').join('');
+  return (alternatives[id]||[]).map(([label,url])=>'<small>Related reading · <a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'+accessNote(url)+'</small>').join('');
 }
 export function readingPicksMarkup(entries,sources,esc){
   const refs=entries.map(p=>[p,sources.get(p.source)]).filter(([,source])=>source);

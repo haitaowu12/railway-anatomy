@@ -35,12 +35,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--retry", type=Path)
     parser.add_argument("--facilities", action="store_true", help="Include the public facility precedents")
+    parser.add_argument("--learning", action="store_true", help="Include experiments, chapters, cases and alternative readings")
     args = parser.parse_args()
     refs = json.loads(subprocess.check_output(["node", "--input-type=module", "-e",
         "import {SOURCES} from './dist/catalog.js'; console.log(JSON.stringify(SOURCES))"]))
     if args.facilities:
         refs.extend(json.loads(subprocess.check_output(["node","--input-type=module","-e",
             "import {FACILITIES as F} from './dist/facility-catalog.js';console.log(JSON.stringify(F.flatMap(f=>f.sources.map((s,i)=>({id:'facility/'+f.id+'/'+i,url:s.url})))))"])))
+    if args.learning:
+        refs.extend(json.loads(subprocess.check_output(["node","--input-type=module","-e",
+            """import {chapters} from './dist/chapter-study.js';
+               import {experiments} from './dist/lab-data.js';
+               import {CASES} from './dist/worked-cases.js';
+               import {alternatives} from './dist/reading-guides.js';
+               import {SOURCES} from './dist/catalog.js';
+               const byId=new Map(SOURCES.map(s=>[s.id,s.url]));
+               const cite=(id,key)=>({id,url:byId.get(key)||key});
+               console.log(JSON.stringify([
+                 ...experiments.map(e=>cite('lab/'+e.id,e.source)),
+                 ...CASES.map(c=>cite('case/'+c.id,c.url)),
+                 ...Object.entries(alternatives).flatMap(([id,rows])=>rows.map(([,u],i)=>cite('alternative/'+id+'/'+i,u))),
+                 ...chapters.flatMap(ch=>ch.readings.map(([ref],i)=>cite('chapter/'+ch.topics[0]+'/'+i,ref)))
+               ]));"""])))
     urls = defaultdict(list)
     for ref in refs:
         url = urldefrag(ref["url"])[0]

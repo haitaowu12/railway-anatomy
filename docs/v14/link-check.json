@@ -1,0 +1,2675 @@
+{
+  "statuses": {
+    "200": 312,
+    "202": 1,
+    "0": 8,
+    "403": 21,
+    "406": 1
+  },
+  "documents": [
+    {
+      "ids": [
+        "S-RSR123"
+      ],
+      "url": "https://a.storyblok.com/f/290506/x/8140e9cb72/2024-08-frauscher-denmark-case-study-renewal-signalling-fadc-rsr123-en.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T10",
+        "chapter/pis-controller/0",
+        "chapter/passenger-info/0"
+      ],
+      "url": "https://amit-transportation.com/en/systems/pis/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI10"
+      ],
+      "url": "https://api.grundfos.com/literature/Grundfosliterature-6206157.pdf",
+      "status": 0
+    },
+    {
+      "ids": [
+        "CI02"
+      ],
+      "url": "https://applied.co.uk/products/wincc-oa-scada-for-infrastructure/",
+      "status": 403
+    },
+    {
+      "ids": [
+        "S02",
+        "chapter/seltrac/2"
+      ],
+      "url": "https://archives.sfmta.com/cms/cmta/documents/4-21-09calendaritems1013-15.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC10",
+        "EL09"
+      ],
+      "url": "https://assets.metrolinx.com/image/upload/Documents/Engineering/LRT_Design_Criteria_Manual_DCM_LRT-001_REV01.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D01",
+        "facility/workshop/0",
+        "facility/stores/1",
+        "facility/drainage/0",
+        "case/water",
+        "chapter/depot-train-fit/1",
+        "chapter/depot-personnel-protection/2",
+        "chapter/depot-wash-plant/2",
+        "chapter/depot-facility-power/1"
+      ],
+      "url": "https://assets.metrolinx.com/image/upload/v1738255786/Documents/Engineering/Rail_maintenance_and_storage_facilities_standard.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "TW04"
+      ],
+      "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/411913/070913_R342007_Epsom.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K16"
+      ],
+      "url": "https://assets.publishing.service.gov.uk/media/547c9037ed915d4c0d000199/R202008_081023_Grayrigg_v5.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K18"
+      ],
+      "url": "https://assets.publishing.service.gov.uk/media/5a818464e5274a2e87dbe0dd/080228_R042008_Ruscombe.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "DP07"
+      ],
+      "url": "https://ausschreibungstexte.siemens.com/tiplv/Data/E/Electrical_Distribution%2C_Industrial_Controls%2C_Building_Techn/Medium-Voltage_Switchgear_and_Protection/Air-Insulated_Medium-Voltage_Switchgear_up_to_24_kV%2C_/NXAIR_M_singl/General_technical_requirements_fo/%28LV_S8XFM1ZFVSZ4X0FH27G2ZSS5YC%29",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EL11"
+      ],
+      "url": "https://backend.schunk-group.com/Schunk/BU-Transit-Systems/Documents/Brochures/Schunk-Transit-Systems-EN.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/hall-demand",
+        "lab/hall-balance"
+      ],
+      "url": "https://bigladdersoftware.com/epx/docs/25-2/engineering-reference/basis-for-the-zone-and-air-system-integration.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S12",
+        "lab/section-passage",
+        "chapter/movement-authority/0"
+      ],
+      "url": "https://blog.bham.ac.uk/bcrre/2020/07/27/the-railway-is-full-how-can-we-increase-its-capacity/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T05",
+        "chapter/train-radio/2"
+      ],
+      "url": "https://blogs.cisco.com/industrial-iot/introducing-cisco-rail-communications-based-train-control-cbtc-and-safety-solution",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-METRO-LIFT-OPEN",
+        "lab/accessible-exit",
+        "chapter/station-lift/0",
+        "chapter/station-lift-reference/2"
+      ],
+      "url": "https://buzzer.translink.ca/2017/03/metrotown-station-elevator-is-open-for-business-on-march-24-2017/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-METRO-LIFT-COMPLETE"
+      ],
+      "url": "https://buzzer.translink.ca/2018/08/celebrate-the-opening-of-the-bike-parkade-at-metrotown-station/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC17",
+        "facility/control/1",
+        "chapter/operations-centre/0",
+        "chapter/help-point-electronics/0",
+        "chapter/pis-controller/2",
+        "chapter/passenger-info/2"
+      ],
+      "url": "https://buzzer.translink.ca/2023/11/translink-podcast-step-inside-the-skytrain-control-centre/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-OMC-FRAME"
+      ],
+      "url": "https://buzzer.translink.ca/2025/01/steel-topping-ceremony-celebrates-milestone-as-skytrain-expansion-continues/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "SP02"
+      ],
+      "url": "https://buzzer.translink.ca/2026/04/how-we-fit-new-longer-trains-into-skytrain-stations-built-40-years-ago/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-OMC-FIT",
+        "NET02",
+        "chapter/depot-layout/0",
+        "chapter/depot-train-fit/2"
+      ],
+      "url": "https://buzzer.translink.ca/2026/05/laying-tracks-for-tomorrow-inside-skytrains-omc-overhaul/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM02"
+      ],
+      "url": "https://cache.industry.siemens.com/dl/files/152/109801152/att_1077756/v1/SIDG-C10072-00-7600_Substation_Automation_Catalog.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "MD01"
+      ],
+      "url": "https://cdn.skfmediahub.skf.com/api/public/0901d196801410ca/pdf_preview_medium/0901d196801410ca_pdf_preview_medium.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "MD04"
+      ],
+      "url": "https://cdn.skfmediahub.skf.com/api/public/0901d1968020b9ca/pdf_preview_medium/0901d1968020b9ca_pdf_preview_medium.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-TROX-EKEU-MAT",
+        "chapter/ek-eu-damper/2"
+      ],
+      "url": "https://cdn.trox.de/21ca789fdbe9fa25/91adb51dadb9/ek-01.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-TROX-EKEU-COVER",
+        "N-TROX-EKEU-FIG",
+        "chapter/ek-eu-damper/0"
+      ],
+      "url": "https://cdn.trox.de/a482b672eeb9591f/70787efe3768/EK-EU_IOM_2020_04_A00000046846_V3_GB_en.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PL01"
+      ],
+      "url": "https://circuits.mit.edu/S26/psets/01/nodes_G_matrix",
+      "status": 200
+    },
+    {
+      "ids": [
+        "NET05"
+      ],
+      "url": "https://commons.wikimedia.org/wiki/File:SkyTrain_Edmonds_Operations_and_Maintenance_Centre.jpg",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR09"
+      ],
+      "url": "https://communityofmetros.org/research-unattended-train-operation/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-HALL-PAIR"
+      ],
+      "url": "https://content.tfl.gov.uk/pic-20171013-agenda-item13.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "Q03",
+        "chapter/occ-alternate-service/1",
+        "chapter/change-item/0"
+      ],
+      "url": "https://csrc.nist.gov/glossary/term/baseline_configuration",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/backup-gap",
+        "chapter/occ-alternate-service/0"
+      ],
+      "url": "https://csrc.nist.gov/glossary/term/recovery_point_objective",
+      "status": 200
+    },
+    {
+      "ids": [
+        "DP06"
+      ],
+      "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+      "status": 200
+    },
+    {
+      "ids": [
+        "M11-SLIP"
+      ],
+      "url": "https://cts-d10resmod-prd.oit.umn.edu/pdf/mndot-96-17.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC14",
+        "chapter/scada-rtu/0"
+      ],
+      "url": "https://davicom.com/telecom-public-safety/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI08"
+      ],
+      "url": "https://developer.schindler.com/apis/onSite/bacnet/introduction",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T06",
+        "S19",
+        "lab/rolling-error",
+        "lab/position-drift",
+        "chapter/balise/0"
+      ],
+      "url": "https://digitale-schiene-deutschland.de/en/sensors-for-relative-and-total-localisation",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EM02",
+        "lab/bridge-mean",
+        "chapter/rectifier/0"
+      ],
+      "url": "https://docs.plexim.com/plecs-demos/basic-topologies/three-phase-diode-bridge-rectifier/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI11"
+      ],
+      "url": "https://docs.westermo.com/weos/5/General/Management-Overview/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "MD07"
+      ],
+      "url": "https://door-spec.com/wp-content/uploads/2015/05/DOORspec_Belt_Drive_Side_Door_Operator_Product_Sheet.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T07",
+        "chapter/balise/1"
+      ],
+      "url": "https://elib.dlr.de/112282/1/Heirich_ION_2017.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/coil-load"
+      ],
+      "url": "https://energyplus.readthedocs.io/en/stable/guides/engineering-reference/15.2-coils.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N04",
+        "chapter/platform-screen-door/0"
+      ],
+      "url": "https://english.signal.co.jp/products/platform/homegate/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S08"
+      ],
+      "url": "https://ertms.be/activities/04-automatic-train-operation-ato/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "alternative/A01/0"
+      ],
+      "url": "https://eur-lex.europa.eu/eli/reg/2014/1300/2023-09-28/eng",
+      "status": 202
+    },
+    {
+      "ids": [
+        "EL08"
+      ],
+      "url": "https://foi.tfl.gov.uk/FOI-3494-2526/G3212_Redacted.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/traffic-headway"
+      ],
+      "url": "https://gtfs.org/documentation/schedule/reference/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F13",
+        "chapter/tunnel-fan/1"
+      ],
+      "url": "https://handbook.ashrae.org/Handbooks/A19/IP/A19_Ch16/a19_ch16_ip.aspx",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/fan-demand"
+      ],
+      "url": "https://handbook.ashrae.org/Handbooks/S16/SI/s16_ch21/s16_ch21_si.aspx",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-ASHRAE-DAMPER",
+        "lab/sensor-lag",
+        "lab/controller-band",
+        "chapter/ek-eu-damper/1"
+      ],
+      "url": "https://handbook.ashrae.org/handbooks/F17/SI/F17_Ch07/f17_ch07_si.aspx",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/duct-traverse"
+      ],
+      "url": "https://handbook.ashrae.org/handbooks/F25/IP/f25_ch38/F25_Ch38_ip.aspx",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM11",
+        "chapter/camera-imager/1"
+      ],
+      "url": "https://help.axis.com/en-us/axis-a1210",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM10"
+      ],
+      "url": "https://help.axis.com/en-us/axis-companion-recorder-4ch",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC16",
+        "chapter/operations-centre/2",
+        "chapter/camera-imager/2",
+        "chapter/occ-alternate-service/2"
+      ],
+      "url": "https://hsr.ca.gov/wp-content/uploads/docs/programs/eir_memos/Proj_Guidelines_TM3_4_2R00.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "E03"
+      ],
+      "url": "https://indianrailways.gov.in/railwayboard/uploads/directorate/eff_res/camtech/ElectricalEngineering/YearWise/Booklet%20on%20Traction%20Motor%20and%20Gear%20Box%20of%20Train%20Set.pdf",
+      "status": 0
+    },
+    {
+      "ids": [
+        "EL04"
+      ],
+      "url": "https://irse.org.au/resource/2008-nov-skilton-clendon-signalling-considerations-for-electrification-of-the-auckland-metropolitan-rail-network/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O13",
+        "chapter/depot-layout/2",
+        "chapter/depot-facility-power/2"
+      ],
+      "url": "https://irse.org.au/resource/2011-july-zhang-baulderstone-rail-car-depot-infrastructure-the-dry-creek-experience/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR02"
+      ],
+      "url": "https://irse.org.au/resource/202410-zhu-fang-gonzalez-a-case-study-on-board-configuration-management-for-testing-and-commissioning-over-a-large-fleet/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/door-exchange"
+      ],
+      "url": "https://journals.sagepub.com/doi/10.1177/03611981241240762",
+      "status": 403
+    },
+    {
+      "ids": [
+        "MD03"
+      ],
+      "url": "https://khkgears.net/pdf/2025/spur-gears.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-CR-RCC",
+        "facility/control/2",
+        "facility/backup/1"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/a-people-centred-design-human-factors-integration-of-the-crossrail-route-control-centre/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI01",
+        "facility/plant/0",
+        "chapter/station-hvac/2",
+        "chapter/flss/1"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/control-narratives-heating-ventilation-air-conditioning-system-stations-shafts-portals/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/guideway/1"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/design-of-crossrails-precast-tunnel-linings-for-fire/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/station/5"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/engineering-design-of-the-platform-edge-screens-for-the-elizabeth-lines-tunnel-stations/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI05",
+        "chapter/control-responsibilities/1"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/enhance-service-reliability-safety-critical-mechanical-installations/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI06",
+        "chapter/control-responsibilities/2",
+        "chapter/train-network/2"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/integration-tests-crossrail-station-services/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-CROSSRAIL-ACOUSTICS",
+        "facility/ventilation/0"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/the-management-processes-adopted-to-deliver-the-assurances-given-for-noise-from-fixed-installations/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/station/0"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/the-value-of-common-design-c100-crossrail-architectural-components/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/station/4"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/documents/will-rooms-operate-loss-mains-power/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-XR-PES"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/wp-content/uploads/2018/07/7K-009-Engineering-design-of-the-platform-edge-screens-for-the-Elizabeth-lines-tunnel-stations.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "Q01",
+        "EVL09",
+        "chapter/change-item/1"
+      ],
+      "url": "https://learninglegacy.crossrail.co.uk/wp-content/uploads/2023/05/CRL1-XRL-O4-GUI-CR001-50009-Rev-2.0-Certification-Package-Compilation-Process.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S-ZS1-ZONES"
+      ],
+      "url": "https://library.e.abb.com/public/288e35c43e6f41ab85779efc2feb8600/UniGear%20ZS1_Catalogue_EN_1YHA000372_REV%20A%2011-2023.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-ABB-DC-RETURN"
+      ],
+      "url": "https://library.e.abb.com/public/8fda3b49efca49b6b525cabe96c8ae85/AP_Corrente%20continua%20in%20media%20tensione%28EN%29-_1VCP000681.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-ABB-HITPLUS",
+        "chapter/cast-coil-transformer/0"
+      ],
+      "url": "https://library.e.abb.com/public/976a36b764246f12c125782900577d7a/ABB%20Review%202-2010_72dpi.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-ABB-DC-TPS",
+        "chapter/cast-coil-transformer/1"
+      ],
+      "url": "https://library.e.abb.com/public/98a2116cd4364d8e9ebd168cabd44c48/ABB_DC%20TPS_EN_V1_16_9_2020-05-07_Handout.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "E02",
+        "chapter/transformer/1",
+        "chapter/supply-conversion/1"
+      ],
+      "url": "https://library.e.abb.com/public/fc192d38056fa3b3c12579f20055483b/11-17%201m211_EN_72dpi.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC15"
+      ],
+      "url": "https://libraryarchives.metro.net/dpgtl/planning/2025-01-lacmta-public-transportation-agency-safety-plan-version-1.4.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T12"
+      ],
+      "url": "https://moxa.com/en/articles/tsn-rolling-towards-safer-train-networks",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N09"
+      ],
+      "url": "https://ncrtc.in/platform-screen-doors/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F19",
+        "facility/telecom/3"
+      ],
+      "url": "https://new.abb.com/ups/ups-and-power-conditioning/industries/railway/administrative-buildings-and-stations",
+      "status": 0
+    },
+    {
+      "ids": [
+        "N-SF7-OEM",
+        "chapter/secondary-suspension/0"
+      ],
+      "url": "https://news.siemens.co.uk/news/siemens-manufactures-first-thameslink-bogie",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F06"
+      ],
+      "url": "https://newsroom.axis.com/en-us/article/video-surveillance-access-control",
+      "status": 200
+    },
+    {
+      "ids": [
+        "R01"
+      ],
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EM01"
+      ],
+      "url": "https://ocw.mit.edu/courses/res-6-002-electromagnetic-field-theory-a-problem-solving-approach-spring-2008/resources/res6_002_s_08_coursetextbook_pdf/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/wheel-force"
+      ],
+      "url": "https://openstax.org/books/university-physics-volume-1/pages/7-4-power",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/return-sharing",
+        "chapter/grounding/1"
+      ],
+      "url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/transformer-taps",
+        "chapter/transformer/0"
+      ],
+      "url": "https://openstax.org/books/university-physics-volume-2/pages/15-6-transformers",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/collector-loss"
+      ],
+      "url": "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+      "status": 200
+    },
+    {
+      "ids": [
+        "TW01"
+      ],
+      "url": "https://oppslagsverk.banenor.no/jernbanekompetanse/overbygning/sporets-komponenter/sporveksler/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-AIRSPRING"
+      ],
+      "url": "https://patentimages.storage.googleapis.com/f5/3d/0f/cbfd5bdfae0c86/DE202011110308U1.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "alternative/N-AIRSPRING/0",
+        "chapter/secondary-suspension/2"
+      ],
+      "url": "https://patents.google.com/patent/DE202011110308U1/en",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PM01"
+      ],
+      "url": "https://pdfcoffee.com/alstom-p80-pdf-free.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-PLUTON-HALL",
+        "facility/power/1"
+      ],
+      "url": "https://pluton-polska.pl/p/brochures/doc/Traction%20substations_EN_polska_1.0_2020_web.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PL03"
+      ],
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4534372/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC06"
+      ],
+      "url": "https://portal.lrssb.org/safety-hub/resources/83",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F-LUCKNOW-UPS"
+      ],
+      "url": "https://portal.upmetrorail.com/documents/365/Lucknow_E-W_DPR_Sep-2022.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O05",
+        "facility/stores/0",
+        "chapter/depot-lifting-jacks/2"
+      ],
+      "url": "https://press.siemens.com/global/en/pressrelease/siemens-officially-opens-rrx-maintenance-depot",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P-NS03-AUX",
+        "chapter/apu/2"
+      ],
+      "url": "https://ps-philgeps.gov.ph/home/images/BAC/ForeignAssitedProjects/2021/PH-P270/CP%20NS-03/Volume%20II%20of%20III%20Part%202%20-%20Employer%27s%20Requirements.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EVL07"
+      ],
+      "url": "https://pubs.usgs.gov/fs/2012/3008/contents/FS12-3008.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-ONR-TURNOUT",
+        "chapter/track-turnout/1"
+      ],
+      "url": "https://qr.ontarionorthland.ca/sites/default/files/2026-01/rfq_2026_001_-_supply_of_turnouts_and_parts.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P08"
+      ],
+      "url": "https://rail.knorr-bremse.com/en/at/portfolio/products-and-systems/climate-control-systems-hvac/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P09",
+        "chapter/doors/0"
+      ],
+      "url": "https://rail.knorr-bremse.com/en/ca/portfolio/vehicle-types/metros/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-XR-DOOR",
+        "chapter/platform-screen-door/2"
+      ],
+      "url": "https://rail.knorr-bremse.com/en/de/stories/newsforum/elizabeth-line/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "DP01"
+      ],
+      "url": "https://rail.knorr-bremse.com/en/gb/portfolio/products-and-systems/braking-systems/actuation/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P06",
+        "chapter/brakes/0"
+      ],
+      "url": "https://rail.knorr-bremse.com/en/hu/about-us/knorr-bremse-in-hungary/local-activities/content-page-brake-control-functions/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P07",
+        "chapter/apu/0"
+      ],
+      "url": "https://rail.knorr-bremse.com/en/se/portfolio/products-and-systems/braking-systems/supply/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "H02"
+      ],
+      "url": "https://rail.knorr-bremse.com/en/us/portfolio/products-and-systems/braking-systems/adhesion/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D05",
+        "chapter/depot-condition-monitoring/1"
+      ],
+      "url": "https://rail.knorr-bremse.com/en/us/portfolio/products-and-systems/stationary-and-mobile-test-systems/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-AXLEACT-WZT",
+        "chapter/wayside-resistor/1"
+      ],
+      "url": "https://rail.knorr-bremse.com/media/2000-products/product-broschures/p-1265-wheelact-axleact.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K09",
+        "chapter/track-direct-fixation/0"
+      ],
+      "url": "https://railone.com/services/rheda-2000/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N08"
+      ],
+      "url": "https://railroads.dot.gov/elibrary/railroad-infrastructure-trespass-detection-performance-guidelines",
+      "status": 403
+    },
+    {
+      "ids": [
+        "PR06"
+      ],
+      "url": "https://railsafe.org.au/__data/assets/pdf_file/0006/54348/Network-Access-Manual-Volume-2.pdf",
+      "status": 403
+    },
+    {
+      "ids": [
+        "lab/field-sampling"
+      ],
+      "url": "https://reference.opcfoundation.org/specs/OPC-10000-4/5.13.1.2",
+      "status": 200
+    },
+    {
+      "ids": [
+        "DP05",
+        "lab/gateway-age",
+        "chapter/scada-rtu/1"
+      ],
+      "url": "https://reference.opcfoundation.org/specs/OPC-10000-4/7.11",
+      "status": 200
+    },
+    {
+      "ids": [
+        "case/freshness"
+      ],
+      "url": "https://reference.opcfoundation.org/specs/OPC-10000-8/7.3",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-CONTACT",
+        "chapter/track-frog/1"
+      ],
+      "url": "https://research.chalmers.se/publication/511438/file/511438_Fulltext.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P02",
+        "chapter/supply-conversion/2",
+        "chapter/reaction-rail/2"
+      ],
+      "url": "https://risc.rtri.or.jp/risc/en/aboutStandards/proposedIEC62520.jsp",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K02",
+        "chapter/track-ballasted/2"
+      ],
+      "url": "https://rosap.ntl.bts.gov/view/dot/11483",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K03",
+        "chapter/track-ballasted/1"
+      ],
+      "url": "https://rosap.ntl.bts.gov/view/dot/25427",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N01",
+        "chapter/platform-intrusion/2"
+      ],
+      "url": "https://rosap.ntl.bts.gov/view/dot/55686",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F07"
+      ],
+      "url": "https://sid.siemens.com/r/A6V11231620/21774530443_31188591243__en-US_25009479563?contentId=vpXFyswYRet3y4BSWA2lCg",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F15",
+        "chapter/station-hvac/1"
+      ],
+      "url": "https://sid.siemens.com/r/A6V12957866/19996096395_21457181323__en-US_20031916171",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P-NSW-TPS",
+        "facility/power/3",
+        "chapter/utility/2",
+        "chapter/ac-switchgear/2",
+        "chapter/transformer/2",
+        "chapter/cast-coil-transformer/2",
+        "chapter/rectifier/2"
+      ],
+      "url": "https://standards.transport.nsw.gov.au/_entity/annotation/3ac3825c-8644-17fc-b721-e948fdc866c3",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F-NSW-UPS",
+        "chapter/power-scada/2"
+      ],
+      "url": "https://standards.transport.nsw.gov.au/_entity/annotation/52924b42-19ce-ef11-a72f-00224898bd95",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM01"
+      ],
+      "url": "https://standards.transport.nsw.gov.au/_entity/annotation/9b648150-ce31-542c-9e35-9f042bbe5826",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EVL04"
+      ],
+      "url": "https://support.rationalacoustics.com/support/solutions/articles/150000188813-sti-stipa-and-smaart",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-SLS-SPAN"
+      ],
+      "url": "https://surreylangleyskytrain.gov.bc.ca/app/uploads/sites/938/2026/02/SLS_Monthly-Status-Report_December_2025.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-SLS-BUILD",
+        "facility/guideway/0",
+        "chapter/route-formation/0"
+      ],
+      "url": "https://surreylangleyskytrain.gov.bc.ca/elevated-guideway/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EVL08"
+      ],
+      "url": "https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695435/SWE-053%2B-%2BManage%2BRequirements%2BChanges",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N06"
+      ],
+      "url": "https://transitworld.wabtec.com/portfolio-platform-doors-gates-gap-protector",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S15",
+        "chapter/train-detection/2",
+        "chapter/etcs-level-1/0"
+      ],
+      "url": "https://transport.ec.europa.eu/transport-modes/rail/ertms/what-ertms-and-how-does-it-work/etcs-levels-and-modes_en",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S16",
+        "CI12",
+        "chapter/atp/2",
+        "chapter/etcs-level-1/1"
+      ],
+      "url": "https://transport.ec.europa.eu/transport-modes/rail/ertms/what-ertms-and-how-does-it-work/subsystems-and-constituents-ertms_en",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D11"
+      ],
+      "url": "https://ts.oebb.at/en/products-services/komponenteninstandhaltung/elektromotoren-und-transofrmatoren",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D08",
+        "chapter/depot-condition-monitoring/2"
+      ],
+      "url": "https://ts.oebb.at/en/products-services/komponenteninstandhaltung/fahrzeugelektronik",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D07"
+      ],
+      "url": "https://ts.oebb.at/en/products-services/komponenteninstandhaltung/klimaaggregate",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D10",
+        "facility/workshop/3",
+        "chapter/depot-wheelset/2"
+      ],
+      "url": "https://ts.oebb.at/en/products-services/komponenteninstandhaltung/radsaetze",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EVL05"
+      ],
+      "url": "https://uic.org/media-files/spip/documents/eirene_-_system_requirements_specification_-_version_16.1_0.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S18"
+      ],
+      "url": "https://uic.org/media-files/spip/documents/uic_frmcs_srs_at-7800_v2.1_0.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC07"
+      ],
+      "url": "https://vimeo.com/508536363",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P03",
+        "chapter/reaction-rail/1"
+      ],
+      "url": "https://web.mit.edu/course/6/6.685/www/chapter1.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM05",
+        "chapter/help-point-electronics/1",
+        "chapter/emergency-lighting/1"
+      ],
+      "url": "https://wiki.zenitel.com/wiki/SIP_Intercom_-_Web_Interface",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P05"
+      ],
+      "url": "https://www.abb.com/global/en/areas/motion/traction/auxiliary-converter",
+      "status": 0
+    },
+    {
+      "ids": [
+        "T03",
+        "S09",
+        "lab/service-spacing",
+        "chapter/atp/0"
+      ],
+      "url": "https://www.alstom.com/advanced-urban-network-control-automatic-train-supervision",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P10",
+        "chapter/carbody/0"
+      ],
+      "url": "https://www.alstom.com/solutions/components/flexx-bogies-safety-reliability-and-comfort-all-trains",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S05"
+      ],
+      "url": "https://www.alstom.com/solutions/signalling/urban-signalling/communications-based-train-control-world-leading-high-capacity-signalling",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O09",
+        "D13",
+        "facility/drainage/1",
+        "chapter/depot-wash-plant/0"
+      ],
+      "url": "https://www.aquafrisch.com/en/stationary-mobile-and-manual-train-washing-systems/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O10",
+        "facility/drainage/2",
+        "chapter/depot-wash-plant/1"
+      ],
+      "url": "https://www.aquafrisch.com/en/water-treatment/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR07"
+      ],
+      "url": "https://www.ariso.org.au/products/as-7704-train-control-systems-change-management/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "TW05",
+        "lab/paired-roll",
+        "chapter/track-frog/2",
+        "chapter/depot-wheelset/1"
+      ],
+      "url": "https://www.ariso.org.au/wp-content/uploads/2019/03/GL_Wheel-and-Rail-Profile-Development_Final.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR03"
+      ],
+      "url": "https://www.artc.com.au/work/contractors/operational-readiness/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM09",
+        "chapter/camera-imager/0",
+        "chapter/platform-intrusion/1"
+      ],
+      "url": "https://www.axis.com/en-ca/products/axis-p1378-le/support",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC09"
+      ],
+      "url": "https://www.barco.com/en/products/control-room-software/barco-ctrl",
+      "status": 403
+    },
+    {
+      "ids": [
+        "F16"
+      ],
+      "url": "https://www.belimo.com/us/en_US/products/sensors/",
+      "status": 403
+    },
+    {
+      "ids": [
+        "N-BLS-UFL",
+        "lab/tread-stock",
+        "chapter/depot-wheelset/0"
+      ],
+      "url": "https://www.bls.ch/en/unternehmen/drittkunden/instandhaltung-rollmaterial/schienenfahrzeuge/unterflurdrehbank",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM08"
+      ],
+      "url": "https://www.boschbuildingtechnologies.com/de/de/loesungen-und-services/brandschutz/sprachalarmierung/praesensa/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K11"
+      ],
+      "url": "https://www.britishsteel.co.uk/wp-content/uploads/2026/02/british-steel-rail-profiles-and-grades-datasheet.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D12"
+      ],
+      "url": "https://www.cmco.com/globalassets/brand-landing-pages/pfaff-silberblau/downloads-catalogues-questionnaires/en_workshop-equipment_08-2016_double-pages.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P12",
+        "lab/recovered-energy",
+        "chapter/wayside-resistor/0",
+        "chapter/brakes/1"
+      ],
+      "url": "https://www.cressall.com/applications/rail-traction-dynamic-braking/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F10"
+      ],
+      "url": "https://www.eaton.com/gb/en-gb/markets/buildings/how-we-drive-building-efficiency-and-safety/safe-evacuation/evacuate/basics-emergency-lighting-systems/testing-and-battery-options-for-emergency-lighting.html",
+      "status": 403
+    },
+    {
+      "ids": [
+        "lab/grid-current"
+      ],
+      "url": "https://www.electrical-installation.org/enwiki/Definition_of_reactive_power",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F18",
+        "facility/plant/2",
+        "chapter/power-scada/0"
+      ],
+      "url": "https://www.electrical-installation.org/enwiki/Functions_of_a_substation_with_LV_metering",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PL02"
+      ],
+      "url": "https://www.energy.gov/sites/prod/files/2014/05/f16/fan_sourcebook.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "R02",
+        "chapter/operations-equipment-room/2"
+      ],
+      "url": "https://www.enisa.europa.eu/publications/zoning-and-conduits-for-railways",
+      "status": 200
+    },
+    {
+      "ids": [
+        "RDX03",
+        "S07",
+        "lab/speed-envelope",
+        "chapter/movement-authority/2"
+      ],
+      "url": "https://www.era.europa.eu/domains/european-rail-traffic-management-system/braking-curves",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI13"
+      ],
+      "url": "https://www.era.europa.eu/sites/default/files/2024-12/index64_12e108_2_ato_operational_principles.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/duty-blocks",
+        "case/allocation",
+        "chapter/depot-work-planning/2"
+      ],
+      "url": "https://www.era.europa.eu/sites/default/files/2026-02/guidance%20on%20ecm%20certification%20process%20-%20version%2010.0%20%282025%29.pdf?t=1793526672",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S20",
+        "chapter/balise/2",
+        "chapter/movement-authority/1",
+        "chapter/etcs-level-1/2"
+      ],
+      "url": "https://www.era.europa.eu/system/files/2023-09/index003_-_SUBSET-023_v400.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "A01"
+      ],
+      "url": "https://www.era.europa.eu/system/files/2023-12/PRM_TSI_Guide.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-METRO-LOOP"
+      ],
+      "url": "https://www.fastepp.com/portfolio/metrotown-skytrain-station-renovation/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F11"
+      ],
+      "url": "https://www.flaktgroup.com/en/solutions/tunnel-and-metro-ventilation/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-SLS-DECK"
+      ],
+      "url": "https://www.flickr.com/photos/tranbc/55092786440/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC05",
+        "chapter/operations-event-recording/0"
+      ],
+      "url": "https://www.frequentis.com/en/public-transport/incident-and-crisis-management",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O14"
+      ],
+      "url": "https://www.frequentis.com/index.php/de/public-transport/operations-communications",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC08",
+        "chapter/occ-console/0"
+      ],
+      "url": "https://www.gdsys.com/en/products/kvm-extenders",
+      "status": 200
+    },
+    {
+      "ids": [
+        "M11-USP"
+      ],
+      "url": "https://www.getzner.com/en/products/rail-products/sleeper-pads",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S11-ESCAPE-LIGHTING",
+        "chapter/emergency-lighting/0"
+      ],
+      "url": "https://www.gov.scot/publications/guide-conversion-traditional-buildings-2/pages/25/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "RDX01",
+        "chapter/interlocking/2",
+        "chapter/track-turnout/2"
+      ],
+      "url": "https://www.gov.uk/government/news/report-102022-wrong-side-signalling-failure-and-derailment-at-dalwhinnie-badenoch-and-strathspey",
+      "status": 200
+    },
+    {
+      "ids": [
+        "RDX02"
+      ],
+      "url": "https://www.gov.uk/raib-reports/derailment-at-grayrigg",
+      "status": 200
+    },
+    {
+      "ids": [
+        "chapter/doors/2"
+      ],
+      "url": "https://www.gov.uk/raib-reports/report-14-2018-passenger-trapped-and-dragged-at-notting-hill-gate-station",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F09"
+      ],
+      "url": "https://www.grundfos.com/solutions/learn/research-and-insights/fire-pumps",
+      "status": 0
+    },
+    {
+      "ids": [
+        "facility/drainage/3"
+      ],
+      "url": "https://www.grundfos.com/solutions/learn/research-and-insights/impeller",
+      "status": 0
+    },
+    {
+      "ids": [
+        "O08"
+      ],
+      "url": "https://www.hegenscheidt.com/en/machine-portfolio/machines-for-wheelset-machining/underfloor-wheelset-lathes/u2000-150/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-U2000"
+      ],
+      "url": "https://www.hegenscheidt.com/fileadmin/hegenscheidt/2_maschinenportfolio/1_Maschinen_zur_Radsatzbearbeitung/1_Unterflurmaschinen/Typ_U2000-400/2019_HMFD_Flyer_U2000-400_EN.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR11"
+      ],
+      "url": "https://www.hitachi.com/en/press/articles/2024/05/0603a/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S01"
+      ],
+      "url": "https://www.hitachi.com/en/press/articles/2024/09/0919a/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S04",
+        "chapter/seltrac/1"
+      ],
+      "url": "https://www.hitachirail.com/blog/signaling-hitachi-rail-at-innotrans-2026/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P-RAIL-POWER",
+        "chapter/apu/1"
+      ],
+      "url": "https://www.hoppecke.com/fileadmin/Redakteur/Hoppecke-Main/Products-Import/Batteries_Rail_Power_Manual_en02.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC02",
+        "chapter/occ-console/2"
+      ],
+      "url": "https://www.hse.gov.uk/comah/sragtech/techmeascontrol.htm",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC04",
+        "facility/backup/2",
+        "chapter/operations-event-recording/2"
+      ],
+      "url": "https://www.hse.gov.uk/humanfactors/topics/shift-handover.htm",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC03",
+        "lab/incident-load",
+        "chapter/operations-event-recording/1"
+      ],
+      "url": "https://www.hse.gov.uk/pubns/chis6.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-OOC-PIT"
+      ],
+      "url": "https://www.ice.org.uk/media/z5gjhk45/taylorwoodrow-quest-brochure.pdf",
+      "status": 403
+    },
+    {
+      "ids": [
+        "T09",
+        "chapter/doors/1"
+      ],
+      "url": "https://www.ife-doors.com/en/products/detection-systems/content-page-2600/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "MD08"
+      ],
+      "url": "https://www.ife-doors.com/en/products/door-drives-urban/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "MD10"
+      ],
+      "url": "https://www.ife-doors.com/en/products/door-drives-urban/rls/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D06"
+      ],
+      "url": "https://www.ife-doors.com/en/railservices/maintenance-and-spare-parts/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR01"
+      ],
+      "url": "https://www.incose.org/docs/default-source/professional-development-portal/isecf.pdf?sfvrsn=dad06bc7_4",
+      "status": 403
+    },
+    {
+      "ids": [
+        "OC01"
+      ],
+      "url": "https://www.irse.nl/post/aspect-2019-conference-day-2",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI09"
+      ],
+      "url": "https://www.jardineschindler.com/en/services/digital/lobby-vision.html",
+      "status": 406
+    },
+    {
+      "ids": [
+        "N-OOC-DOORS"
+      ],
+      "url": "https://www.jewersdoors.co.uk/uploads/1/1/8/7/118723111/old_oak_common_door_supplier_release_-_formatted.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-JST-ROOM-CUES"
+      ],
+      "url": "https://www.jungmann.de/en/reference-projects/evb-eisenbahnen-und-verkehrsbetriebe-elbe-weser-bremervoerde",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F02",
+        "chapter/pis-controller/1"
+      ],
+      "url": "https://www.keenfinity-group.com/us/en/solutions/public-address-systems/mass-notification-systems/ip-pa-system-praesensa/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T08"
+      ],
+      "url": "https://www.knorr-bremse.us/en/products/braking-systems/brake-control/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "SP01",
+        "facility/station/2",
+        "chapter/station-lift/1"
+      ],
+      "url": "https://www.kone.com.au/tools-downloads/glossary/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "DP04",
+        "chapter/flss/0"
+      ],
+      "url": "https://www.ksb.com/en-global/centrifugal-pump-lexicon/article/volute-casing-pump-1117514",
+      "status": 200
+    },
+    {
+      "ids": [
+        "MD09"
+      ],
+      "url": "https://www.mageba-group.com/ch/data/docs/en_US/2625/BROCHURE-LASTO-BLOCK-us-en.pdf?v=1.13",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-CROSS"
+      ],
+      "url": "https://www.mdpi.com/1424-8220/22/3/1012",
+      "status": 403
+    },
+    {
+      "ids": [
+        "lab/wheel-repeat"
+      ],
+      "url": "https://www.mdpi.com/1424-8220/23/4/2138",
+      "status": 403
+    },
+    {
+      "ids": [
+        "EL07"
+      ],
+      "url": "https://www.mdpi.com/1996-1073/11/11/3211",
+      "status": 403
+    },
+    {
+      "ids": [
+        "K20"
+      ],
+      "url": "https://www.mdpi.com/2071-1050/11/21/6166",
+      "status": 403
+    },
+    {
+      "ids": [
+        "D03",
+        "facility/workshop/2",
+        "chapter/carbody/2"
+      ],
+      "url": "https://www.mechan.co.uk/rail/bogie-wheelset-workshop/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O06",
+        "chapter/depot-lifting-jacks/0"
+      ],
+      "url": "https://www.mechan.co.uk/rail/lifting-jacks/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S17"
+      ],
+      "url": "https://www.mermecgroup.com/protect/atpatc-systems/630/ertmsetcs-level-2.php",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR04"
+      ],
+      "url": "https://www.metrolinx.com/en/metrolinx-technical-standards/engineering-and-architectural-standards/rail-corridor-asset-handover",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/telecom/0"
+      ],
+      "url": "https://www.metrolinx.com/en/metrolinx-technical-standards/other-technical-standards/innovation-information-technology",
+      "status": 200
+    },
+    {
+      "ids": [
+        "NET-TAIL",
+        "chapter/network-overview/0"
+      ],
+      "url": "https://www.metrolinx.com/en/projects-and-programs/scarborough-subway-extension/an-update-on-the-latest-work-happening-at-sheppard-and-mccowan",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T02",
+        "S06",
+        "lab/report-age",
+        "chapter/train-radio/0",
+        "chapter/atp/1"
+      ],
+      "url": "https://www.mitsubishielectric.com/traffic/products/operation/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-SIEMENS-ION-PREFAB",
+        "facility/power/0",
+        "chapter/utility/1"
+      ],
+      "url": "https://www.mobility.siemens.com/ca/en/portfolio/references/powering-light-rail-expansion-in-kitchener-waterloo.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D04",
+        "chapter/depot-condition-monitoring/0"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/digital-solutions-software/digital-services/measurement-monitoring.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T11"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/digital-solutions-software/digital-train-solutions/intelligent-cctv.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F03",
+        "O02",
+        "OC12"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/digital-solutions-software/infrastructure/digital-station-solutions-and-railway-communication.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N02",
+        "chapter/platform-intrusion/0"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/digital-solutions-software/infrastructure/perception-systems-for-railways.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K17"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/components/wayside-components/point-operating-systems.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "E01"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/electrification/ac-traction-power-supply.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EL03",
+        "facility/power/6",
+        "chapter/overhead-contact-wire/0"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/electrification/contact-lines.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P01",
+        "chapter/utility/0",
+        "chapter/network-overview/1"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/electrification/dc-traction-power-supply.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F17",
+        "chapter/power-scada/1"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/electrification/network-control-for-rail-electrification.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EL-RETURN",
+        "chapter/grounding/2"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/electrification/planning-and-consulting.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D09",
+        "chapter/depot-work-planning/0"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/mainline/yard-and-depot-solutions/yard-management-system.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR10"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/mass-transit/communications-based-train-control-system.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O01",
+        "chapter/operations-centre/1",
+        "chapter/network-overview/2"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-infrastructure/mass-transit/controlguide-ocs.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O04",
+        "chapter/depot-train-fit/0",
+        "chapter/depot-facility-power/0"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rail-services/depot-service-network/rail-service-center-dortmund.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "X02",
+        "MD02",
+        "chapter/reaction-rail/0"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rolling-stock-components/gear-units.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P04",
+        "chapter/supply-conversion/0"
+      ],
+      "url": "https://www.mobility.siemens.com/global/en/portfolio/rolling-stock-components/traction-converters.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S11"
+      ],
+      "url": "https://www.mobility.siemens.com/uk/en/portfolio/rail-infrastructure/components/point-operating-systems.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S10"
+      ],
+      "url": "https://www.mobility.siemens.com/uk/en/portfolio/rail-infrastructure/mainline/interlocking-systems.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI07"
+      ],
+      "url": "https://www.mobility.siemens.com/uk/en/portfolio/references/elizabethline.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/power/2"
+      ],
+      "url": "https://www.mobility.siemens.com/us/en/portfolio/rail-infrastructure/electrification/dc-traction-power-supply.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N07"
+      ],
+      "url": "https://www.molinarisensors.com/product-applications",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F05"
+      ],
+      "url": "https://www.motorolasolutions.com/en_xu/solutions/transportation-logistics/rail-transportation.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F20"
+      ],
+      "url": "https://www.moxa.com/en/spotlight/integrated-solutions/rail/railway-ethernet/index",
+      "status": 403
+    },
+    {
+      "ids": [
+        "CI03",
+        "chapter/scada-rtu/2"
+      ],
+      "url": "https://www.mtr.com.hk/en/corporate/tenders/C4929-25E.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O07",
+        "facility/workshop/1",
+        "chapter/depot-lifting-jacks/1"
+      ],
+      "url": "https://www.nencki.ch/en/plant-engineering/lifting-and-lowering-system-1/bogie-lowering-system-nbd",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM06",
+        "chapter/help-point-electronics/2"
+      ],
+      "url": "https://www.networkrail.co.uk/industry-and-commercial/gsm-r-communicating-on-the-railway/gsm-r-for-drivers-and-signallers/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "I03"
+      ],
+      "url": "https://www.networkrail.co.uk/our-work/looking-after-the-railway/bridges-tunnels-and-viaducts/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K01",
+        "chapter/track-ballasted/0"
+      ],
+      "url": "https://www.networkrail.co.uk/our-work/looking-after-the-railway/track/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EL01",
+        "facility/guideway/2",
+        "chapter/positive-rail/0"
+      ],
+      "url": "https://www.networkrail.co.uk/our-work/looking-after-the-railway/track/third-rail/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O03"
+      ],
+      "url": "https://www.networkrail.co.uk/our-work/our-routes/wessex/feltham-and-wokingham-re-signalling-programme/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/control/3"
+      ],
+      "url": "https://www.networkrail.co.uk/rail-travel/delays-explained/how-we-keep-you-updated-when-theres-a-delay/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "I01",
+        "EVL06",
+        "chapter/route-formation/2"
+      ],
+      "url": "https://www.networkrail.co.uk/rail-travel/delays-explained/landslips/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K21"
+      ],
+      "url": "https://www.networkrail.co.uk/rail-travel/delays-explained/signals-and-points-failure/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR12"
+      ],
+      "url": "https://www.networkrail.co.uk/stories/how-structural-inspections-improve-asset-management/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "I02",
+        "chapter/route-formation/1"
+      ],
+      "url": "https://www.networkrail.co.uk/stories/inspecting-our-railway-with-the-help-of-robots/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S21",
+        "chapter/interlocking/0"
+      ],
+      "url": "https://www.networkrail.co.uk/stories/signals-explained/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S13",
+        "chapter/train-detection/0"
+      ],
+      "url": "https://www.networkrail.co.uk/stories/track-circuits-explained/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-NR-NOC",
+        "facility/control/0",
+        "facility/backup/3"
+      ],
+      "url": "https://www.networkrail.co.uk/stories/whats-the-national-operations-centre-and-how-does-it-help-passengers/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EL10",
+        "chapter/overhead-contact-wire/2"
+      ],
+      "url": "https://www.networkrail.co.uk/wp-content/uploads/2017/02/EAUC-conclusions-Presentation-to-TESG-1.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EL05"
+      ],
+      "url": "https://www.networkrail.co.uk/wp-content/uploads/2020/09/Traction-Decarbonisation-Network-Strategy-Interim-Programme-Business-Case.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/arrive-on-foot",
+        "lab/fare-queue",
+        "lab/lift-batch",
+        "lab/platform-balance",
+        "chapter/access-entrance/1",
+        "chapter/station-lift/2"
+      ],
+      "url": "https://www.networkrail.co.uk/wp-content/uploads/2023/12/NR-GN-CIV-100-03-Station-Capacity-Planning-guidance.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "chapter/flss/2",
+        "chapter/emergency-lighting/2",
+        "chapter/tunnel-fan/2"
+      ],
+      "url": "https://www.networkrail.co.uk/wp-content/uploads/2024/03/NR_GN_CIV_300_03_Fire-Safety-at-Stations.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F08"
+      ],
+      "url": "https://www.nfpa.org/news-blogs-and-articles/blogs/2021/06/22/the-basics-of-sprinkler-thermal-characteristics",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F01"
+      ],
+      "url": "https://www.nfpa.org/product/nfpa-130-standard/p0130code",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EVL01",
+        "lab/inspection-bias"
+      ],
+      "url": "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-5-combined-standard-uncertainty",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EVL02"
+      ],
+      "url": "https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-6-expanded-uncertainty",
+      "status": 200
+    },
+    {
+      "ids": [
+        "MD06"
+      ],
+      "url": "https://www.nsk.com/content/dam/nsk/common/catalogs/ctrgPdf/bearings/e1103c_parta.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EVL03"
+      ],
+      "url": "https://www.nti-audio.com/en/applications/room-building-acoustics/reverberation-time",
+      "status": 200
+    },
+    {
+      "ids": [
+        "case/air"
+      ],
+      "url": "https://www.ntsb.gov/investigations/AccidentReports/Reports/RAR1601.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "D02",
+        "facility/workshop/4",
+        "facility/stores/2",
+        "lab/release-dossier",
+        "lab/return-window",
+        "chapter/depot-work-planning/1"
+      ],
+      "url": "https://www.orr.gov.uk/guide-rogs/8-entities-charge-maintenance-ecm",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR05"
+      ],
+      "url": "https://www.orr.gov.uk/investment-pathway",
+      "status": 200
+    },
+    {
+      "ids": [
+        "Q02",
+        "chapter/change-item/2"
+      ],
+      "url": "https://www.orr.gov.uk/monitoring-regulation/rail/investing-rail-network/managing-safety",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PR08"
+      ],
+      "url": "https://www.orr.gov.uk/sites/default/files/2024-07/railway-safety-principles-factors-for-safe-operation-of-goa4-uto.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/assistance-window",
+        "case/access",
+        "chapter/access-entrance/2"
+      ],
+      "url": "https://www.orr.gov.uk/sites/default/files/2025-10/october-2025-accessible-travel-policy-guidance.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K05",
+        "MD05",
+        "chapter/running-rail/0"
+      ],
+      "url": "https://www.pandrol.com/en-us/products/fastening-systems/fasteners/e-clip",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K10",
+        "chapter/track-direct-fixation/2"
+      ],
+      "url": "https://www.pandrol.com/products/fastening-systems/embedded-solutions/qtrack",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K07"
+      ],
+      "url": "https://www.pandrol.com/products/fastening-systems/fasteners/fastclip",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/station/1"
+      ],
+      "url": "https://www.perkinseastman.com/projects/metrotown-skytrain-station-upgrades-expansion/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N05",
+        "chapter/platform-screen-door/1"
+      ],
+      "url": "https://www.portalp-railway.com/en/our-solutions/platform-screen-doors/electronic-door-control-board/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K19"
+      ],
+      "url": "https://www.progressrail.com/en/segments/infrastructure/trackwork",
+      "status": 0
+    },
+    {
+      "ids": [
+        "T01"
+      ],
+      "url": "https://www.prover.com/faq/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC11"
+      ],
+      "url": "https://www.racomm.in/resource/Our-Offerings/Solutions/T-SCADA.aspx",
+      "status": 0
+    },
+    {
+      "ids": [
+        "case/supply"
+      ],
+      "url": "https://www.railbaltica.org/wp-content/uploads/2026/11/RBDG-MAN-020-0104_DG_RailwayEnergyPart3-NonTractionPowerSupply.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "EL02",
+        "chapter/positive-rail/2",
+        "chapter/grounding/0",
+        "chapter/running-rail/2"
+      ],
+      "url": "https://www.railei.org/wp-content/uploads/2022/04/UTE-Chapter-03.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/link-serialization"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc5136.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "lab/clock-order"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc7679.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "DP03"
+      ],
+      "url": "https://www.rittal.com/imf/none/3_6070/7955311_Technical_system_catalogue_EN/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-VX-5310118"
+      ],
+      "url": "https://www.rittal.com/imf/none/3_9121/5310118_Technical_details_EN/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/telecom/1"
+      ],
+      "url": "https://www.rittal.com/lt-en/products/PG20231215ITI101/PG20240402ITI203/PRO106268?variantId=5310118",
+      "status": 200
+    },
+    {
+      "ids": [
+        "A03",
+        "chapter/access-entrance/0"
+      ],
+      "url": "https://www.rnib.org.uk/professionals/research-and-data/reports-and-insight/platform-for-change-making-rail-journeys-more-accessible/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "H01",
+        "chapter/wayside-resistor/2",
+        "chapter/brakes/2"
+      ],
+      "url": "https://www.rssb.co.uk/research/flagship-research-activities/adhesion/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-SF7-TRAILER",
+        "chapter/secondary-suspension/1",
+        "chapter/carbody/1"
+      ],
+      "url": "https://www.schienenfahrzeugtagung.at/download/PDF2013/21_Hirtenlechner.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "alternative/EL11/1",
+        "chapter/overhead-contact-wire/1"
+      ],
+      "url": "https://www.schunk-group.com/transit-systems/en/products/contact-strip",
+      "status": 200
+    },
+    {
+      "ids": [
+        "alternative/EL11/0"
+      ],
+      "url": "https://www.schunk-group.com/transit-systems/en/products/pantographs-rail",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/power/5"
+      ],
+      "url": "https://www.secheron.com/products-solutions/ess/dc-circuit-breakers/for-traction-substations-en-iec/",
+      "status": 403
+    },
+    {
+      "ids": [
+        "facility/power/4"
+      ],
+      "url": "https://www.secheron.com/products-solutions/pcs/rectifiers/air-cooled-rectifiers/",
+      "status": 403
+    },
+    {
+      "ids": [
+        "EL06",
+        "chapter/ac-switchgear/1"
+      ],
+      "url": "https://www.secheron.com/wp-content/uploads/2024/12/SG101001BEN_F27_Brochure_Circuit-breaker-DC_UR26-80S_12.24.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P-OFFLOAD",
+        "chapter/ac-switchgear/0"
+      ],
+      "url": "https://www.secheron.com/wp-content/uploads/2026/04/SP1880098BEN_E04_Brochure_Off-load-switches_SWS36.xx_04.26.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-REC-D",
+        "chapter/rectifier/1"
+      ],
+      "url": "https://www.secheron.com/wp-content/uploads/2026/08/SG825863BEN_D04_Brochure_EFFICIENT_REC-D_07-2026.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O11",
+        "chapter/depot-personnel-protection/0"
+      ],
+      "url": "https://www.sentricsafetygroup.com/us/applications/depot-personnel-protection-system/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S03",
+        "chapter/seltrac/0"
+      ],
+      "url": "https://www.sfmta.com/project-updates/computers-and-cables-tech-behind-train-control",
+      "status": 200
+    },
+    {
+      "ids": [
+        "X01"
+      ],
+      "url": "https://www.sfmta.com/train-control-upgrade-project-understanding-train-control",
+      "status": 200
+    },
+    {
+      "ids": [
+        "T04",
+        "chapter/train-network/0"
+      ],
+      "url": "https://www.skodagroup.com/reference/tcms-master-control-system",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-YARD-PLAN",
+        "chapter/depot-layout/1"
+      ],
+      "url": "https://www.soundtransit.org/sites/default/files/documents/omf-south-concept-drawings-15-omfs-trackwork.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "P11",
+        "chapter/positive-rail/1"
+      ],
+      "url": "https://www.stemmann.com/en/products/3rd_rail_current_collector",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N03"
+      ],
+      "url": "https://www.stengg.com/en/smart-city/urban-solutions/smart-mobility-rail/smart-metro-systems/platform-screen-door/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "NET04"
+      ],
+      "url": "https://www.subwaynut.com/canada/vancouver/expo_line/edmonds/index.php",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CI04",
+        "chapter/control-responsibilities/0"
+      ],
+      "url": "https://www.synertec.com.au/case-studies/melbourne-metro-tunnel-tvcs-bms/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM07"
+      ],
+      "url": "https://www.televic.com/en/rail/solutions/passenger-information-systems",
+      "status": 403
+    },
+    {
+      "ids": [
+        "F14",
+        "DP02"
+      ],
+      "url": "https://www.trane.com/commercial/north-america/us/en/about-us/newsroom/glossary/air-handler.html",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-TRANE-SECTION",
+        "facility/plant/1",
+        "chapter/station-hvac/0"
+      ],
+      "url": "https://www.trane.com/content/dam/Trane/Commercial/global/products-systems/education-training/engineers-newsletters/airside-design/admapn064_1217.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "NET01"
+      ],
+      "url": "https://www.transit.dot.gov/regulations-and-programs/asset-management/transit-asset-management-systems-handbook",
+      "status": 403
+    },
+    {
+      "ids": [
+        "CM13"
+      ],
+      "url": "https://www.transit.dot.gov/sites/fta.dot.gov/files/docs/FTA_REPORT_No._0045.pdf",
+      "status": 403
+    },
+    {
+      "ids": [
+        "N-METRO-LIFT-PHOTO",
+        "chapter/station-lift-reference/1"
+      ],
+      "url": "https://www.translink.ca/-/media/translink/documents/about-translink/governance-and-board/board-of-directors/board-minutes-and-reports/2017/june/2017_06_23_open_board_meeting_presentation.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-METRO-EAST"
+      ],
+      "url": "https://www.translink.ca/-/media/translink/documents/about-translink/governance-and-board/board-of-directors/board-minutes-and-reports/2018/march/2018_06_21_open_board_meeting_presentation.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "RDX04"
+      ],
+      "url": "https://www.translink.ca/-/media/translink/documents/plans-and-projects/skytrain-noise-study/skytrain-noise-study-phase-two-summary-report.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/station/3"
+      ],
+      "url": "https://www.translink.ca/elevators",
+      "status": 200
+    },
+    {
+      "ids": [
+        "A02",
+        "chapter/station-lift-reference/0"
+      ],
+      "url": "https://www.translink.ca/rider-guide/transit-accessibility/how-to-use-accessible-transit",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F12"
+      ],
+      "url": "https://www.trox-northamerica.com/downloads/29d5b7d83c086583/tunnel_damper.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "MD11"
+      ],
+      "url": "https://www.tsb.gc.ca/eng/securite-safety/rail/2021/r21h0099/r21h0099-617-02-21.html",
+      "status": 403
+    },
+    {
+      "ids": [
+        "RDX05"
+      ],
+      "url": "https://www.tsb.gc.ca/sites/default/files/2025-09/R23D0108-ENG.pdf",
+      "status": 403
+    },
+    {
+      "ids": [
+        "OC18",
+        "chapter/occ-console/1"
+      ],
+      "url": "https://www.vitec.com/news/article/energy-trading-and-dispatch-with-aetria",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-60E1"
+      ],
+      "url": "https://www.voestalpine.com/highperformancemetals/argentina/app/uploads/sites/264/2024/09/voestalpine-60E1.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K15",
+        "chapter/track-frog/0"
+      ],
+      "url": "https://www.voestalpine.com/nortrak/en/products/Guard-Rails-AREMA-Style/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K12",
+        "chapter/track-turnout/0"
+      ],
+      "url": "https://www.voestalpine.com/nortrak_damy/en/products/turnout-systems/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "TW03"
+      ],
+      "url": "https://www.voestalpine.com/railway-systems/en/products/crossing-with-movable-point-ehz-hbs-hb/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K14"
+      ],
+      "url": "https://www.voestalpine.com/railway-systems/en/products/ehz-compound-mn13/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-MOST"
+      ],
+      "url": "https://www.voestalpine.com/railway-systems/en/products/ke-1-4-most-rail-fastening-systems/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K13"
+      ],
+      "url": "https://www.voestalpine.com/railway-systems/en/products/optimized-switch-device-toz/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "S14",
+        "lab/count-balance",
+        "chapter/train-detection/1"
+      ],
+      "url": "https://www.voestalpine.com/railway-systems/en/products/uniac1-axle-counter/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PM03",
+        "chapter/interlocking/1"
+      ],
+      "url": "https://www.voestalpine.com/railway-systems/en/products/unistar-elp-end-position-detector/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PM02"
+      ],
+      "url": "https://www.voestalpine.com/railway-systems/en/products/unistar-hr-point-machine/",
+      "status": 200
+    },
+    {
+      "ids": [
+        "facility/backup/0"
+      ],
+      "url": "https://www.volkerfitzpatrick.co.uk/en/projects/crossrail-back-control-facility-and-tuca-training-facility",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K04"
+      ],
+      "url": "https://www.vossloh.com/en-us/sleepers",
+      "status": 200
+    },
+    {
+      "ids": [
+        "PM04"
+      ],
+      "url": "https://www.vossloh.com/en/products/mcem91-point-machine",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K08",
+        "chapter/track-direct-fixation/1"
+      ],
+      "url": "https://www.vossloh.com/en/products/system-dff-100",
+      "status": 200
+    },
+    {
+      "ids": [
+        "K06",
+        "chapter/running-rail/1"
+      ],
+      "url": "https://www.vossloh.com/en/products/system-w-21",
+      "status": 200
+    },
+    {
+      "ids": [
+        "TW02"
+      ],
+      "url": "https://www.vossloh.com/en/products/turnout-components",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM04",
+        "facility/telecom/2",
+        "chapter/operations-equipment-room/1"
+      ],
+      "url": "https://www.westermo.com/-/media/Files/Data-sheets/Lynx/westermo_ds_lynx-5512_2501_en_revm.pdf?hash=2E34976BB7FF565EE1DFC37DBBF48927&rev=4f4779d5c48049bb9b340413f3aaa35c",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM14",
+        "chapter/operations-equipment-room/0",
+        "chapter/train-radio/1"
+      ],
+      "url": "https://www.westermo.com/industries/rail/applications/cbtc",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM03",
+        "chapter/train-network/1"
+      ],
+      "url": "https://www.westermo.com/se/industries/rail/applications/tcms/automatic-network-inauguration",
+      "status": 200
+    },
+    {
+      "ids": [
+        "N-JM-FAN",
+        "facility/ventilation/1",
+        "chapter/tunnel-fan/0"
+      ],
+      "url": "https://www.woodsairmovement.com/media/studoker/usa-jm-tube-axial-fan-range-en-us-v2_3-18may2022.pdf",
+      "status": 200
+    },
+    {
+      "ids": [
+        "OC13"
+      ],
+      "url": "https://www.zenitel.com/news/scotlands-railway",
+      "status": 200
+    },
+    {
+      "ids": [
+        "F04"
+      ],
+      "url": "https://www.zenitel.com/transportation-solutions-rail-infrastructure",
+      "status": 200
+    },
+    {
+      "ids": [
+        "CM12",
+        "chapter/passenger-info/1"
+      ],
+      "url": "https://www.zenitel.com/transportation-solutions-rolling-stock",
+      "status": 200
+    },
+    {
+      "ids": [
+        "O12",
+        "chapter/depot-personnel-protection/1"
+      ],
+      "url": "https://zonegreen.com/products/electronic-interlocking/",
+      "status": 200
+    }
+  ]
+}
