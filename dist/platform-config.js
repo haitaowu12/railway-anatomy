@@ -56,9 +56,9 @@ export function platformDoorPose(state) {
   if (state.scenario === 'door-open' && p === 0) p = .46;
   const opening = p < .52 ? smooth(ramp(p, .20, .42)) : 1 - smooth(ramp(p, .52, .76));
   const lock = p < .2 ? 1 - ramp(p, .12, .20) : ramp(p, .86, .94);
-  const closed = opening < .0001;
-  return { opening, lock, closed, locked: closed && lock >= .999, request: p >= .12 && p < .76,
-    lockedReported: closed && lock >= .999 && (p < .12 || p >= .97) };
+  const closed = opening === 0, locked = closed && lock === 1;
+  return { opening, lock, closed, locked, request: p >= .12 && p < .76,
+    lockedReported: locked && (p < .12 || p >= .97) };
 }
 
 export function platformDetectionPose(state) {
@@ -69,7 +69,7 @@ export function platformDetectionPose(state) {
 
 export function platformGatePose(state) {
   const p = platformProgress(state), opening = smooth(ramp(p, .24, .61));
-  return { opening, latch: 1 - ramp(p, .12, .22), closed: opening < .0001, report: p >= .77 };
+  return { opening, latch: 1 - ramp(p, .12, .22), closed: opening === 0, report: p >= .77 };
 }
 
 export function stationLiftPose(state) {

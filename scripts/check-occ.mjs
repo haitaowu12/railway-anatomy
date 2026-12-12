@@ -141,6 +141,40 @@ check('Desktop cable openings are actual holes and the computer has an installed
  const supply=one(r,'console-supply-distribution');assert.equal(supply.userData.explorationLabel,'Console power distribution');assert.equal(nodes(r,'console-supply-socket-0').length,1);
  assert(!nodes(r,'physical-console')[0].children.some(n=>n.userData.explorationLabel==='Named field terminal strip'));
 });
+check('Power and both local computer leads pass through the open desktop grommets',()=>{
+ for(const mode of ['task','shared']){
+  const r=set('occ-workplace',mode,{cutaway:false});
+  const desk=one(r,'desktop-with-cable-grommets');
+  const wires=[['console-display-supply',1.5]];
+  if(mode==='task'){
+   wires.push(['console-video-cable',-1.65],['console-input-cable',-1.65]);
+   const pc=new THREE.Box3().setFromObject(one(r,'occ-client-computer'));
+   for(const leg of nodes(r,'console-support-leg'))assert(!pc.intersectsBox(new THREE.Box3().setFromObject(leg)),'Computer overlaps console leg');
+  }
+  for(const [id,x]of wires){
+   const route=one(r,id), tube=route.children.find(c=>c.isMesh);
+   const {path,radius}=tube.geometry.parameters;
+   let crossing=0;
+   for(let i=0;i<=200;i++){
+    const c=desk.worldToLocal(tube.localToWorld(path.getPoint(i/200)));
+    if(Math.abs(c.y)<.065){
+     crossing++;assert(Math.hypot(c.x-x,c.z+.72)+radius<.11,id+' intersects desktop outside grommet');
+    }
+   }
+   assert(crossing>0,id+' misses desktop');
+  }
+ }
+});
+check('Wall and rack picture distribution are separate from the desk KVM receiver',()=>{
+ for(const [view,mode] of [['occ-workplace','shared'],['occ-equipment','normal']]){
+  const r=set(view,mode);
+  const board=one(r,'display-distribution-board'),owner=one(r,'occ-display-controller');
+  assert.equal(board.parent,owner);
+  for(const port of ['source','left','right','supply'])assert(owner.getObjectByName('distributor-'+port));
+  assert(!owner.getObjectByName('kvm-interface-board'));
+  assert.equal(nodes(r,'kvm-interface-board').length,1);
+ }
+});
 check('Wall-mounted display panels have hardware brackets and no desktop stands',()=>{
  const r=set('occ-workplace','shared',{cutaway:false});
  for(const display of nodes(r,'shared-display-panel')){

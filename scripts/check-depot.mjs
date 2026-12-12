@@ -147,13 +147,14 @@ check('Train fit uses one vehicle and approach, with two different open pit enve
       const center=train.position.x;
       assert(center>=-7-1e-8&&center<=1.3+1e-8);
       const rails=scene.getObjectByName('fit-continuous-rails').getObjectByName('running-rail');
-      const crowns=[];rails.traverse(m=>{if(m.isMesh&&Math.abs(m.position.y-.295)<1e-9)crowns.push(m);});
+      const crowns=[];rails.traverse(m=>{if(m.isMesh&&m.name==='depot-rail-head')crowns.push(m);});
       assert.equal(crowns.length,2);
       const support=new THREE.Box3().setFromObject(crowns[0]);
       for(const axle of axles){
         const p=axle.getWorldPosition(new THREE.Vector3());
         assert(p.x>support.min.x&&p.x<support.max.x);
         assert(Math.abs(p.y-.3*.51-support.max.y)<1e-6);
+        assert(Math.abs(axle.rotation.z*.3*.51+(center+7))<1e-8,'Scaled car wheel slips relative to its rail');
       }
     }
     const xs=axles.map(n=>n.getWorldPosition(new THREE.Vector3()).x).sort((a,b)=>a-b);
@@ -312,6 +313,32 @@ check('Wash alternatives move different bodies and expose different geometry',()
  assert.equal(namedVisible(record,'drive-through-moving-train').length,0);
 });
 
+check('Drive-through completes a single forward pass with rolling contact from entry to exit',()=>{
+ const variant=model.VIEWS['depot-wash'].variants.find(v=>v.id==='wash');
+ assert.equal(variant.animation.loop,false);
+ let previous=-Infinity,start;
+ for(let i=0;i<=20;i++){
+   const record=setScene('depot-wash','wash',{phase:i/4});
+   const train=namedVisible(record,'drive-through-moving-train')[0];
+   const car=new THREE.Box3().setFromObject(train);
+   const portal=namedVisible(record,'fixed-wash-portal')[0];
+   const brushes=namedVisible(record,'wash-brush-rotor');
+   const rails=namedVisible(record,'depot-rail-head').map(n=>new THREE.Box3().setFromObject(n));
+   assert(portal);assert.equal(brushes.length,4);assert.equal(rails.length,2);
+   const x=train.position.x;
+   assert(x>previous);previous=x;
+   if(!i){start=x;assert(car.max.x<new THREE.Box3().setFromObject(portal).min.x);}
+   const overlap=brushes.filter(b=>car.intersectsBox(new THREE.Box3().setFromObject(b)));
+   if(i%5===0)assert.equal(overlap.length,[0,2,4,2,0][i/5],'Stage caption disagrees with brush contact');
+   if(i===20)assert(brushes.every(b=>car.min.x>new THREE.Box3().setFromObject(b).max.x));
+   const wheels=namedVisible(record,'depot-mounted-wheel');assert.equal(wheels.length,8);
+   for(const w of wheels){
+     const c=w.getWorldPosition(new THREE.Vector3()),R=.3*w.getWorldScale(new THREE.Vector3()).x;
+     assert(rails.some(b=>c.x>b.min.x&&c.x<b.max.x&&c.z>b.min.z&&c.z<b.max.z&&Math.abs(c.y-R-b.max.y)<1e-6));
+     assert(Math.abs(w.parent.rotation.z*R+(x-start))<1e-8);
+   }
+ }
+});
 check('Wash side frames and rail wheels stay outside the train, with a nozzle manifold on each side',()=>{
  for(const phase of [0,.5,1.5,2.5,3.25,4.5,5]){
   const record=setScene('depot-wash','mobile',{phase});
@@ -319,6 +346,7 @@ check('Wash side frames and rail wheels stay outside the train, with a nozzle ma
   const train=namedVisible(record,'gantry-stationary-train')[0];
   const bounds=new THREE.Box3().setFromObject(train);
   assert.equal(namedVisible(record,'wash-side-gantry').length,2);
+  assert.equal(namedVisible(record,'fixed-wash-portal').length,0);
   assert.equal(namedVisible(record,'wash-nozzle-manifold').length,2);
   assert.equal(namedVisible(record,'wash-spray-nozzle').length,10);
   for(const frame of namedVisible(record,'wash-carriage-frame')){
@@ -361,7 +389,7 @@ check('Underfloor lathe aligns with one installed axle and leaves the adjacent a
   const r=roller.getWorldPosition(new THREE.Vector3());
   const wheel=wheels.find(w=>Math.abs(w.getWorldPosition(new THREE.Vector3()).z-r.z)<.01);assert(wheel);
   const distance=r.distanceTo(wheel.getWorldPosition(new THREE.Vector3()));
-  assert(Math.abs(distance-(.21+.3*.95))<.01,'Drive roller misses the wheel tread');
+  assert(Math.abs(distance-(.21+.3*.95))<1e-8,'Drive roller misses the wheel tread');
  }
 });
 check('Lathe rotation selects one installed axle and retains roller contact during tool feed',()=>{

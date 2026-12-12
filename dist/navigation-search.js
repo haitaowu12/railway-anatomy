@@ -13,7 +13,7 @@ export function buildNavigationIndex({views,concepts,tours,processes,domains,rol
      result.push({kind:'case',id,variant:variant.id,title:variant.label,subtitle:v.label+' · '+subtitle,search:[v.label,variant.label,variant.id,variant.title].join(' ')});
    }
  }
- for(const c of concepts)result.push({kind:'component',id:c.id,title:c.label,subtitle:'Component or function',search:[c.label,c.id,c.summary].join(' ')});
+ for(const c of concepts)result.push({kind:'component',id:c.id,title:c.label,subtitle:'Component or function',search:[c.label,c.id,c.summary,c.field?.observe,c.field?.limit].join(' ')});
  for(const [id,p]of Object.entries(processes))result.push({kind:'process',id,title:p.title,subtitle:'People, decisions and evidence',search:[id,p.title,p.summary,p.question].join(' ')});
  for(const [index,t]of tours.entries())result.push({kind:'tour',id:String(index),title:t.label,subtitle:'Guided tour',search:[t.label,t.question,t.title,'guided tour',...(t.searchTerms||[])].join(' ')});
  for(const r of roles)result.push({kind:'role',id:r.id,title:r.label,subtitle:'People and responsibilities',search:[r.label,r.id,r.summary,...(r.responsibilities||[])].join(' ')});

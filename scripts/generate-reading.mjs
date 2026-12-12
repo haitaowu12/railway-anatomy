@@ -1,3 +1,6 @@
+import {accessNote} from '../dist/source-access.js';
+import {domainForView} from '../dist/navigation.js';
+import {fieldNotes,additionalSources} from '../dist/field-notes.js';
 import {writeFile} from 'node:fs/promises';
 import {SOURCES,CONCEPTS,ARCHITECTURES} from '../dist/catalog.js';
 import {DOMAINS,VIEWS,relatedFor,domainFor,viewFor,variantFor} from '../dist/model.js';
@@ -33,7 +36,7 @@ function destination(id){
   if(interfaceIds.has(id)||view==='station-networks')return `./index.html#interfaces/${getInterfaceContext(id,view).domain}/summaries`;
   const process=processFor(view,id,variant);
   if(process)return `./index.html#processes/${process}/${processStepFor(view,variant,id)||PROCESS_VIEWS[process].steps[0].id}`;
-  const route=`#explore/${domainFor(id).id}/${view}/${id}/${variant}`;
+  const route=`#explore/${domainForView(view,DOMAINS,domainFor(id).id)?.id||domainFor(id).id}/${view}/${id}/${variant}`;
   if(view==='platform-interface'){
     const {platformEdge,platformSensor}=platformForComponent(id,{variant});
     return './index.html?'+new URLSearchParams({platformEdge,platformSensor})+route;
@@ -62,7 +65,7 @@ function source([first,...others]){
   const back=users.size?`<details class="uses"><summary>Cited in ${users.size} ${users.size===1?'entry':'entries'}</summary>${[...users].map(([anchor,label])=>jump(anchor,label)).join('')}</details>`:'';
   return `${entry(first.id,'source',first.title,first.publisher)}
   <small>${esc(first.id)} · ${esc(first.publisher)}</small><h3>${esc(first.title)}</h3><p>${esc(first.description)}</p><p>${esc(first.scope)}</p>${notes}
-  <a href="${esc(first.url)}" target="_blank" rel="noopener">Read the public source ↗︎</a>${back}</article>`;
+  ${accessNote(first.id)}<a href="${esc(first.url)}" target="_blank" rel="noopener">Read the public source ↗︎</a>${back}</article>`;
 }
 function concept(id,d){
   const c=parts.get(id),url=destination(id);
@@ -70,7 +73,8 @@ function concept(id,d){
   return `${entry('concept-'+id,'concept',c.label,d.label)}<details><summary>${esc(c.label)}</summary>
   <p><strong>${esc(c.summary)}</strong></p>${action(url,label)}
   ${c.details.map(t=>`<p>${esc(t)}</p>`).join('')}${c.caveat?`<p class="scope">${esc(c.caveat)}</p>`:''}
-  ${readingPicksMarkup(readingPicksFor(id),sourceMap,esc)}${links(c.sources)}${related(relatedFor(c))}</details></article>`;
+  ${fieldNotes(c,esc,ids=>links(ids))}
+  ${readingPicksMarkup(readingPicksFor(id),sourceMap,esc)}${links(additionalSources(c))}${related(relatedFor(c))}</details></article>`;
 }
 function area(d){
   const groups=Map.groupBy(d.parts,viewFor);
@@ -95,7 +99,7 @@ function guide(g){
 function processMap(p){
   return `${entry('process-'+p.id,'process',p.title,'People & processes')}
   <h3>${esc(p.title)}</h3><p><strong>${esc(p.question)}</strong></p><p>${esc(p.summary)}</p>
-  <ul class="stage-list">${p.steps.map(s=>`<li><a href="./index.html#processes/${p.id}/${s.id}"><strong>${esc(s.title)}</strong> — ${esc(roleNames.get(s.owner))}</a></li>`).join('')}</ul>
+  <ul class="stage-list">${p.steps.map(s=>`<li><a href="./index.html#processes/${p.id}/${s.id}"><strong>${esc(s.title)}</strong> — ${esc(roleNames.get(s.owner))}</a>${s.syntheticCase?`<div class="case-reading"><small>Illustrative case · ${esc(s.syntheticCase.title)}</small><p>${esc(s.syntheticCase.example)}</p><details><summary>${esc(s.syntheticCase.question)}</summary><p>${esc(s.syntheticCase.feedback)}</p></details></div>`:''}</li>`).join('')}</ul>
   <p class="scope">${esc(p.limits)}</p>${links(p.sources,true)}</article>`;
 }
 const architectureComponents={'conventional-fixed-block':'lineside-signal','legacy-loop-atc':'seltrac-loop','radio-cbtc':'cbtc','seltrac-virtualized':'seltrac-g9','etcs-balise':'etcs-level-1','etcs-radio':'etcs-level-2'};
@@ -121,7 +125,7 @@ function example([source,id,title,observation]){
 const shelves=[['guides','System guides',guides.length],['examples','Case readings',cases.length],['processes','People & processes',processes.length],['technology','Technology choices'],['architectures','Control architectures',ARCHITECTURES.length],['references','Public sources',publishers.length]];
 const navItem=([anchor,label,count])=>`<a href="#${anchor}">${esc(label)}${count?`<span>${count}</span>`:''}</a>`;
 const topics=[['point-machine','./switch-specimen/assembly.jpg','How do points lock?'],['detection-evidence','./studio/mounted-wheel-head.jpg','Is the track clear?'],['electrification-chain','./studio/traction-transformer.jpg','Where does power flow?']];
-const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading & sources · Railway Anatomy</title><link rel="icon" href="./assets/mark.svg?v=open-atlas"><link rel="stylesheet" href="./style.css?v=open-atlas"><link rel="stylesheet" href="./reading.css"></head><body>
+const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading & sources · Railway Anatomy</title><link rel="icon" href="./assets/mark.svg?v=open-atlas"><link rel="stylesheet" href="./style.css?v=open-atlas"><link rel="stylesheet" href="./reading.css"><link rel="stylesheet" href="./field-notes.css"></head><body>
 <a href="#start" class="skip">Skip to reading</a>
 <header class="site-header"><a class="brand" href="./index.html"><img src="./assets/mark.svg?v=open-atlas" width="34" height="34" alt=""><span><strong>Railway</strong><small>ANATOMY</small></span></a>
 <a id="find-reading" hidden href="#reading-query">Search</a><a href="#contents">Contents</a><a href="./index.html">Explore →</a></header>

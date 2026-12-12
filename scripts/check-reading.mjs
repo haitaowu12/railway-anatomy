@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {CONCEPTS,SOURCES,ARCHITECTURES} from '../dist/catalog.js';
 import {ELECTRIFICATION_CHOICES} from '../dist/electrification.js';
 import {READING_GUIDES} from '../dist/reading-guides.js';
-import {DOMAINS,VIEWS,RELATED} from '../dist/model.js';
+import {domainForView} from '../dist/navigation.js';
+import {DOMAINS,VIEWS,RELATED,domainFor,viewFor} from '../dist/model.js';
 import {PROCESS_VIEWS,PEOPLE_ROLES} from '../dist/process-data.js';
 import {CONTROL_DOMAINS,CONTROL_ARCHITECTURES} from '../dist/control-interfaces-data.js';
 import {TOURS} from '../dist/tours.js';
@@ -38,7 +39,8 @@ check('Every static-reading app destination names a real study, view, function, 
     const [page,a,b,c,d,...extra]=url.hash.slice(1).split('/');
     assert.equal(extra.length,0,`Unexpected destination segments: ${href}`);
     if(page==='explore'){
-      assert(domains.get(a)?.has(c),`Wrong domain/component in ${href}`);
+      assert(domains.get(a)?.has(c) || viewFor(c)===b,`Wrong domain/component in ${href}`);
+      assert.equal(a,domainForView(b,DOMAINS,domainFor(c).id)?.id||domainFor(c).id,`Noncanonical route in ${href}`);
       assert(conceptIds.has(c),`Unknown component in ${href}`);
       assert(VIEWS[b],`Unknown view in ${href}`);
       assert(d==='default'||VIEWS[b].variants?.some(v=>v.id===d),`Unknown comparison in ${href}`);

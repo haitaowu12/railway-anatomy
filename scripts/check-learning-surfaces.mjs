@@ -48,7 +48,8 @@ const harness=new Function(...Object.keys(dependencies),`
 
   ${between('function isTurnoutJourney(){','function readHash(){')}
   ${between('function isInterfaceTour()','function routeLabel(')}
-  ${between('function tourNavigationMarkup(','function renderNavigation(')}
+  const forecast=new Map(),forecastOpen=new Set();
+  ${between('function predictionFor(','function renderNavigation(')}
   ${between('function renderLesson(){','function showFeedback(')}
   ${between('function render(changedView=','function setPage(')}
   ${between('function applyLesson(','function updateSensor()')}

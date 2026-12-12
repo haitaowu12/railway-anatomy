@@ -34,6 +34,10 @@ export function buildNetworkView(id, api) {
   const runningBlue=mat(0x1265e7,.46,.12), runningRed=mat(0xeb4e38,.46,.12);
   const foundation = part(root, 'network-overview');
   const base = box(foundation, [63, .32, 33], palette.land, [0,-.3,1]); base.renderOrder=-110;
+  // The terminal berth extends beyond the main board. The trains retain their
+  // original length, and now fit past the junction before the buffer stop.
+  const apron=box(foundation,[10.5,.32,5.6],palette.land,[36.75,-.3,-3.5]);
+  apron.renderOrder=-110;
   F.road(foundation,0,-12.5,60,2.8);
   const edging=mat(0x969383,.96,0), pavement=mat(0xbdb8ad,.91,.02);
   for(const z of [-14.26,-10.69]){
@@ -80,7 +84,9 @@ export function buildNetworkView(id, api) {
     for(const dz of [-.45,.45])box(parent,[.14,.7,.13],palette.steel,[x,.42,z+dz]);
     box(parent,[.14,.17,1.18],palette.edge,[x,.7,z]);
   }
-  function train(parent, at, length=5.7, livery=palette.teal) {
+  const wheelRadius=.112;
+  const runningWheels=[];
+  function train(parent, at, length=5.7, livery=palette.teal, moving=false) {
     const set=group(parent,'overview-train-silhouette',at);
     const pitch=length*.88, carLength=pitch-.09;
     for(const [i,x0] of [-pitch/2,pitch/2].entries()){
@@ -105,7 +111,11 @@ export function buildNetworkView(id, api) {
         }
         for(const x of [-carLength*.28,carLength*.28]){
           box(vehicle,[.57,.14,.22],palette.steel,[x,.348,side*.34]);
-          for(const dx of [-.143,.143])cylinder(vehicle,.112,.10,palette.steel,[x+dx,.288,side*.34],[Math.PI/2,0,0],12);
+          for(const dx of [-.143,.143]){
+            const wheel=group(vehicle,'overview-wheel',[x+dx,.212+wheelRadius-at[1],side*.34]);
+            cylinder(wheel,wheelRadius,.10,palette.steel,[0,0,0],[Math.PI/2,0,0],12);
+            if(moving)runningWheels.push(wheel);
+          }
         }
       }
       const endX=cap*(carLength/2-.026);
@@ -226,18 +236,23 @@ export function buildNetworkView(id, api) {
     traces.push({parent,curve,surfaces,marks});
   }
   const running=part(root,'network-route');
-  for(const z of [-5,-2])straightTrack(running,52,-2,z);
+  for(const z of [-5,-2]){straightTrack(running,52,-2,z);buffers(running,-27.7,z);}
   for(const x of [-18,0,18])station(x);
 
   running.userData.labelAnchor=[-8,.21,-5];
   const turnback=part(root,'network-turnback');
   turnback.userData.labelAnchor=[29,.17,-3.5];
-  for(const z of [-5,-2])curveTrack(turnback,[[24,.16,z],[26,.16,z],[28,.16,-3.5]]);
-  straightTrack(turnback,2.5,29.1,-3.5);buffers(turnback,30.2,-3.5);
+  const throat=z=>[[24,.16,z],[25,.16,z],[27.5,.16,-3.5],[28.5,.16,-3.5]];
+  for(const z of [-5,-2])curveTrack(turnback,throat(z));
+  const berth=group(turnback,'reversing-berth');
+  straightTrack(berth,12,34.5,-3.5);
+  const endStop=group(turnback,'reversing-buffer');
+  buffers(endStop,40.2,-3.5);
+  for(const x of [32.4,38.8])F.lighting(turnback,x,-5.3,2.2);
   // Separate running-rail and train silhouettes preserve useful selection at
   // the overview scale without pretending to show propulsion hardware here.
   const vehicles=part(root,'network-train');
-  const trainA=train(vehicles,[-18,.03,-5],5.7,runningBlue), trainB=train(vehicles,[18,.03,-2],5.7,runningRed);
+  const trainA=train(vehicles,[-18,.03,-5],5.7,runningBlue,true), trainB=train(vehicles,[18,.03,-2],5.7,runningRed,true);
   trainB.rotation.y=Math.PI;
   // On the illustrated canvas preserve the same occlusion as depth-tested
   // WebGL routes. Power and information traces still float above the scene.
@@ -327,8 +342,9 @@ export function buildNetworkView(id, api) {
   }
 
   const blue=0x1461ed,amber=0xef8700,cyan=0x009ebd,violet=0x7731de;
-  overlayPath('movement','passenger-route-out',[[-27,.35,-5],[26,.35,-5],[28,.35,-3.5]],blue);
-  overlayPath('movement','passenger-route-back',[[28,.35,-3.5],[26,.35,-2],[-27,.35,-2]],blue);
+  const endPath=z=>[[-27,.35,z],...throat(z).map(([x,y,z])=>[x,.35,z])];
+  overlayPath('movement','passenger-route-out',endPath(-5),blue);
+  overlayPath('movement','passenger-route-back',endPath(-2).reverse(),blue);
   overlayPath('movement','depot-access',access.map(([x,y,z])=>[x,.35,z]),blue);
   overlayPath('movement','workshop-road',[[7,.35,8],[10,.35,6],[26,.35,6]],blue);
 
@@ -384,6 +400,9 @@ export function buildNetworkView(id, api) {
     const progress=18*(leg+u*u*(3-2*u));
     trainA.position.x=variant==='movement'?-18+progress:-18;
     trainB.position.x=variant==='movement'?18-progress:18;
+    // Train B faces the reverse world direction. Both travel forward in their
+    // own axes, so both wheelsets roll through the same local angle.
+    for(const wheel of runningWheels)wheel.rotation.z=variant==='movement'?-progress/wheelRadius:0;
     // Pin a moving roof instead of the empty midpoint between two trains.
     vehicles.userData.labelAnchor=[trainB.position.x+2.5,1.645,-2];
   }

@@ -1,3 +1,4 @@
+import { pointMachineState } from './point-machine.js';
 import { detectionPassage, DETECTION_BOUNDARIES, AXLE_OFFSETS } from './detection-passage.js';
 /*
  * Original public educational signalling geometry. These are functional
@@ -324,6 +325,8 @@ export function buildSignallingView(id, api) {
     roundedPanel(p, .48, .95, .18, M.dark, [0, 2.55, 0], .08);
     const stop = lamp(p, [0, 2.79, .12], tint.red, .105);
     const proceed = lamp(p, [0, 2.38, .12], tint.off, .105);
+    stop.led.name='signal-stop-lamp';
+    proceed.led.name='signal-proceed-lamp';
     for (const y of [2.79, 2.38]) box(p, [.31, .045, .24], M.core, [0, y + .15, .17]);
     return { node: p, show(isProved) { stop.set(isProved ? tint.off : tint.red); proceed.set(isProved ? tint.green : tint.off); } };
   }
@@ -400,7 +403,7 @@ export function buildSignallingView(id, api) {
     const clearLamp = lamp(indication, [.55, .46, .15], tint.off, .12);
     connection(root, 'train-detection', [[3, .42, -.9], [2.3, .55, -2], [.4, .55, -3.3], [-3.2, 1.3, -3]], { color: tint.report });
     connection(root, 'track-circuit', [[-5.1, .24, .72], [-5.6, .4, -.6], [-7.2, .9, -3]], { color: tint.report });
-    connection(root, 'interlocking', [[-3.2, 1.5, -3], [-1.6, 1.7, -1.6], [2.75, 2.4, 2]], { enabled: s => variant(s, ['clear', 'occupied']) === 'clear' });
+    connection(root, 'interlocking', [[-3.2, 1.5, -3], [-4.7, 1.7, -1.6], [-5.25, 2.4, 1.85]], { enabled: s => variant(s, ['clear', 'occupied']) === 'clear' });
     onFrame(s => {
       const occupied = variant(s, ['clear', 'occupied']) === 'occupied';
       train.position.x = occupied ? 7.5 : 14.4;
@@ -522,11 +525,13 @@ export function buildSignallingView(id, api) {
     const geometry = new THREE.ExtrudeGeometry(nose, { depth: .08, bevelEnabled: false });
     const crossing = mesh(frog, geometry, M.steel); crossing.rotation.x = Math.PI / 2;
     const blades = group(parent, 'movable-switch-blades', [-2.9, 0, 0]);
-    for (const z of [-.61, .61]) {
+    // Simplified plan. Both blades and the bar move together. At B the near
+    // blade's outer edge meets the inner face of the +z stock rail.
+    for (const z of [-.555, .555]) {
       const blade = part(blades, 'track-switch-rail', [0, .22, z]);
-      box(blade, [2.3, .065, .065], M.steel, [1.15, 0, 0], [0, z > 0 ? -.055 : .055, 0]);
+      box(blade, [2.3, .065, .065], M.steel, [1.15, 0, 0]);
     }
-    const stretcher = part(parent, 'track-stretcher', [-.85, .28, 0]);
+    const stretcher = part(blades, 'track-stretcher', [2.05, .28, 0]);
     box(stretcher, [.13, .07, 1.3], M.steel);
     const guards = part(parent, 'track-check-rail');
     for (const z of [-.5, 1.72]) box(guards, [1.65, .08, .075], M.core, [2.5, .2, z]);
@@ -555,6 +560,10 @@ export function buildSignallingView(id, api) {
   }
   function interlocking() {
     const blades = turnout(root);
+    // This scene compares end states. Other route conditions are assumed met.
+    // Neither a completed throw nor a command constitutes returned proof.
+    const atEnd = s => pointMachineState(1,
+      ['proved','unproved','detector-missing'].includes(s.variant) ? s.variant : 'unproved');
     const machine = pointDrive(root, [-1.3, .1, -1.9]);
     const interlock = rack(root, 'interlocking', [4.4, 0, -2.9], ['interlocking', 'train-detection'], [1.55, 2.5, .95]);
     const signal = signalHead(root, [-4.4, 0, 1.65]);
@@ -566,19 +575,17 @@ export function buildSignallingView(id, api) {
     const proved = lamp(panel, [.8, 1, -.18], tint.green, .12);
     const permission = authority(root, [-5.7, .34, 1.06], 10.8);
     connection(root, 'point-machine', [[4.4, 1.5, -2.4], [1.6, 1.1, -2.7], [-1.3, .52, -1.6]], { color: tint.request });
-    connection(root, 'interlocking', [[-.55, .4, -1.72], [.7, .72, -2.1], [3.8, .9, -2.4], [4.4, 1.1, -2.4]], { color: tint.report, held: s => variant(s, ['proved', 'unproved']) === 'unproved' });
-    connection(root, 'movement-authority', [[4.4, 1.8, -2.4], [1, 2.5, -.4], [-4.4, 2.6, 1.8]], { enabled: s => variant(s, ['proved', 'unproved']) === 'proved' });
+    connection(root, 'interlocking', [[-.55, .4, -1.72], [.7, .72, -2.1], [3.8, .9, -2.4], [4.4, 1.1, -2.4]], { color: tint.report, held: s => !atEnd(s).proof });
+    connection(root, 'movement-authority', [[4.4, 1.8, -2.4], [1, 2.5, -.4], [-4.4, 2.6, 1.8]], { enabled: s => atEnd(s).proof });
     onFrame(s => {
-      const ok = variant(s, ['proved', 'unproved']) === 'proved';
-      // Missing proof never turns into permission, even with a visibly moved rod.
-      blades.rotation.y = ok ? 0 : .012;
-      machine.drive.position.z = ok ? 0 : .08;
-      machine.detection.position.z = ok ? 0 : .035;
-      machine.gear.rotation.y = ok ? 0 : .2;
+      const { proof: ok, movement } = atEnd(s);
+      const offset = (movement - .5) * .16;
+      blades.position.z = machine.drive.position.z = machine.detection.position.z = offset;
+      machine.gear.rotation.y = (movement - 1) * .4;
       machine.proof.set(ok ? tint.green : tint.alert);
       requested.set(tint.report); detected.set(ok ? tint.green : tint.alert); proved.set(ok ? tint.green : tint.off);
       interlock.indicators.forEach(x => x.set(ok ? tint.green : tint.alert));
-      signal.show(ok); permission.node.visible = signals(s); permission.show(ok);
+      signal.show(ok); permission.node.visible = signals(s) && ok; permission.show(ok);
     });
   }
 

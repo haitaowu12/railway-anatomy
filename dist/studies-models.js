@@ -10,13 +10,36 @@ export const STUDY_CAMERAS = {
   'cast-coil-transformer':{camera:[7.9,6.1,10.6],target:[0,1.55,0],distance:13.6,groundY:-.20},
   'trailer-bogie':{camera:[8.8,6.7,10.2],target:[0,1.4,0],distance:18},
   electrification:{camera:[24,20,29],target:[0,1.7,0],distance:44},
-  adhesion:{camera:[11,9,14],target:[0,1.5,0],distance:25},
+  adhesion:{camera:[6.4,7.5,13.2],target:[0,1,0],distance:19},
   'infrastructure-care':{camera:[20,17,23],target:[0,.5,0],distance:37,groundY:-1.8},
   'infrastructure-assets':{camera:[16,11,20],target:[0,-.35,.3],distance:31,groundY:-1.8},
   dependencies:{camera:[21,21,27],target:[0,1,0],distance:43},
   'accessible-journey':{camera:[20,20,26],target:[0,2,0],distance:43},
   'change-evidence':{camera:[18,19,25],target:[0,1,0],distance:39},
 };
+
+// Equal centre travel makes the difference between distance and axle rotation
+// observable. Integrate each smooth speed change so seeking, stepping and replay
+// agree. The profiles illustrate kinematics, not a WSP algorithm or stopping test.
+export function adhesionPose(variant,fraction){
+  const t=Math.min(1,Math.max(0,Number(fraction)||0));
+  const progress=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+  const step=(a,b)=>{const u=progress(a,b);return u*u*(3-2*u);};
+  const integral=(a,b)=>{
+    const u=progress(a,b);
+    return (b-a)*u*u*u*(1-.5*u)+Math.max(0,t-b);
+  };
+  const protection=variant==='protection',spin=variant==='spin';
+  const braking=protection||variant==='slide'||variant==='sanding';
+  const slip=braking ? .92*integral(0,.14):0;
+  const recovery=protection ? .90*integral(.16,.60):0;
+  const turn=3.2/.75*(t-slip+recovery+(spin?1.4*integral(.08,.28):0));
+  // Full release and a smaller reapplication are one possible response.
+  // Effort drops before withdrawal and returns only after gap take-up.
+  const demand=protection?1-step(.06,.12)+.55*step(.62,.80):braking?1:spin ? .82 : .25;
+  const gap=braking?(protection ? .13*(step(.12,.22)-step(.52,.62)):0):.13;
+  return {x:-1.6+t*3.2,turn,demand,gap,braking};
+}
 
 export function buildStudyView(id,api){
   if(!STUDY_CAMERAS[id])return null;
@@ -42,7 +65,32 @@ export function buildStudyView(id,api){
   }
   function cabinet(parent,name,at,w=1.1,h=1.8){const g=group(parent,name,at);box(g,[w,h,.75],P.blue,[0,h/2,0]);for(let y=.45;y<h;y+=.36)box(g,[w*.72,.06,.04],M.dark,[0,y,.4]);return g;}
   function rail(parent,x,z,length=12,y=.4){box(parent,[length,.18,.12],M.steel,[x,y,z]);}
-  function axle(parent,name,at,r=.75){const g=group(parent,name,at);cylinder(g,.1,2.65,M.steel,[0,0,0],[Math.PI/2,0,0]);for(const z of [-1.2,1.2]){cylinder(g,r,.2,M.steel,[0,0,z],[Math.PI/2,0,0]);box(g,[.1,r*.84,.04],P.amber,[0,r*.42,z+.12]);}return g;}
+  function axle(parent,name,at,r=.75){
+    const g=group(parent,name,at);
+    cylinder(g,.10,3.06,M.steel,[0,0,0],[Math.PI/2,0,0],32);
+    // Rail centre to gauge face is .06. Inboard flange projects beyond
+    // the tread radius and leaves a visible gap at the gauge face.
+    const shape=[[.10,-.13],[.20,-.13],[.24,-.035],[r-.12,-.035],[r-.08,-.095],
+      [r+.045,-.095],[r+.045,-.082],[r,-.071],[r,.10],[r-.08,.10],
+      [r-.12,.035],[.24,.035],[.20,.13],[.10,.13],[.10,-.13]];
+    // Paint the side of the wheel itself. A separate decal could disappear
+    // behind the complete annular face in the illustrated renderer.
+    const profile=new THREE.LatheGeometry(shape.map(([a,b])=>new THREE.Vector2(a,b)),48);
+    const stride=6*(shape.length-1);
+    let next=0;
+    for(const sector of [11,12]){
+      const first=sector*stride+8*6;
+      profile.addGroup(next,first-next,0);
+      profile.addGroup(first,4*6,1);
+      next=first+4*6;
+    }
+    profile.addGroup(next,profile.index.count-next,0);
+    for(const sign of [-1,1]){
+      const side=group(g,'wheel-rim',[0,0,sign*1.2]);
+      mesh(side,profile,[M.steel,P.amber],[0,0,0],[sign*Math.PI/2,0,0]).name='indexed-wheel';
+    }
+    return g;
+  }
   function trace(parent,name,points,material,{active=()=>true,moving=false}={}){
     const g=link(parent,name,points,material),dot=box(g,[.15,.15,.15],material);
     const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)),false,'catmullrom',.01);
@@ -50,46 +98,75 @@ export function buildStudyView(id,api){
   }
 
   if(id==='adhesion'){
-    deck(12,8);const contact=part(root,'adhesion-contact');
-    rail(contact,0,-1.2,11,.1);rail(contact,0,1.2,11,.1);
+    deck(10.6,6.8);const contact=part(root,'adhesion-contact');
+    rail(contact,0,-1.2,10.25,.1);rail(contact,0,1.2,10.25,.1);
+    for(let n=-5;n<=5;n++)box(contact,[.23,.11,3.15],P.ballast,[n,-.045,0]);
     const travelling=group(contact,'travelling-wheel-centre');
     const wheel=axle(travelling,'contact-wheelset',[0,.94,0],.75);
-    const axleFrame=group(travelling,'axle-support');for(const z of [-1.4,1.4])box(axleFrame,[1.5,.25,.35],P.blue,[0,1.2,z]);
-    const demand=part(root,'adhesion-demand',[-4.5,0,-2.8]);box(demand,[1.5,.12,1],M.edge);
+    const axleFrame=group(travelling,'axle-support');
+    for(const side of [-1,1]){
+      const z=side*1.44;
+      box(axleFrame,[.32,.35,.18],P.blue,[0,.94,z]);
+      cylinder(axleFrame,.125,.04,P.dark,[0,.94,z+side*.1],[Math.PI/2,0,0]);
+      box(axleFrame,[.20,.75,.13],P.blue,[0,1.49,z]);
+    }
+    box(axleFrame,[.22,.12,3.02],P.blue,[0,1.925,0]);
+    const demand=part(root,'adhesion-demand',[-4.24,0,1.87]);
+    box(demand,[1.5,.2,.45],M.edge);
     const demandBar=box(demand,[.25,1.7,.25],P.amber,[0,.9,0]);
+    demandBar.name='effort-indicator';
     const ref=part(root,'adhesion-reference',[0,0,2.6]);ref.name='fixed-travel-reference';
-    for(let x=-5;x<=5;x+=.5)box(ref,[.08,.12,.6],P.paper,[x,.15,0]);
-    const travelMarker=box(ref,[.3,.3,.85],P.cyan,[0,.35,0]);
-    box(part(travelling,'adhesion-reference',[0,1.2,1.7]),[.3,.3,.3],P.violet);
-    cabinet(ref,'fixed-reference-sensor',[-4.8,0,1],.65,1);
-    const wsp=part(root,'adhesion-wsp',[-3.5,0,0]);cabinet(wsp,'wheel-slide-controller',[0,0,-2],1.1,1.6);
-    const wspLamp=mark(wsp,[0,1.8,-2],P.green);
+    box(ref,[10.2,.18,.68],P.dark,[0,-.01,0]);
+    for(let x=-5;x<=5;x+=.5)box(ref,[.08,.04,.6],P.paper,[x,.1,0]);
+    const travelMarker=box(ref,[.19,.09,.82],P.cyan,[0,.17,0]);
+    travelMarker.name='centre-position-marker';
+    box(part(travelling,'adhesion-reference',[0,.94,1.59]),[.12,.12,.08],P.cyan);
+    const wsp=part(root,'adhesion-wsp',[-4.24,-.1,0]);cabinet(wsp,'wheel-slide-controller',[0,0,-2.12],1.1,1.6);
+    const wspLamp=mark(wsp,[0,1.655,-2.12],P.green);
     const brake=part(travelling,'adhesion-brake');
-    const disc=group(brake,'rotating-brake-disc',[0,.94,.65]);cylinder(disc,.5,.12,P.copper,[0,0,0],[Math.PI/2,0,0]);
+    // Keep both actuators inboard of the wheels and connect them to a
+    // stationary (in the moving frame) carrier clear of the swept rotor.
+    const disc=group(brake,'rotating-brake-disc',[0,.94,0]);
+    cylinder(disc,.5,.12,P.copper,[0,0,0],[Math.PI/2,0,0],48);
+    box(disc,[.06,.01,.108],P.amber,[0,.5,0]);
+    const carrier=group(brake,'caliper-carrier',[0,.94,0]);
+    box(carrier,[.12,.19,1.39],P.blue,[.63,0,0]);
+    box(carrier,[.12,.81,.14],P.blue,[.63,.50,0]);
+    box(carrier,[.74,.12,.14],P.blue,[.315,.985,0]);
     const pads=[];
     for(const side of [-1,1]){
-      const assembly=group(brake,side<0?'rear-caliper':'front-caliper',[.25,.94,.65]);
-      cylinder(assembly,.17,.45,P.blue,[0,0,side*.5],[Math.PI/2,0,0]);
-      const pad=box(assembly,[.28,.45,.12],M.dark,[0,0,side*.12]);pad.name=side<0?'rear-friction-pad':'front-friction-pad';
+      const assembly=group(brake,side<0?'rear-caliper':'front-caliper',[.285,.94,0]);
+      cylinder(assembly,.16,.31,P.blue,[0,0,side*.575],[Math.PI/2,0,0]).name='brake-cylinder';
+      box(assembly,[.2,.12,.12],P.blue,[.19,0,side*.61]);
+      const pad=box(assembly,[.20,.41,.12],M.dark,[0,0,side*.12]);pad.name=side<0?'rear-friction-pad':'front-friction-pad';
       const piston=cylinder(assembly,.06,1,M.steel,[0,0,0],[Math.PI/2,0,0]);
       pads.push({side,pad,piston});
     }
     const sander=part(root,'adhesion-sander',[0,0,-2.6]);
-    box(sander,[1,1.4,.9],P.paper,[2.7,2,0]);
-    link(sander,'sand-hose',[[2.7,1.3,0],[2,1.1,.5],[.7,.34,1.4]],M.dark,.07);
-    const grains=group(sander,'sand-delivery-grains');for(let n=0;n<12;n++)box(grains,[.055,.055,.055],P.amber,[.7-n*.035,.34-n*.012,1.4]);
+    // Support the hopper from the moving demonstration frame.
+    box(sander,[.15,.12,.95],P.blue,[0,1.925,.72]);
+    box(sander,[1.86,.12,.15],P.blue,[.86,1.925,.32]);
+    box(sander,[.92,1.12,.78],P.paper,[1.8,1.78,0]);
+    link(sander,'sand-hose',[[1.8,1.22,0],[1.28,.86,.35],[.72,.34,1.4]],M.dark,.065);
+    const grains=group(sander,'sand-delivery-grains');
+    for(let n=0;n<12;n++)box(grains,[.04,.04,.04],P.amber,[.72,.34,1.4]);
     updates.push(s=>{
-      const t=phase(s),v=s.variant,slide=['slide','sanding'].includes(v),protection=v==='protection';
-      const x=-1.6+t*3.2;travelling.position.x=x;travelMarker.position.x=x;
-      const rotation=v==='spin'?t*12:slide?t*.45:protection?t*3.8:t*3.2/.75;
-      wheel.rotation.z=-rotation;disc.rotation.z=-rotation;
-      const effort=protection?.45+.3*Math.cos(t*Math.PI*6):v==='rolling'||v==='spin'?.3:1;
-      demandBar.scale.y=effort;demandBar.position.y=.1+.85*effort;
-      const brakeEffort=['rolling','spin'].includes(v)?0:effort;
-      for(const {side,pad,piston}of pads){const offset=.12+.13*(1-brakeEffort),end=offset+.06;pad.position.z=side*offset;piston.position.z=side*(.5+end)/2;piston.scale.y=.5-end;}
-      wspLamp.visible=protection;grains.visible=v==='sanding';
+      const t=Math.max(0,Math.min(1,(s.phase||0)/5)),v=s.variant;
+      const {x,turn,demand,gap}=adhesionPose(v,t);
+      travelling.position.x=x;travelMarker.position.x=x;
+      wheel.rotation.z=-turn;disc.rotation.z=-turn;
+      demandBar.scale.y=demand;demandBar.position.y=.1+.85*demand;
+      demandBar.visible=demand>0;
+      for(const {side,pad,piston}of pads){
+        const offset=.12+gap,end=offset+.06;
+        pad.position.z=side*offset;piston.position.z=side*(.42+end)/2;piston.scale.y=.42-end;
+      }
+      wspLamp.visible=v==='protection';grains.visible=v==='sanding';
       sander.position.x=x;
-      grains.children.forEach((g,n)=>{const q=(t*3+n/12)%1;g.position.set(.7-q*.25,.34-.15*q,1.4);});
+      grains.children.forEach((g,n)=>{
+        const q=(t*3+n/12)%1;
+        g.position.set(.72-q*.43,Math.max(.21,.34-.18*q),1.4);
+      });
     });
   }
 
@@ -201,42 +278,82 @@ export function buildStudyView(id,api){
   }
 
   if(id==='accessible-journey'){
-    deck(22,13);const entrance=part(root,'access-entrance',[-8,0,2]);box(entrance,[4,.25,5],P.paper);for(const x of [-1.6,1.6])box(entrance,[.2,2.5,.2],P.blue,[x,1.2,1.5]);
-    const gate=part(root,'access-gate',[-5,0,2]);for(const z of [-1.25,1.25])box(gate,[1.3,1.1,.5],P.blue,[0,.55,z]);for(const z of [-1,1])box(gate,[.6,.6,.08],P.green,[.4,.65,z]);
-    // Street and platform are different levels, connected by lift cabins.
-    box(root,[10,.3,5.5],mat(0x708b88),[3,3.3,0]);
-    const lift=group(root,'lift-and-route-context');
-    const lifts=[];for(const [x,z,name]of [[-1,2,'near-lift'],[4,-3,'alternate-lift']]){
-      const shaft=group(part(lift,'access-lift',[x,0,z]),name);for(const dx of [-.85,.85])for(const dz of [-.85,.85])box(shaft,[.1,5.6,.1],M.aluminum,[dx,2.7,dz]);
-      box(shaft,[1.7,.2,1.7],P.blue,[0,5.5,0]);box(shaft,[1.7,.2,1.7],P.blue,[0,.15,0]);
-      const cabin=group(shaft,`${name}-cabin`);box(cabin,[1.5,.15,1.5],P.green,[0,.075,0]);for(const dx of [-.72,.72])box(cabin,[.08,2,1.5],P.blue,[dx,1.15,0]);
+    deck(22,13,[0,-.1,0]);
+    const entrance=part(root,'access-entrance',[-8,0,2]);
+    box(entrance,[4,.08,5],P.paper,[0,-.039,0]);
+    for(const z of [-1.6,1.6])box(entrance,[.2,2.5,.2],P.blue,[-1.5,1.25,z]);
+    box(entrance,[.24,.24,3.4],P.blue,[-1.5,2.5,0]);
+    const gate=part(root,'access-gate',[-5,0,2]);
+    for(const z of [-1.25,1.25]){
+      box(gate,[1.3,1.1,.5],P.blue,[0,.55,z]);
+      box(gate,[.6,.6,.08],P.green,[.34,.65,Math.sign(z)]);
+    }
+    const reader=group(gate,'wide-gate-reader',[-.42,1.16,1.15]);
+    box(reader,[.38,.14,.32],P.dark);
+    box(reader,[.24,.018,.22],P.green,[0,.075,0]);
+    // Both through cars dock alongside the slab. Their walls parallel the
+    // direction of travel through the cabin, keeping both thresholds open.
+    const rise=3.45;
+    box(root,[10.1,.30,5.7],mat(0x708b88),[2.95,rise-.15,.10]).name='accessible-platform-deck';
+    for(const x of [-1.65,7.55])for(const z of [-2.2,2.50])box(root,[.28,3.15,.28],M.steel,[x,1.575,z]);
+    const lift=group(root,'lift-and-route-context'),lifts=[];
+    for(const [x,z,name,turn]of [[-3,2,'near-lift',true],[4,3.85,'alternate-lift',false]]){
+      const shaft=group(part(lift,'access-lift',[x,0,z]),name);
+      for(const dx of [-.85,.85])for(const dz of [-.85,.85])box(shaft,[.1,5.8,.1],M.aluminum,[dx,2.9,dz]);
+      box(shaft,[1.8,.2,1.8],P.blue,[0,5.8,0]);
+      const cabin=group(shaft,name+'-cabin');
+      if(turn)cabin.rotation.y=Math.PI/2;
+      box(cabin,[1.55,.15,1.8],P.green,[0,.075,0]).name='accessible-car-floor';
+      for(const dx of [-.735,.735])box(cabin,[.08,2,1.78],P.blue,[dx,1.15,0]).name='accessible-car-wall';
       lifts.push({shaft,cabin});
     }
     const outage=crossed(lifts[0].shaft,'near-lift-outage',[0,2.2,1],1.4);
-    const stairs=group(root,'stairs-retained');for(let n=0;n<12;n++)box(stairs,[.4,.28*(n+1),1.3],M.edge,[-2+n*.4,.14*(n+1),-2]);
-    const info=part(root,'access-information',[-6,0,-2]);cabinet(info,'route-information-display',[0,0,0],1.7,1.8);
+    const stairs=group(root,'stairs-retained');
+    for(let n=0;n<16;n++){
+      const h=rise*(n+1)/16;
+      box(stairs,[.30,h,1.3],M.edge,[-6.75+n*.30,h/2,-1.5]).name='accessible-stair-tread';
+    }
+    const info=part(root,'access-information',[-7.8,0,.32]);
+    cabinet(info,'route-information-display',[0,0,0],1.7,1.8);
     const message=box(info,[1.3,.35,.05],P.red,[0,1.2,.41]);
-    for(let x=-8;x<7;x+=.6)box(info,[.35,.04,.4],P.amber,[x+6,.18,3]);
-    const assistance=part(root,'access-assistance',[-6,0,4.5]);cabinet(assistance,'passenger-help-point',[0,0,0],.6,1.4);cabinet(assistance,'assistance-position',[13,0,0],1,1.6);
+    const audio=group(info,'audible-information-point',[.55,.68,.43]);
+    box(audio,[.37,.55,.08],P.paper);
+    for(let j=0;j<4;j++)box(audio,[.26,.022,.022],P.dark,[0,.03+j*.046,.05]);
+    cylinder(audio,.07,.04,P.violet,[0,-.14,.055],[Math.PI/2,0,0],12);
+    const strip=group(info,'tactile-approach',[7.8,0,-.32]);
+    for(let x=-9.55;x<-3.95;x+=.28)box(strip,[.24,.025,.27],P.amber,[x,.013,2.50]);
+    const assistance=part(root,'access-assistance',[-6,0,4.5]);
+    cabinet(assistance,'passenger-help-point',[0,0,0],.6,1.4);
+    cabinet(assistance,'assistance-position',[13,0,0],1,1.6);
     const boarding=part(root,'access-boarding',[6,3.34,0]);
-    // A doorway frame, threshold and floor expose the actual boarding opening.
-    const doorway=group(boarding,'vehicle-doorway',[0,0,-3.6]);box(doorway,[3,.22,2],P.blue,[0,0,0]);
-    for(const x of [-1.45,1.45]){box(doorway,[.12,2.7,2],P.paper,[x,1.4,0]);box(doorway,[.14,.65,1.1],M.glass,[x,1.7,-.15]);}
-    box(doorway,[3,.12,2],P.paper,[0,2.8,0]);box(doorway,[3,2.7,.12],P.blue,[0,1.4,-1]);
-    for(const x of [-1.1,1.1])box(doorway,[.18,2.7,.2],M.aluminum,[x,1.35,.8]);box(doorway,[2.4,.18,.2],M.aluminum,[0,2.7,.8]);
-    const bridge=box(boarding,[1.9,.12,1.25],P.green,[0,.05,-3.35]);bridge.name='boarding-bridge-plate';
-    const gap=crossed(boarding,'boarding-gap-marker',[0,.2,-3.35],.9);
-    const available=s=>!['outage'].includes(s.variant);
-    trace(entrance,'entrance-to-gate',[[0,.3,0],[3,.3,0]],P.green);
-    trace(lift,'near-step-free-route',[[-5,.3,2],[-1,.3,2],[-1,3.65,2],[6,3.65,2],[6,3.65,-2.5]],P.green,{active:s=>available(s)&&s.variant!=='alternative'});
-    trace(lift,'route-before-unavailable-lift',[[-5,.3,2],[-2.1,.3,2]],P.green,{active:s=>s.variant==='outage'});
-    trace(lift,'alternate-step-free-route',[[-5,.3,2],[-3,.3,4.5],[7,.3,4.5],[8,.3,-3],[4,.3,-3],[4,3.65,-3],[4,3.65,1],[6,3.65,1],[6,3.65,-2.5]],P.green,{active:s=>s.variant==='alternative'});
-    trace(boarding,'level-boarding-route',[[0,.25,-2.5],[0,.25,-3.7]],P.green,{active:s=>['available','alternative'].includes(s.variant)});
-    trace(boarding,'assisted-boarding-route',[[0,.25,-2.5],[0,.25,-4.7]],P.green,{active:s=>s.variant==='aid-placed'});
-    trace(assistance,'help-information-path',[[0,1,0],[13,1,0]],P.violet,{active:s=>['outage','aid-required'].includes(s.variant)});
-    updates.push(s=>{const failed=['outage','alternative'].includes(s.variant),needsAid=['aid-required','aid-placed'].includes(s.variant);outage.visible=failed;message.visible=failed||needsAid;
-      lifts[0].cabin.position.y=failed?0:3.3;lifts[1].cabin.position.y=s.variant==='alternative'?3.3:0;
-      doorway.position.z=needsAid?-4.7:-3.7;bridge.visible=s.variant==='aid-placed';gap.visible=s.variant==='aid-required';
+    const doorway=group(boarding,'vehicle-doorway',[0,0,-3.6]);
+    box(doorway,[3,.22,1.8],P.blue,[0,0,-.10]).name='accessible-train-floor';
+    for(const x of [-1.45,1.45]){
+      box(doorway,[.12,2.7,2],P.paper,[x,1.4,0]);
+      box(doorway,[.14,.65,1.1],M.glass,[x,1.7,-.15]);
+    }
+    box(doorway,[3,.12,2],P.paper,[0,2.8,0]);
+    box(doorway,[3,2.7,.12],P.blue,[0,1.4,-1]);
+    for(const x of [-1.1,1.1])box(doorway,[.18,2.7,.2],M.aluminum,[x,1.35,.8]);
+    box(doorway,[2.4,.18,.2],M.aluminum,[0,2.7,.8]);
+    // The training diagram idealises flush seams at the two thresholds.
+    const bridge=box(boarding,[1.9,.12,1.125],P.green,[0,.05,-3.3125]);
+    bridge.name='boarding-bridge-plate';
+    const gap=crossed(boarding,'boarding-gap-marker',[0,.25,-3.3125],.9);
+    trace(entrance,'entrance-to-gate',[[-1.5,.3,0],[3,.3,0]],P.green);
+    trace(lift,'near-step-free-route',[[-5,.3,2],[-3,.3,2],[-3,3.65,2],[6,3.65,2],[6,3.65,-2.5]],P.green,{active:s=>!['outage','alternative'].includes(s.variant)});
+    trace(lift,'route-before-unavailable-lift',[[-5,.3,2],[-4.1,.3,2]],P.green,{active:s=>s.variant==='outage'});
+    trace(lift,'alternate-step-free-route',[[-5,.3,2],[-4.1,.3,2],[-4.1,.3,5.6],[4,.3,5.6],[4,.3,3.85],[4,3.65,3.85],[4,3.65,1],[6,3.65,1],[6,3.65,-2.5]],P.green,{active:s=>s.variant==='alternative'});
+    trace(boarding,'level-boarding-route',[[0,.31,-2.5],[0,.31,-3.6]],P.green,{active:s=>['available','alternative'].includes(s.variant)});
+    trace(boarding,'assisted-boarding-route',[[0,.31,-2.5],[0,.31,-4.675]],P.green,{active:s=>s.variant==='aid-placed'});
+    trace(assistance,'help-information-path',[[0,1,0],[0,1,1.6],[13,1,1.6],[13,1,0]],P.violet,{active:s=>['outage','aid-required'].includes(s.variant)});
+    updates.push(s=>{
+      const failed=['outage','alternative'].includes(s.variant),needsAid=['aid-required','aid-placed'].includes(s.variant);
+      outage.visible=failed;message.visible=failed||needsAid;
+      lifts[0].cabin.position.y=failed?-.15:rise-.15;
+      lifts[1].cabin.position.y=s.variant==='alternative'?rise-.15:-.15;
+      doorway.position.z=needsAid?-4.675:-3.6;
+      bridge.visible=s.variant==='aid-placed';gap.visible=s.variant==='aid-required';
     });
   }
 

@@ -21,7 +21,7 @@ export const STATION_PLATFORM_CONCEPTS = [
     "label": "Station passenger lift",
     "summary": "A passenger lift connects the platform and concourse through a shaft.",
     "details": [
-      "The car is the moving passenger cabin. A landing is the floor-level place where passengers enter or leave; its doors stay fixed to the building.",
+      "The car is the moving passenger cabin. A landing is where passengers enter or leave. The frame stays at that floor while the landing door panels slide within the assembly.",
       "Start at platform level and move the phase control. The doors close, the car travels through the shaft, and the doors beside the upper landing open."
     ],
     "related": [

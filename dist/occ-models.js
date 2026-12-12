@@ -97,21 +97,38 @@ export function buildOccView(id,api){
     E.paths(p,[{id:'workplace-computing',label:remote?'Remote workplace interfaces':'Local computer interfaces',description:remote?'The receiver transports input and video; the remote host executes the application.':'The local computer accepts inputs and renders a frame for the display.',steps:[{label:'Input',nodeName:'client-interface-0'},{label:remote?'Remote link':'Network',nodeName:'client-interface-1'},{label:'Electronics',nodeName:remote?'kvm-interface-board':'client-computer-board'},{label:'Video',nodeName:'client-interface-2'}],sources:['OC08']}]);
     return {node:p,active};
   }
+  // A picture distributor and a KVM receiver can coexist in real systems.
+  // Only the receiver in this example carries keyboard and pointer input.
+  function pictureDistributor(p){
+    const board=F.board(p,'display-distribution-board',.72,.39,[0,-.03,0]);
+    board.rotation.x=-Math.PI/2;
+    box(p,[.82,.035,.54],M.steel,[0,-.115,0]);
+    for(const x of [-.39,.39])box(p,[.04,.22,.54],P.frame,[x,0,0]);
+    const lid=group(p,'picture-distributor-enclosure');
+    box(lid,[.82,.04,.54],P.blue,[0,.123,0]);
+    shell(lid);separate(lid,[0,.4,0],'Display controller cover');
+    separate(board,[0,.19,.2],'Display distribution board');enclosed(board);
+    for(const [name,label,x,kind] of [
+      ['source','Picture source',-.28,'data'],['left','Display output A',-.1,'data'],
+      ['right','Display output B',.09,'data'],['supply','Controller supply',.28,'power']
+    ])E.port(p,{name:'distributor-'+name,label,at:[x,0,.26],kind,scale:.55,sources:[kind==='power'?'DP03':'OC09']});
+    E.paths(p,[{id:'picture-distribution',label:'Source to shared displays',description:'The presentation controller distributes pictures to the wall. The desk receiver also handles operator input.',steps:[{label:'Source',nodeName:'distributor-source'},{label:'Controller',nodeName:'display-distribution-board'},{label:'Output A',nodeName:'distributor-left'},{label:'Output B',nodeName:'distributor-right'}],sources:['OC09']}]);
+    return {active:indicator(p,'picture-distributor-status',[0,.072,.265],.04)};
+  }
   function consoleAssembly(parent,at=[0,0,0],scale=1,{mode='traffic',information=false,legacy=false,remote=false}={}){
     const p=assembly(parent,'occ-console',at,scale);p.name='physical-console';
     const desktop=mesh(p,plateWithOpenings(THREE,{width:4.8,depth:1.95,thickness:.13,radius:.24,holes:[[-1.65,-.72,.11],[1.5,-.72,.11]]}),P.blue,[0,1.25,0]);desktop.name='desktop-with-cable-grommets';
     for(const x of [-1.95,1.95]){
-      box(p,[.14,1.12,.78],M.core,[x,.62,0]);
+      box(p,[.14,1.12,.78],M.core,[x,.62,0]).name='console-support-leg';
       mesh(p,plateWithOpenings(THREE,{width:.5,depth:1.6,thickness:.075,radius:.12}),M.steel,[x,.08,0]);
       for(const z of [-.65,.65])cylinder(p,.07,.055,P.dark,[x,.025,z],null,10);
     }
     box(p,[3.9,.22,.08],M.core,[0,1.06,-.62]);
     const cableChannel=group(p,'under-desk-cable-channel');
-    box(cableChannel,[3.25,.04,.3],M.steel,[.12,1.06,-.76]);box(cableChannel,[3.25,.18,.035],M.steel,[.12,1.13,-.9]);
+    box(cableChannel,[2.72,.04,.3],M.steel,[0,1.06,-.76]);box(cableChannel,[3.25,.18,.035],M.steel,[.12,1.13,-.9]);
     const tray=group(p,'client-computer-mounting-tray');tray.visible=!remote;
-    box(tray,[1.24,.045,.9],M.steel,[-1.74,.49,-.24]);
-    for(const x of [-2.34,-1.14])box(tray,[.04,.68,.44],M.steel,[x,.825,-.24]);
-    for(const x of [-1.65,1.5])cable(p,[[x,1.08,-.72],[x,1.36,-.72],[x+.22,1.44,-.57]],P.dark,.022);
+    box(tray,[1.24,.045,.9],M.steel,[-1.20,.49,-.18]);
+    for(const x of [-1.80,-.60])box(tray,[.04,.695,.44],M.steel,[x,.8375,-.18]);
     const controls=assembly(p,'occ-workstation-input');
     const keyboard=group(controls,'removable-keyboard',[-.63,1.37,.4]);box(keyboard,[1.26,.055,.4],P.dark);
     for(let j=0;j<4;j++)for(let i=0;i<9;i++)box(keyboard,[.09,.014,.044],P.muted,[-.49+i*.12,.035,-.13+j*.08]);separate(keyboard,[0,.4,.4],'Keyboard');
@@ -120,19 +137,20 @@ export function buildOccView(id,api){
     const hand=group(radio,'communications-handset',[.35,.19,0]);box(hand,[.14,.52,.14],P.dark);
     for(const y of [-.22,.22])box(hand,[.21,.13,.19],P.blue,[0,y,0]);separate(hand,[.35,.4,.2],'Communications handset');cable(radio,[[.3,0,0],[.2,-.07,.3],[-.12,.1,.16]],P.dark,.017);
     const main=monitor(p,'occ-task-display',[-.73,2.48,-.47],2.45,1.37,mode,{information,legacy});main.node.name='task-monitor';
-    const side=monitor(p,'occ-task-display',[1.35,2.42,-.45],1.42,1.25,'station');side.node.name='event-monitor';
-    const local=clientComputer(p,[-1.74,.8,-.24],false),receiver=clientComputer(p,[-1.65,1.48,-.44],true);
+    const side=monitor(p,'occ-task-display',[1.35,2.42,-.13],1.42,1.25,'station');side.node.name='event-monitor';
+    const local=clientComputer(p,[-1.20,.81,-.18],false),receiver=clientComputer(p,[-1.84,1.4625,-.12],true);
     local.node.visible=!remote;receiver.node.visible=remote;
-    const hostAt=remote?[-1.65,1.48,-.44]:[-1.74,.8,-.24],hostWidth=remote?.78:1.1,hostDepth=remote?.55:.8;
-    E.route(p,{name:'console-video-cable',label:remote?'KVM receiver to task display':'Local computer to task display',points:remote?[[hostAt[0]+hostWidth*.11,hostAt[1],hostAt[2]-hostDepth/2-.06],[-1.42,1.67,-.72],[-1.3425,2.0142,-.66]]:[[hostAt[0]+hostWidth*.11,hostAt[1],hostAt[2]-hostDepth/2-.06],[-1.65,1.02,-.72],[-1.65,1.42,-.72],[-1.3425,2.0142,-.66]],kind:'data',from:remote?'KVM video output':'Computer video output',to:'Task monitor video input',sources:['OC08']});
-    E.route(p,{name:'console-input-cable',label:'Keyboard input connection',points:remote?[[-.63,1.38,.2],[-.63,1.42,-.49],[hostAt[0]-hostWidth*.35,hostAt[1],hostAt[2]-hostDepth/2-.06]]:[[-.63,1.38,.2],[-1.65,1.42,-.72],[-1.65,1.02,-.72],[hostAt[0]-hostWidth*.35,hostAt[1],hostAt[2]-hostDepth/2-.06]],kind:'data',from:'Keyboard',to:remote?'KVM input':'Computer input',sources:['OC08']});
+    const hostAt=(remote?receiver:local).node.position.toArray(),hostWidth=remote?.78:1.1,hostDepth=remote?.55:.8;
+    E.route(p,{name:'console-video-cable',label:remote?'KVM receiver to task display':'Local computer to task display',points:remote?[[hostAt[0]+hostWidth*.11,hostAt[1],hostAt[2]-hostDepth/2-.06],[-1.42,1.67,-.72],[-1.3425,2.0142,-.66]]:[[hostAt[0]+hostWidth*.11,hostAt[1],hostAt[2]-hostDepth/2-.06],[-1.60,1.02,-.72],[-1.60,1.14,-.72],[-1.60,1.39,-.72],[-1.60,1.51,-.72],[-1.3425,2.0142,-.66]],kind:'data',from:remote?'KVM video output':'Computer video output',to:'Task monitor video input',sources:['OC08']});
+    E.route(p,{name:'console-input-cable',label:'Keyboard input connection',points:remote?[[-.63,1.38,.2],[-1.30,1.42,.07],[-1.40,1.45,-.51],[hostAt[0]-hostWidth*.35,hostAt[1],hostAt[2]-hostDepth/2-.06]]:[[-.63,1.38,.2],[-1.39,1.39,-.14],[-1.70,1.46,-.72],[-1.70,1.38,-.72],[-1.70,1.14,-.72],[-1.70,1.02,-.72],[hostAt[0]-hostWidth*.35,hostAt[1],hostAt[2]-hostDepth/2-.06]],kind:'data',from:'Keyboard',to:remote?'KVM input':'Computer input',sources:['OC08']});
     const powerStrip=group(p,'console-supply-distribution',[.65,.92,-.71]);E.inspect(powerStrip,'Console power distribution',{sources:['DP03']});
     box(powerStrip,[1.1,.12,.17],P.dark);
+    for(const x of [-.49,.49])box(powerStrip,[.07,.06,.16],M.steel,[x,.09,0]);
     for(let i=0;i<3;i++){
       const socket=group(powerStrip,'console-supply-socket-'+i,[(i-1)*.3,-.065,0]);
       box(socket,[.18,.014,.12],P.pale);for(const x of [-.035,.035])box(socket,[.018,.018,.04],P.dark,[x,-.01,0]);
     }
-    E.route(p,{name:'console-display-supply',label:'Task monitor supply lead',points:[[.65,.85,-.71],[.65,1.05,-.87],[-.142,1.05,-.87],[-.142,2.0142,-.66]],kind:'power',from:'Console power distribution',to:'Task monitor supply',sources:['DP03']});
+    E.route(p,{name:'console-display-supply',label:'Task monitor supply lead',points:[[.65,.85,-.71],[.65,.76,-.76],[1.50,.88,-.72],[1.50,1.12,-.72],[1.50,1.38,-.72],[1.50,1.46,-.72],[.84,1.52,-.83],[.12,1.76,-.78],[-.142,2.0142,-.66]],kind:'power',from:'Console power distribution',to:'Task monitor supply',sources:['DP03']});
     E.paths(p,[{id:'console-input-to-frame',label:remote?'Remote workstation path':'Local workstation path',description:'The input lead connects the keyboard to the computer or remote interface. A separate video lead carries the picture to the monitor.',steps:[{label:'Keyboard',nodeName:'removable-keyboard'},{label:'Input lead',nodeName:'console-input-cable'},{label:remote?'KVM receiver':'Local computer',conceptId:remote?'occ-kvm-interface':'occ-client-computer',nodeName:remote?'occ-kvm-interface':'occ-client-computer'},{label:'Video lead',nodeName:'console-video-cable'},{label:'Task monitor',nodeName:'task-monitor'}],sources:['OC08','OC09']}]);
     chair(p,[-.65,0,1.65]);
     return {node:p,main,side,local,receiver,set(){main.display.set(0);side.display.set(0);local.active.set(true);receiver.active.set(true);}};
@@ -143,7 +161,7 @@ export function buildOccView(id,api){
     const displays=[];for(const [x,mode]of [[-1.6,'traffic'],[1.6,'power']]){const m=monitor(p,'occ-shared-display',[x,2.5,.38],3.02,1.9,mode,{wallMounted:true});m.node.name='shared-display-panel';displays.push({...m,mode});}
     const controllerOwner=assembly(p,'occ-display-controller',[0,.65,.05]);
     box(controllerOwner,[.92,.035,.68],P.frame,[0,-.15,0]);
-    const controller=clientComputer(controllerOwner,[0,0,0],true);
+    const controller=pictureDistributor(controllerOwner);
     return {node:p,set(){for(const m of displays)m.display.set(0);controller.active.set(true);}};
   }
   function cabinet(parent,at=[0,0,0],scale=1){
@@ -164,7 +182,7 @@ export function buildOccView(id,api){
     const patch=F.patchPanel(network,[0,2.55,0]),recorder=F.server(network,'operations-event-recording',[0,.25,0],.9,true);recorder.node.name='event-recorder-hardware';
     const ups=assembly(power,'occ-uninterruptible-power',[0,1.05,0]),unit=F.powerUnit(ups);unit.node.name='ups-conversion-and-storage';
     box(ups,[2.72,.08,1.38],P.frame,[0,-.5,0]);
-    const displayOwner=assembly(power,'occ-display-controller',[0,3.05,.05]),controller=clientComputer(displayOwner,[0,0,0],true);
+    const displayOwner=assembly(power,'occ-display-controller',[0,3.05,.05]),controller=pictureDistributor(displayOwner);
     box(displayOwner,[.92,.035,.68],P.frame,[0,-.15,0]);
     const supply=part(power,'occ-cable-route');for(const yy of [1.2,3,4.7])cable(supply,[[1.05,.55,-.4],[1.12,yy,-.5],[.35,yy,-.5]],M.copper,.035);
     cable(network,[[-1.1,4.6,.65],[-1.24,4.3,1.02],[-.8,3.5,.65]],P.cyan,.025);cable(network,[[.6,3.5,.65],[1.12,3.1,1.03],[.7,2.55,.75]],P.amber,.025);

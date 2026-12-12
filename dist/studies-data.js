@@ -300,7 +300,7 @@ export const STUDY_CONCEPTS = [
     "summary": "A request for effort and the effort applied at the wheel are different quantities.",
     "details": [
       "Traction and brake controls request effort. The equipment delivers torque at the wheel, while available wheel–rail grip limits the force that moves or slows the vehicle.",
-      "The bar represents applied effort: it changes with the brake actuator during wheel-slide protection. Compare that cue with wheel rotation and travel. LIM thrust acts through the reaction rail, outside this wheel-driven traction example."
+      "The amber bar shows relative applied effort in each case. It represents wheel drive in Rolling and Wheel spin, and the friction brake in the other cases. Compare the bar with the pad positions. LIM thrust acts through a separate reaction rail."
     ],
     "sources": [
       "H01",
@@ -1128,7 +1128,7 @@ export const STUDY_VIEWS = {
         "id": "protection",
         "label": "Slide protection",
         "title": "Modulate the brake effort",
-        "description": "The actuator and effort bar change as the wheel resumes rotation. This shows the purpose of wheel-slide protection: adjusting applied braking to control slide.",
+        "description": "The pads release as the wheel slides, then return with less effort once rotation has recovered. This deliberately visible release illustrates one response to low adhesion.",
         "nodes": [
           "Wheel observation",
           "Brake modulation",
@@ -1541,6 +1541,45 @@ export const STUDY_VIEWS = {
     ]
   }
 };
+
+// Keep the case-specific observations on the same normalized time base as
+// adhesionPose. These are qualitative comparisons at equal centre travel.
+const wheelStages={
+  rolling:[
+    [0,'Set a travel reference','Find the cyan marker beside the wheel and the matching pointer over the fixed stripes.'],
+    [.35,'Watch the amber mark','The wheel rolls forward. The pads stay clear of the axle disc.'],
+    [.7,'Link angle to distance','For a wheel rolling without slip, arc length at its rolling radius equals the distance travelled.'],
+    [1,'Keep the end position','Compare the final position of the cyan pointer across all five cases. The distance is held constant.']
+  ],
+  spin:[
+    [0,'Start from rolling','The bar represents drive effort. Both brake pads are clear.'],
+    [.28,'Excess rotation','The amber mark advances faster than the rolling reference although the cyan pointer moves at the same rate.'],
+    [.7,'Read the stripes','Use the fixed stripes to judge progress. A count of wheel turns alone would overstate it.'],
+    [1,'Compare with Rolling','Compare full revolutions as well as the final angle. The rim marker can pass the same point several times.']
+  ],
+  slide:[
+    [0,'Brake applied','The pads touch the two faces of the disc. The bar represents brake effort.'],
+    [.14,'Wheel rotation slows','Compare the movement of the rim mark with the cyan pointer alongside the rail.'],
+    [.6,'Travel continues','The wheel still turns slowly. A distance estimate based on wheel rotation would fall short.'],
+    [1,'Inspect the brake','In this case the pads stay applied. Compare Slide protection to see one way to reduce the slide.']
+  ],
+  protection:[
+    [0,'Brake applied','Both pads contact the disc. The wheel begins to rotate too slowly for the distance travelled.'],
+    [.12,'Reduce effort','The bar falls to zero before the pads separate. The cyan pointer keeps moving.'],
+    [.35,'Recover rotation','Observe the exaggerated pad clearance. As brake torque falls, the rail contact can spin the wheel back up.'],
+    [.62,'Restore contact','The gap has closed. Brake effort builds again while rotation stays close to rolling.'],
+    [1,'Compare with Wheel slide','The wheel has turned farther than in the sustained slide. This example illustrates one response, not a stopping-distance calculation.']
+  ],
+  sanding:[
+    [0,'Keep the brake applied','The braking case is the same as Wheel slide. Now follow a separate material path.'],
+    [.35,'Find the nozzle','Trace the hose from the hopper to the rail in front of the far wheel.'],
+    [.7,'Look ahead of the contact','Grains reach the rail before the wheel passes. Delivery alone cannot establish the adhesion available.'],
+    [1,'Check the comparison','The model deliberately retains the slide to separate sand delivery from any improvement in grip.']
+  ]
+};
+for(const option of STUDY_VIEWS.adhesion.variants){
+  option.animation={label:option.title,duration:13,loop:false,steps:wheelStages[option.id].map(([at,label,description])=>({at,label,description}))};
+}
 
 export function applyStudyCatalog(sources,concepts){
   sources.push(...STUDY_SOURCES);

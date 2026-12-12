@@ -26,7 +26,7 @@ set('electrification', 'connections', 'Supply and return architecture', 'Follow 
 set('power-transformer power-rectifier', 'connections', 'Electrical principle', 'The time-varying electrical relationship belongs in the circuit diagram. The core, windings and semiconductor hardware remain physically stationary.', true, 'electrical');
 set('infrastructure-assets', 'equipment', 'Structures and drainage anatomy', 'Inspect the bridge load path and the open water passage through a culvert. Follow Infrastructure care for inspection, work and handback.', true);
 entries['occ-equipment']={kind:'equipment',label:'Technical equipment anatomy',reason:'Inspect computing, network, storage and power hardware. Use the dependency diagram to connect those devices with the services they support.',equipmentContext:true,motionKind:'static'};
-for(const id of ['control','communications','signalling','cbtc-network','etcs','seltrac','occ-supervision','station-networks','communications-scada'])entries[id].equipmentContext=false;
+for(const id of ['control','communications','signalling','cbtc-network','etcs','seltrac','occ-supervision','station-networks'])entries[id].equipmentContext=false;
 
 const overrides = {
   'railway/movement':{motionKind:'mechanism'},
@@ -57,6 +57,14 @@ const overrides = {
   'depot-maintenance/jacks':{motionKind:'mechanism'},
   'depot-maintenance/wheel-lathe':{motionKind:'mechanism'},
   'depot-wash/recovery':{motionKind:'static'},
+  'communications-network/rack-front':{motionKind:'mechanism'},
+  'communications-network/rack-rear':{motionKind:'mechanism'},
+  'communications-telephony/help-point':{motionKind:'mechanism',reason:'Watch the button and its contact move. The call and audio markers identify separate service states.'},
+  'communications-passenger/information':{motionKind:'trace',reason:'Compare the source display, player indicator and passenger screen. Changes in the symbols represent content delivery.'},
+  'communications-passenger/announcement':{motionKind:'mechanism',reason:'Watch the loudspeaker cone move after the amplifier channel becomes active. Motion is enlarged.'},
+  'communications-security/access':{motionKind:'mechanism',reason:'Compare lock release, door motion and the returned indication at the terminal.'},
+  'communications-scada/status':{motionKind:'mechanism',reason:'Compare motion at the damper with the contact, acquired input and display.'},
+  'communications-scada/command':{motionKind:'mechanism',reason:'Watch the output relay, local actuator and position contact. The returned indication follows the local action in this example.'},
   'communications-telephony/operational-radio':{motionKind:'static'},
   'communications-security/video':{motionKind:'static'},
   'communications-scada/stale':{motionKind:'static'},

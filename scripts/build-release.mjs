@@ -34,6 +34,7 @@ for(const file of files){
  if(file.endsWith('.html')){
   text=text.replace(/((?:src|href)\s*=\s*['"])(\.{1,2}\/[^'"]+\.(?:m?js|css|svg|png|jpe?g|webp|woff2?)(?:\?[^'"]*)?)(['"])/g,(_,prefix,url,suffix)=>prefix+versioned(url)+suffix);
   text=text.replace(/(<script\s+type=['"]importmap['"][^>]*>)([\s\S]*?)(<\/script>)/g,(_,open,json,close)=>{const map=JSON.parse(json);for(const imports of [map.imports,...Object.values(map.scopes||{})])for(const [key,url]of Object.entries(imports||{}))if(typeof url==='string'&&!url.endsWith('/'))imports[key]=versioned(url);return open+JSON.stringify(map)+close;});
+  text=text.replace('<small>ANATOMY</small>',`<small>ANATOMY <span style="letter-spacing:0">v${pkg.version.split('.')[0]}</span></small>`);
   text=text.replace('</head>',`<meta name="build" content="${build}"><meta name="application-version" content="${pkg.version}"></head>`);
  }
  if(file.endsWith('.css'))text=text.replace(/url\((['"]?)(\.{1,2}\/[^)'"\s]+)\1\)/g,(_,quote,url)=>`url(${quote}${versioned(url)}${quote})`);

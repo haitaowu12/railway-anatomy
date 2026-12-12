@@ -81,9 +81,9 @@ export function buildEKEUDamper(api){
   named.visible=!compare;section.visible=compare;
   plate.rotation.x=compare?0:Math.PI/2-pos.angle; // first view starts open like the photographed blade.
   gate.rotation.x=pos.angle;
-  path.visible=compare&&pos.pathVisible;
+  path.visible=compare&&pos.pathVisible&&s.signals!==false;
   for(const {node,offset} of markers){
-   node.position.z=-2.76+5.45*((offset+(s.playing?pos.p*4:0))%1);
+   node.position.z=-2.76+5.45*((offset+pos.p*4)%1);
   }
  }
  animate({variant:'equipment',phase:0});registerAnimator(animate);

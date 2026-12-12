@@ -43,7 +43,7 @@ export function pointIndicationDiagram(variant = 'proved') {
       {from:'points', to:'detector', label:'Physical position and locking state'},
       {from:'detector', to:'logic', label:'Returned B indication', status, statusLabel:state.proof ? 'Received' : 'Missing'},
       {from:'other', to:'logic', label:'Other required inputs'},
-      {from:'logic', to:'output', label:'Evaluate the required route conditions'},
+      {from:'logic', to:'output', label:'Route permission', status:state.proof?'unknown':'unavailable', statusLabel:state.proof?'Other conditions still required':'Withheld without point proof'},
     ],
   };
 }

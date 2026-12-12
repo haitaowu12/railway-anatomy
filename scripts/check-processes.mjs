@@ -3,8 +3,11 @@
 // state machine is run: this suite cannot approve a change or authorize work.
 import assert from 'node:assert/strict';
 import {CONCEPTS,SOURCES} from '../dist/catalog.js';
-import {renderPeoplePage} from '../dist/process-ui.js';
-import {VIEWS} from '../dist/model.js';
+import {renderPeoplePage,renderProcessPage} from '../dist/process-ui.js';
+import {VIEWS,domainFor} from '../dist/model.js';
+import {EXTRA_CITATIONS as supply} from '../dist/supply-sources.js';
+import {EXTRA_CITATIONS as communications} from '../dist/communication-sources.js';
+import {NOTES as operationsNotes} from '../dist/review-operations.js';
 import {PUBLIC_PROCESS_SOURCES,PROCESS_VIEWS,PEOPLE_ROLES,GOA_COMPARISON,TRAIN_CONTROL_TAXONOMY,PROCESS_READING_GUIDES} from '../dist/process-data.js';
 
 const concepts=new Set(CONCEPTS.map(c=>c.id));
@@ -123,6 +126,43 @@ check('Train-control routes separate families, functions, devices and current su
 check('Reading guides and new source records preserve public provenance and declared scope',()=>{
  const ids=new Set();for(const s of PUBLIC_PROCESS_SOURCES){assert(!ids.has(s.id),`Duplicate source ${s.id}`);ids.add(s.id);const url=new URL(s.url);assert.equal(url.protocol,'https:');assert(!url.username&&!url.password);for(const k of ['title','publisher','description','scope'])nonempty(s[k],`${s.id}.${k}`);}
  for(const g of PROCESS_READING_GUIDES){refs(g.sources,sources,g.id);assert(g.sections.length);for(const s of g.sections){nonempty(s.heading,g.id);nonempty(s.text,g.id);refs(s.sources,sources,`${g.id}/${s.heading}`);}}
+});
+
+check('Operations and depot prompts cover precisely the assigned concepts and resolve their evidence',()=>{
+ const expected=CONCEPTS.filter(c=>['operations','depot'].includes(domainFor(c.id)?.id));
+ assert.deepEqual(Object.keys(operationsNotes).sort(),expected.map(c=>c.id).sort());
+ for(const c of expected){
+   const base=operationsNotes[c.id];
+   const note={...base,sources:[...(supply[c.id]||[]),...(communications[c.id]||[]),...base.sources]};
+   assert.deepEqual(c.field,note,c.id);
+   refs(note.sources,sources,c.id);
+   assert(note.sources.every(id=>c.sources.includes(id)),c.id);
+ }
+ for(const field of ['observe','limit'])assert.equal(new Set(expected.map(c=>c.field[field])).size,expected.length);
+});
+
+check('Every process stage presents a distinct worked example with a folded explanation',()=>{
+ const cases=new Set(),parts=new Map(CONCEPTS.map(c=>[c.id,c]));
+ const observed={example:new Set(),question:new Set(),feedback:new Set()};
+ for(const p of Object.values(PROCESS_VIEWS)){
+   const title=p.steps[0].syntheticCase?.title;
+   nonempty(title,p.id);assert(!cases.has(title),title);cases.add(title);
+   for(const step of p.steps){
+     const scenario=step.syntheticCase,where=p.id+'/'+step.id;
+     assert.equal(scenario.title,title,where);
+     for(const [field,values] of Object.entries(observed)){
+       const text=scenario[field];nonempty(text,where+'/'+field);
+       assert(!values.has(text),'Repeated '+field+' at '+where);values.add(text);
+     }
+     const host={};
+     renderProcessPage(host,{processId:p.id,processStep:step.id},{parts,sourceChips:()=>''});
+     assert.equal(host.innerHTML.split('class="process-case"').length,2,where);
+     assert.match(host.innerHTML,/Illustrative case · Fictional records/);
+     assert.match(host.innerHTML,/<details><summary>Check your reasoning<\/summary>/);
+     for(const value of Object.values(scenario))assert(host.innerHTML.includes(value),where);
+   }
+ }
+ assert.equal(cases.size,8);assert.equal(observed.example.size,42);
 });
 
 const failed=checks.filter(x=>!x).length;console.log(`\n${checks.length-failed} process/people checks passed; ${failed} failed. Reviewed ${Object.keys(PROCESS_VIEWS).length} processes and ${Object.values(PROCESS_VIEWS).reduce((total,p)=>total+p.steps.length,0)} steps.`);

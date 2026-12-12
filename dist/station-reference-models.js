@@ -69,8 +69,10 @@ export function buildElizabethScreen(parent,api,E){
   for(const z of [.57,3.62])box(canopy,[11.98,.04,.048],warm,[0,4.05,z]);
   box(frame,[12,.075,.12],steel,[0,2.58,-.022]);
   const fascia=group(screen,'crossrail-track-side-infill');
-  // The passenger-facing render keeps the far track-side context enclosed.
-  box(fascia,[12,.53,.10],white,[0,.30,-.14]);
+  // Low track-side infill belongs behind fixed panels only. A continuous
+  // fascia across the module would close off both open boarding thresholds.
+  for(const [x,width] of [[-5,2],[0,4],[5,2]])
+    box(fascia,[width,.53,.10],white,[x,.30,-.215]);
   return state=>{
     const section=state.variant==='section';
     canopy.visible=fascia.visible=!section;

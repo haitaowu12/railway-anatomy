@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {studyHarness, THREE} from './study-harness.mjs';
 import {buildAssemblyIndex, assemblyFunctionalPaths} from '../dist/assembly-contract.js';
-import {electricalState, ELECTRICAL_STUDIES} from '../dist/electrical-explainers.js';
+import {electricalState, electricalMarkup, updateElectricalDiagram, ELECTRICAL_STUDIES} from '../dist/electrical-explainers.js';
 import {electrificationFlow,ELECTRIFICATION_CHOICES} from '../dist/electrification.js';
+import {systemDiagram} from '../dist/system-diagrams.js';
+import {VIEWS} from '../dist/model.js';
 import {SOURCES} from '../dist/catalog.js';
 
 const {api, models}=await studyHarness();
@@ -77,3 +79,31 @@ for(const {id,supply,returnPath} of ELECTRIFICATION_CHOICES){
   }
 }
 console.log('PASS all eight braking destination routes keep circuit returns separate from energy sinks.');
+
+// A navigation or timing update may arrive with the preceding diagram in place.
+// The stale element intentionally has no descendants or DOM mutation methods.
+for (const [view,stale] of [['power-rectifier','power-transformer'],['power-transformer','power-rectifier']]){
+  const html=electricalMarkup(view);
+  assert(html.includes(`data-electrical-view="${view}"`));
+  const mounted={dataset:{electricalView:stale}};
+  const host={querySelector(selector){assert.equal(selector,'.electrical-principle');return mounted;}};
+  updateElectricalDiagram(host,view,.25);
+  const samples=[...html.matchAll(/data-motion-phase="([0-9.]+)"/g)].map(m=>Math.round(Number(m[1])*360));
+  assert.deepEqual(samples,view==='power-rectifier'?[0,60,120,180,240,300,30,90,150,210,270,330]:[0,45,90,180,270,360]);
+}
+console.log('PASS stale diagram guards and paired handover and crest controls.');
+
+for(const {id,supply} of ELECTRIFICATION_CHOICES){
+  const d=systemDiagram({view:'electrification',electrification:id},VIEWS.electrification);
+  const part=new Map(d.nodes.map(n=>[n.id,n.component]));
+  const ac=supply==='AC';
+  const paths=d.edges.map(e=>e.from+'>'+e.to);
+  assert.equal(part.get('link'),'dc-link');
+  assert.equal(part.get('terminal'),'supply-return-terminal');
+  assert(paths.includes('return>terminal')&&paths.includes('terminal>source'));
+  assert.equal(part.get('converter'),ac?'line-converter':undefined);
+  assert.equal(part.get('transformer'),ac?'onboard-transformer':undefined);
+  assert.deepEqual(d.edges.filter(e=>e.to==='return').map(e=>e.from),[ac?'transformer':'link']);
+  for (const leg of ac?['collector>transformer','transformer>converter','converter>link','link>traction']:['collector>link','link>traction'])assert(paths.includes(leg),leg);
+}
+console.log('PASS all supply diagrams branch the circuit return upstream of the motor inverter and isolate the AC primary.');

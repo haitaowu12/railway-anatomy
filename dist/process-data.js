@@ -1,3 +1,4 @@
+import {attachProcessCases} from './process-cases.js';
 import {PROCESS_EXTENSIONS,PROCESS_EXTENSION_SOURCES} from './process-extensions.js';
 // Public learning material. These diagrams organize questions, responsibilities
 // and evidence; they are not operational instructions or an approval workflow.
@@ -222,3 +223,5 @@ export const PROCESS_READING_GUIDES = [
 
 PUBLIC_PROCESS_SOURCES.push(...PROCESS_EXTENSION_SOURCES);
 Object.assign(PROCESS_VIEWS,PROCESS_EXTENSIONS);
+
+attachProcessCases(PROCESS_VIEWS);

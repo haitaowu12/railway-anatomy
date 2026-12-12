@@ -14,5 +14,9 @@ for(const file of await walk(root)){
  if(file.endsWith('.css'))urls=[...text.matchAll(/url\(['"]?(\.{1,2}\/[^)'"\s]+)['"]?\)/g)].map(m=>m[1]);
  for(const value of urls){const url=new URL(value,'https://example.test/'),relative=decodeURIComponent(value.split(/[?#]/)[0]),target=path.resolve(path.dirname(file),relative);assert.equal(url.searchParams.get('v'),release.build,file+': stale dependency '+value);assert(target.startsWith(root+path.sep),'Release asset escaped its directory');assert((await stat(target)).isFile(),'Missing release dependency '+target);links++;}
 }
+for(const page of ['index.html','reading.html']){
+ const text=await readFile(path.join(root,page),'utf8');
+ assert(text.includes('>v'+release.version.split('.')[0]+'</span></small>'),page+' lacks visible version');
+}
 assert(links>60,'Release dependency scan missed the application graph');
 console.log(`PASS release artifact ${release.build}: ${links} version-consistent local dependencies and identity metadata`);

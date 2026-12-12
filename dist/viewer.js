@@ -1471,8 +1471,38 @@ export function createViewer(container, callbacks = {}) {
 
   function registerAnimator(fn) { building.animators.push(fn); }
   const modelApi={THREE,C,M,studio:!compatibility,mat,startModel,group,part,mesh,box,cylinder,torus,tube,roundedPanel,explode,shell,foot,makeTrack,makeTrain,makePrimary,makeBogie,cabinet,makeSubstation,makePowerTransformer,makePowerRectifier,makePowerSwitchgear,powerTrace,registerAnimator};
+  // The built-in scenes above are created once. The other studies can be
+  // rebuilt from their factories. Keep a small working set when moving
+  // through lessons, and never discard the displayed scene during a lookup.
+  const builtIn = new Set(models.keys());
+  const recent = new Set();
+  const lazyLimit = 3;
+  function retainModel(id) {
+    if (builtIn.has(id)) return;
+    recent.delete(id);
+    recent.add(id);
+    if (recent.size<=lazyLimit) return;
+    const oldest=[...recent].find(key=>key!==state.view&&key!==id);
+    const record=models.get(oldest);
+    recent.delete(oldest);
+    models.delete(oldest);
+    scene.remove(record.root);
+    // Some geometry and surface materials are shared, including with scenes
+    // created by independent factories. Dispose only unreferenced resources.
+    const resources=new Set();
+    function visit(node, collect) {
+      if(node.geometry)collect(node.geometry);
+      if(node.material)for(const m of (Array.isArray(node.material)?node.material:[node.material]))collect(m);
+    }
+    const take=value=>resources.add(value);
+    const keep=value=>resources.delete(value);
+    record.root.traverse(node=>visit(node,take));
+    for(const material of materials.values())keep(material);
+    scene.traverse(node=>visit(node,keep));
+    for(const resource of resources)resource.dispose();
+  }
   function ensureModel(id) {
-    if(models.has(id)){if(!models.get(id).instances)buildAssemblyIndex(models.get(id));return true;}
+    if(models.has(id)){retainModel(id);if(!models.get(id).instances)buildAssemblyIndex(models.get(id));return true;}
     if(Object.hasOwn(AXLE_BRAKE_VIEWS,id))buildAxleBrakeView(id,modelApi);
     else if(Object.hasOwn(SUSPENSION_VIEWS,id))buildSuspensionView(id,modelApi);
     else if(Object.hasOwn(TRACK_VIEWS,id))buildTrackView(id,modelApi);
@@ -1485,7 +1515,7 @@ export function createViewer(container, callbacks = {}) {
     else if(Object.hasOwn(OPERATIONS_VIEWS,id))buildOperationsView(id,modelApi);
     else if(Object.hasOwn(PLATFORM_VIEWS,id))buildPlatformView(id,modelApi);
     else if(Object.hasOwn(NETWORK_VIEWS,id))buildNetworkView(id,modelApi);
-    if(models.has(id))buildAssemblyIndex(models.get(id));
+    if(models.has(id)){buildAssemblyIndex(models.get(id));retainModel(id);}
     return models.has(id);
   }
   function updateAssembly() {

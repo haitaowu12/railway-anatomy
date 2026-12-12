@@ -35,7 +35,7 @@ export const SOURCES = [
   {id:'RDX02',title:'Grayrigg: deterioration of points',publisher:'Rail Accident Investigation Branch',url:'https://www.gov.uk/raib-reports/derailment-at-grayrigg',description:'A different mechanical arrangement and a different failure mode from the teaching model.',scope:'Report 20/2008. Read The derailment and the subsequent response, especially the distinction between mechanical integrity and signalling detection.'},
   {id:'RDX03',title:'Introduction to ETCS braking curves',publisher:'European Union Agency for Railways',url:'https://www.era.europa.eu/domains/european-rail-traffic-management-system/braking-curves',description:'Separates calculated braking supervision from the brake equipment that slows a train.',scope:'Read the opening explanation and the linked technical document; the ERA example is ETCS, not an assertion about the illustrated urban system.'},
   {id:'RDX04',title:'SkyTrain Noise Mitigation Study Phase 2',publisher:'TransLink',url:'https://www.translink.ca/-/media/translink/documents/plans-and-projects/skytrain-noise-study/skytrain-noise-study-phase-two-summary-report.pdf#page=5',description:'Examples of interventions at the contact between wheel and rail.',scope:'Phase Two summary, Top of rail friction modifiers. Compare the intervention with rail grinding; this is not a turnout geometry or a vehicle braking specification.'},
-  {id:'RDX05',title:'Passenger evacuation after loss of power',publisher:'Transportation Safety Board of Canada',url:'https://www.tsb.gc.ca/eng/rapports-reports/rail/2023/r23d0108/r23d0108.html',description:'A real commuter-rail example linking onboard emergency power, lighting, doors and intercoms.',scope:'Rail transportation safety investigation R23D0108, section 1.3, Power failure and passenger evacuation. The specific train and circumstances differ from the teaching models.'},
+  {id:'RDX05',title:'Passenger evacuation after loss of power',publisher:'Transportation Safety Board of Canada',url:'https://www.tsb.gc.ca/sites/default/files/2025-09/R23D0108-ENG.pdf#page=12',description:'A real commuter-rail example linking onboard emergency power, lighting, doors and intercoms.',scope:'Rail transportation safety investigation R23D0108, section 1.3, Power failure and passenger evacuation. The specific train and circumstances differ from the teaching models.'},
 
   {
     "id": "PM01",
@@ -489,9 +489,9 @@ export const SOURCES = [
     "id": "S08",
     "title": "Automatic Train Operation",
     "publisher": "ERTMS Users Group",
-    "url": "https://ertms.be/activities/automatic-train-operation",
-    "description": "ATO, ETCS protection, timetable inputs and automation grades.",
-    "scope": "ATO-over-ETCS example and development context."
+    "url": "https://ertms.be/activities/04-automatic-train-operation-ato/",
+    "description": "Development of interoperable automatic driving functions compatible with ETCS and the grades of automation.",
+    "scope": "The scope of European ATO development. See S16 for the roles of the subsystems and their interfaces."
   },
   {
     "id": "S09",
@@ -3214,7 +3214,7 @@ SOURCES.push(
  {id:'N-TROX-EKEU-COVER',title:'EK-EU smoke-control damper, cover photograph',publisher:'TROX',url:'https://cdn.trox.de/a482b672eeb9591f/70787efe3768/EK-EU_IOM_2020_04_A00000046846_V3_GB_en.pdf#page=1',description:'The equipment photograph shows the deep pale case, an open single blade and the box at one side.',scope:'Visible exterior only; not a railway installation.'},
  {id:'N-TROX-EKEU-FIG',title:'EK-EU damper front and ports, Figure 3',publisher:'TROX',url:'https://cdn.trox.de/a482b672eeb9591f/70787efe3768/EK-EU_IOM_2020_04_A00000046846_V3_GB_en.pdf#page=11',description:'Identifies the outer case, blade, enclosed actuator and separate access or mounting items.',scope:'Only the illustrated product arrangement; no actuator internals or installation procedure modelled.'},
  {id:'N-TROX-EKEU-MAT',title:'EK-EU product data, casing and blade materials',publisher:'TROX',url:'https://cdn.trox.de/21ca789fdbe9fa25/91adb51dadb9/ek-01.pdf#page=3',description:'Identifies the calcium-silicate elements separately from their metal hardware.',scope:'Material family and visible finish, not exact textures or dimensions.'},
- {id:'N-ASHRAE-DAMPER',title:'Duct construction: dampers, leakage and pressure drop',publisher:'ASHRAE Handbook',url:'https://handbook.ashrae.org/handbooks/A23/IP/A23_Ch16/A23_Ch16_ip.aspx',description:'Distinguishes closed damper leakage from pressure drop through an open damper.',scope:'General duct principles; not a pressure loss, leakage or compliance rating for this exhibit.'}
+ {id:'N-ASHRAE-DAMPER',title:'Fundamentals of Control, Ch. 7 — damper characteristics and leakage',publisher:'ASHRAE Handbook',url:'https://handbook.ashrae.org/handbooks/F17/SI/F17_Ch07/f17_ch07_si.aspx',description:'Distinguishes closed damper leakage from pressure drop through an open damper.',scope:'General duct principles; not a pressure loss, leakage or compliance rating for this exhibit.'}
 );
 for(const [id,label,summary,a,b] of [
  ['ek-eu-damper','EK-EU smoke-control damper','One broad blade turns inside a rigid box.','The manufacturer cover shows a pale casing with a covered side actuator. The product data identifies calcium silicate as the primary material for the casing, blade and cover.','The exhibit shows the pictured equipment, not an installed station or a particular tunnel ventilation design.'],
@@ -3243,3 +3243,15 @@ CONCEPTS.push(
  {id:'guideway-columns',label:'Columns and pier heads',summary:'Columns transfer the span load down toward the foundations.',details:['The visible top of each column meets the underside support region of the span.','The display stops at ground level. The foundations and project bearing design are not shown.'],sources:['N-SLS-SPAN','N-SLS-BUILD'],caveat:'The column profile interprets a public photograph and does not identify actual bearings or structural capacity.'},
  {id:'guideway-walkway',label:'Central precast walkway',summary:'The central strip separates the two track areas on the construction-stage deck.',details:['The two flanking surfaces are the locations for future track equipment in this exhibit. They are not finished railway tracks.','Open Rail fastening to compare how the rail foot is supported and restrained in representative assemblies.'],sources:['N-SLS-DECK'],caveat:'This is a construction-stage teaching view, not a guide to site access or a claim about other alignments.'}
 );
+
+import {attachFieldNotes} from './field-notes.js';
+import * as mechanical from './review-mechanical.js';
+import * as controlReview from './review-control.js';
+import * as electrical from './review-electrical.js';
+import * as stationReview from './review-station.js';
+import * as operationsReview from './review-operations.js';
+import * as communicationSources from './communication-sources.js';
+import * as supplySources from './supply-sources.js';
+attachFieldNotes(CONCEPTS,SOURCES,[
+  mechanical,controlReview,electrical,stationReview,operationsReview,communicationSources,supplySources
+]);

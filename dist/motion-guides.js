@@ -58,12 +58,18 @@ export function applyMotionGuides(views){
   for(const variant of wash.variants){
     if(!['wash','mobile'].includes(variant.id)){variant.motion=false;continue;}
     const mobile=variant.id==='mobile';variant.motion=true;
-    variant.animation={label:mobile?'Side gantries beside a stationary vehicle':'Vehicle moving through fixed brushes',duration:14,loop:true,steps:[
-      {at:0,label:'Starting position',description:mobile?'The vehicle stays in place; the side gantries begin at one end.':'The brush portal stays in place; the vehicle begins its illustrative movement.'},
-      {at:.25,label:'Relative movement',description:'The brushes rotate while the selected moving assembly travels. Water collection and treatment are separate equipment.'},
-      {at:.5,label:'Other end',description:mobile?'Both gantries reach the other end of the illustrated sweep; the train has not moved.':'The train reaches the other end of the illustrated travel; the portal has not moved.'},
-      {at:.75,label:'Return sweep',description:'The moving assembly returns while the brushes continue to rotate.'},
-      {at:1,label:'Cycle complete',description:'The illustration returns to its starting geometry. Inspect the brushes, drain, pumps and tanks separately.'},
+    variant.animation={label:mobile?'Side gantries beside a stationary vehicle':'Vehicle moving through fixed brushes',duration:14,loop:mobile,steps:mobile?[
+      {at:0,label:'At the first end',description:'The stationary vehicle sits between the side gantries. Each carriage has its own running rail.'},
+      {at:.25,label:'Alongside the car',description:'Each carriage carries a turning brush and a vertical spray manifold along the side of the car.'},
+      {at:.5,label:'Far end',description:'The gantries reach the other end of the illustrated sweep. The vehicle stays in place.'},
+      {at:.75,label:'Return sweep',description:'The carriages retrace their path as the brushes continue to turn.'},
+      {at:1,label:'Back at the start',description:'The side gantries complete the return sweep. Travel limits and wash cycles depend on the plant.'},
+    ]:[
+      {at:0,label:'Approach',description:'The leading end is outside the spray arch. Two pairs of brushes stand farther along the track.'},
+      {at:.25,label:'First brushes',description:'The leading end has passed the spray arch and reached the first brush pair.'},
+      {at:.5,label:'Both brush pairs',description:'Both pairs now overlap the car sides. Follow the axle marks to see which assembly travels.'},
+      {at:.75,label:'Leaving the plant',description:'The trailing end has cleared the first pair. The second pair still reaches the car sides.'},
+      {at:1,label:'Clear of the brushes',description:'The whole vehicle has passed the final pair. Replay shows another illustrative pass from the same entrance.'},
     ]};
   }
   const enable=(view,id,label,steps,duration=12)=>{

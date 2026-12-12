@@ -1,3 +1,4 @@
+import {limitedAccess} from '../dist/source-access.js';
 import assert from 'node:assert/strict';
 import {CONCEPTS,SOURCES} from '../dist/catalog.js';
 import {VIEWS,DOMAINS,relatedFor,defaultVariant} from '../dist/model.js';
@@ -36,6 +37,7 @@ for(const [view,definition] of Object.entries(VIEWS)){
   for(const row of model.rows){
     const key=view+'/'+row.id;rows++;
     assert(row.sources?.length&&row.sources.every(id=>sources.has(id)),key+' scope');
+    assert(row.sources.some(id=>!limitedAccess.has(id)),key+' needs an accessible reference');
     assert(row.values.length===2&&row.values.every(x=>x?.trim()),key);
     const reopened=comparisonFor({...state,[model.kind]:row.id},definition);
     assert.deepEqual(reopened.rows.filter(r=>r.active).map(r=>r.id),[row.id],key);

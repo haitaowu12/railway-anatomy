@@ -28,6 +28,12 @@ for(let i=0;i<=200;i++){
   }
  }
 }
+h.set('ek-eu-damper','air-path',2.73,{playing:true});
+const arrow=find('open-flow-arrow'),before=arrow.position.z;
+h.set('ek-eu-damper','air-path',2.73,{playing:false});
+near(arrow.position.z,before);
+h.set('ek-eu-damper','air-path',2.73,{signals:false});
+assert(!visible(path),'Hidden signals should also hide duct arrows');
 h.set('ek-eu-damper','air-path',0);
 assert(!visible(path));
 assert(bounds(find('generic-occluding-blade')).getSize(new THREE.Vector3()).y>2);

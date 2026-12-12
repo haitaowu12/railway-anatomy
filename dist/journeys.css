@@ -1,0 +1,81 @@
+#journey-dialog{width:min(930px,95vw);max-height:91dvh;padding:clamp(16px,3vw,28px);overflow:auto;border:0;border-radius:18px;color:var(--ink)}
+#journey-dialog::backdrop{background:rgba(10,25,48,.45)}
+#journey-dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#journey-dialog header button{width:44px;height:44px;font-size:26px;border-radius:50%;color:var(--accent);background:var(--paper)}
+#journey-dialog h2,.journey-library h2{margin:0;font-size:clamp(21px,2.7vw,30px);letter-spacing:-.03em}
+#journey-dialog>p,.journey-library>p{font-size:15px;line-height:1.5;color:var(--muted);margin:4px 0 15px;max-width:68ch}
+.journey-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:14px}
+.journey-card{--theme:#2451c9;--tint:#e3edff;display:flex;flex-direction:column;align-items:stretch;background:white;border:1px solid #cfdaeb;overflow:hidden;border-radius:12px;text-align:left}
+.j-points{--theme:#7447b8;--tint:#f3ebff}
+.j-access{--theme:#a4491b;--tint:#fff0de}
+.journey-card:is(:focus-visible,:hover){border-color:var(--theme);box-shadow:0 3px 14px #10244912}
+.journey-card svg{display:block;color:var(--theme);background:var(--tint);width:100%;height:auto;padding:8px}
+.journey-card svg .solid{fill:currentColor}
+.journey-card .circuit{stroke:#15284c;stroke-width:3;stroke-dasharray:7 8}
+.journey-card>span{padding:13px 16px;display:flex;flex-direction:column;gap:6px}
+.journey-card small{font-size:12px;color:var(--theme);font-weight:600}
+.journey-card strong{font-size:18px;line-height:1.25;color:var(--ink);letter-spacing:-.02em}
+.journey-card>span>span{font-size:14px;color:var(--muted);line-height:1.42}
+@media(prefers-reduced-motion:no-preference){
+ .journey-card .circuit{animation:circuit 1.6s linear infinite}
+ .journey-card .lift{animation:lift 4s ease-in-out alternate infinite}
+ @keyframes circuit{to{stroke-dashoffset:-60}}
+ @keyframes lift{0%,15%{transform:translateY(9px)}80%,100%{transform:translateY(-6px)}}
+}
+.journey-library{padding-bottom:18px}
+#explorer-page #choose-journey{padding:6px 12px;background:var(--accent);color:#fff;border-radius:8px;min-height:36px}
+#trip-strip{background:white;border:1px solid var(--line);border-radius:12px;margin:4px 0 12px;overflow:hidden}
+.journey-top,.journey-actions,.journey-options{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.journey-top{padding:4px 12px;border-bottom:1px solid #e8edf6;font-size:13px}
+.journey-top button{font-weight:600;color:var(--accent);min-height:36px}
+.journey-top button:last-child{margin-left:auto;color:var(--muted)}
+.journey-steps{display:flex;position:relative;overflow:auto;gap:2px;padding:5px 7px;scrollbar-width:thin}
+.journey-steps button{padding:5px 8px;color:var(--muted);font-size:14px;min-height:38px;flex:1;white-space:nowrap;display:flex;align-items:center;gap:7px;justify-content:center;border-radius:6px}
+.journey-steps span{width:22px;font-size:12px;line-height:22px;border-radius:50%;background:#e9eef7}
+.journey-steps button[aria-current],.journey-steps button:hover{color:var(--accent);background:var(--accent-soft);font-weight:600}
+.journey-steps [aria-current] span{background:var(--accent);color:white}
+.journey-steps button:disabled{color:#70809a;background:white;text-decoration:line-through}
+.halted .journey-steps button[aria-current]{color:#943914;background:#fff0df}
+#trip-copy{padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px;scroll-margin-top:112px}
+#trip-copy h2,.lesson-predict h3{font-size:clamp(18px,1.4vw,21px);letter-spacing:-.018em;line-height:1.25;margin:7px 0}
+#trip-copy p,.lesson-predict p{font-size:15px;line-height:1.5;margin:8px 0;color:var(--ink)}
+#trip-copy summary,.lesson-predict summary{font-size:14px;font-weight:600;line-height:1.45;cursor:pointer;padding:7px 0;color:var(--accent)}
+#trip-copy button,.lesson-predict button{padding:7px 9px;min-height:38px;border:1px solid var(--line);border-radius:7px;font-size:13px;color:var(--accent);font-weight:600}
+.journey-actions{margin-top:8px}
+#trip-copy .journey-actions button:last-child,#trip-copy button[aria-pressed=true],.lesson-predict button:hover{color:white;background:var(--accent);border-color:var(--accent)}
+#trip-copy .journey-options{margin:12px 0;align-items:stretch;gap:5px}
+#trip-copy .journey-options button{flex:1;line-height:1.35}
+.lesson-predict{margin:0 0 12px;padding:10px 14px;background:white;border:1px solid var(--line);border-radius:10px;text-align:left;line-height:1.4}
+.lesson-predict summary{color:#162e55}
+.lesson-predict textarea{font:inherit;display:block;width:100%;margin:8px 0;padding:9px 12px;border-radius:8px;border:1px solid #bbc9de;resize:vertical}
+.lesson-predict span{font-size:12px;color:var(--muted)}
+#quiz-feedback .transfer{padding-top:10px;border-top:1px solid #cbd7eb;margin-top:12px;font-size:15px}
+#quiz-feedback .transfer strong{display:block;margin-bottom:4px}
+#quiz-feedback .transfer p{margin:6px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+#sensor-lab,#receptivity,#trip-strip,.lesson-predict,#connections-view,.process-shell,#control-interface-explorer{scroll-margin-block-start:110px}
+@media(max-width:740px){
+ .journey-cards{grid-template-columns:1fr;gap:8px}
+ .journey-card{display:grid;grid-template-columns:minmax(82px,31%) 1fr}
+ .journey-card>span{padding:12px;gap:4px}
+ .journey-card strong{font-size:16px}
+ .journey-card svg{align-self:stretch;height:100%;padding:5px}
+ .journey-card>span>span{font-size:13px}
+ .journey-top{padding:2px 9px;font-size:12px}
+ .journey-steps button{font-size:13px}
+ .lesson-predict{padding:6px 10px}
+ #trip-copy p,.lesson-predict p{font-size:14px}
+ .lesson-predict summary{font-size:13px}
+ #explorer-page #choose-journey{font-size:12px;min-height:33px;padding:5px 9px}
+}
+#explorer-page #tour-bar:not([hidden]),.tour-bar:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 10px;border-radius:9px}
+.tour-bar .lesson-predict{flex:1 0 100%;margin:0;min-width:0;max-width:100%;box-sizing:border-box}
+.tour-bar .lesson-predict label{white-space:normal;font-size:14px}
+.tour-bar .lesson-predict button{margin:4px 5px 4px 0}
+#lesson-topics{margin-top:12px}
+.turnout-journey #tour-bar:not([hidden]){padding:0}
+#explorer-page:has(#trip-strip:not([hidden])) .learning-next{display:none}
+.journey-question{display:none}
+@media(max-width:1000px){
+  .journey-question{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 13px 10px;color:var(--accent);font-size:14px;line-height:1.4;text-align:left;border-top:1px solid var(--line)}
+  .journey-question span{font-size:18px}
+}

@@ -318,17 +318,29 @@ export function buildStationView(id, api) {
     E.annulus(hydraulic,'pump-backplate',.083,.5,.035,M.steel,[-.17,0,0]).rotation.set(0,0,Math.PI/2);
     const seal=E.inspect(group(g,'pump-shaft-seal',[.38,.69,0]),'Shaft sealing region',{sources:['DP04'],description:'The seal limits fluid leakage where the rotating shaft enters the pump casing.'});
     for(const x of [-.025,.025])E.annulus(seal,'pump-seal-face',.083,.135,.035,x<0?M.steel:M.copper,[x,0,0]).rotation.set(0,0,Math.PI/2);
-    const front = group(hydraulic, 'pump-cover'); E.annulus(front,'pump-inlet-cover',.12,.5,.08,paint.fire,[.23,0,0]).rotation.set(0,0,Math.PI/2);
+    const front = group(hydraulic, 'pump-cover'); E.annulus(front,'pump-inlet-cover',.11,.5,.11,paint.fire,[.215,0,0]).rotation.set(0,0,Math.PI/2);
     shell(front); E.separate(front,'Hydraulic cover and inlet eye',[.65,.1,.2],{stage:'Open enclosure',range:[0,.35],sources:['DP04']});
     const impeller = group(hydraulic, 'pump-impeller', [.02, 0, 0]);
-    E.annulus(impeller,'pump-impeller-back-shroud',.10,.31,.025,M.copper,[-.07,0,0]).rotation.set(0,0,Math.PI/2);
+    E.annulus(impeller,'pump-impeller-back-shroud',.09,.31,.025,M.copper,[-.0475,0,0]).rotation.set(0,0,Math.PI/2);
     const vaneShape=new THREE.Shape();for(let j=0;j<=10;j++){const t=j/10,r=.12+.18*t,a=.6*t;const point=[r*Math.cos(a),r*Math.sin(a)];j?vaneShape.lineTo(...point):vaneShape.moveTo(...point);}for(let j=10;j>=0;j--){const t=j/10,r=.12+.18*t,a=.6*t+.12;vaneShape.lineTo(r*Math.cos(a),r*Math.sin(a));}vaneShape.closePath();
     const vaneGeometry=new THREE.ExtrudeGeometry(vaneShape,{depth:.07,bevelEnabled:false});vaneGeometry.rotateY(Math.PI/2);
     for(let i=0;i<6;i++){const vane=mesh(impeller,vaneGeometry,M.steel,[-.035,0,0],[i*Math.PI/3,0,0]);vane.name='pump-curved-impeller-vane';}
     cylinder(impeller,.095,.18,M.steel,[-.06,0,0],[0,0,Math.PI/2],16);
     E.separate(impeller,'Impeller and open vane passages',[.7,.2,.3],{stage:'Working section',range:[.4,1],sources:['DP04']});
-    E.port(g,{name:'pump-inlet-interface',label:'Axial fluid inlet',at:[1.18,.69,0],kind:'fluid',sources:['DP04']});
-    E.port(g,{name:'pump-discharge-interface',label:'Collected-flow outlet',at:[.65,1.65,0],kind:'fluid',sources:['DP04']});
+    // A fluid connection is a flanged pipe, not an electrical terminal.
+    // The inlet neck spans the distance from the cover face to the suction line.
+    const neck=E.annulus(g,'pump-axial-inlet-neck',.11,.14,.26,paint.fire,[1.05,.69,0]);
+    neck.rotation.set(0,0,Math.PI/2);
+    for(const [name,label,at,angle] of [
+      ['pump-inlet-interface','Axial fluid inlet',[1.18,.69,0],Math.PI/2],
+      ['pump-discharge-interface','Collected-flow outlet',[.65,1.47,0],0]
+    ]){
+      const flange=E.inspect(E.annulus(g,name,.11,.18,.06,M.steel,at),label,{
+        stage:'Interfaces',range:[.2,.55],sources:['DP04'],interfaces:[{kind:'fluid',label}]
+      });
+      flange.rotation.set(0,0,angle);
+      flange.userData.interfaceKind='fluid';
+    }
     E.paths(g,[{id:'pump-fluid',label:'Fluid through the pump',description:'Fluid enters along the shaft axis, passes through the impeller eye and vanes, then reaches the outlet through the collecting casing.',steps:[{label:'Inlet',nodeName:'pump-inlet-interface'},{label:'Impeller',nodeName:'pump-impeller'},{label:'Casing',nodeName:'pump-hydraulic-section'},{label:'Outlet',nodeName:'pump-discharge-interface'}],sources:['DP04']},{id:'pump-drive',label:'Drive and sealing',description:'The motor transmits torque through the coupling and shaft to the impeller. The seal limits leakage around the shaft.',steps:[{label:'Motor',nodeName:'pump-motor'},{label:'Shaft and coupling',nodeName:'pump-drive-shaft'},{label:'Seal',nodeName:'pump-shaft-seal'},{label:'Impeller',nodeName:'pump-impeller'}],sources:['DP04']}]);
     // Mechanical motion is a cutaway demonstration, never an alarm-driven start.
     animations.push(state => { const angle=['station-plant','fire-systems'].includes(id)&&variant(state)==='water'?Math.PI*4*Math.max(0,Math.min(1,state.phase/5)):0;impeller.rotation.x=shaft.rotation.x=angle; });
@@ -410,9 +422,11 @@ export function buildStationView(id, api) {
     for (const y of [-.85, .85]) box(g, [2.5, .13, .53], M.steel, [0, y, 0]);
     const blades = [];
     for (let i = 0; i < 6; i++) {
-      const y = -.68 + i * .27;
+      // Centre six blades on the frame. Their diagonal must fit the pitch
+      // at every angle, including just after they leave the closed position.
+      const y = (i - 2.5) * .26;
       const blade = group(g, 'damper-blade', [0, y, 0]);
-      box(blade, [2.27, .265, .05], paint.air);
+      box(blade, [2.26, .254, .05], paint.air).name='damper-blade-panel';
       cylinder(blade, .035, 2.48, M.steel, [0, 0, 0], [0, 0, Math.PI / 2], 8);
       box(blade, [.07, .20, .045], M.core, [1.28, .10, 0]);
       cylinder(blade,.03,.11,M.steel,[1.28,.20,0],[0,0,Math.PI/2],8);
@@ -490,19 +504,27 @@ export function buildStationView(id, api) {
     const actuator = part(g, 'bas-actuator', [1.05, 1.77, 1.2]);
     box(actuator, [.3, .27, .3], paint.fire, [0, .17, 0]);
     const rotor = group(g, 'supply-air-impeller', [1.98, 1.18, 0]);
-    for(const x of [-.35,.35])E.annulus(rotor,'supply-fan-open-ring',.48,.52,.035,M.core,[x,0,0]).rotation.set(0,0,Math.PI/2);
+    // The impeller and motor shaft turn on the same axis. The tip ring
+    // contacts the blades in their plane and the hub connects to the shaft.
+    E.annulus(rotor,'supply-fan-open-ring',.48,.52,.11,M.core).rotation.set(0,0,Math.PI/2);
     for (let i = 0; i < 10; i++) {
       const t = i * Math.PI / 5;
-      box(rotor, [.055, .34, .13], M.steel, [0, Math.cos(t) * .30, Math.sin(t) * .30], [t, .35, 0]);
+      box(rotor, [.055, .37, .13], M.steel, [0, Math.cos(t) * .30, Math.sin(t) * .30], [t, .35, 0]).name='supply-impeller-blade';
     }
-    cylinder(rotor, .13, .86, paint.air, [0, 0, 0], [0, 0, Math.PI / 2], 12);
+    cylinder(rotor, .13, .86, paint.air, [0, 0, 0], [0, 0, Math.PI / 2], 12).name='supply-impeller-hub';
     explode(rotor, [.65, .3, 1.1]);
     const fanDrive=E.inspect(group(g,'air-handler-fan-drive',[2.58,1.18,0]),'Supply fan drive and support',{sources:['DP02']});cylinder(fanDrive,.22,.35,M.teal,[0,0,0],[0,0,Math.PI/2],16);cylinder(fanDrive,.07,.22,M.steel,[-.23,0,0],[0,0,Math.PI/2],12);box(fanDrive,[.4,.64,.4],M.core,[0,-.54,0]);
     animations.push(state => { rotor.rotation.x = id==='ventilation-unit'||id==='station-plant'&&variant(state)==='air' ? Math.PI*4*Math.max(0,Math.min(1,state.phase/5)) : 0; });
     sensor(g, [.56, 2.31, 0], true);
     const pan=E.inspect(group(g,'air-handler-condensate-pan',[.49,.32,0]),'Condensate pan',{sources:['DP02'],description:'A dedicated liquid collection and drainage path sits below the coil.'});box(pan,[.9,.035,1.6],paint.water);for(const z of [-.78,.78])box(pan,[.9,.12,.025],M.steel,[0,.06,z]);
     E.route(g,{name:'air-handler-condensate-drain',label:'Condensate drain',points:[[.49,.32,.8],[.49,.12,.95],[1.1,.12,1.2]],kind:'fluid',from:'Condensate pan',to:'Drain connection',sources:['DP02'],radius:.035});
-    E.port(g,{name:'air-handler-coil-supply',label:'Coil fluid supply',at:[1.4,1.77,1.2],kind:'fluid',sources:['DP02']});E.port(g,{name:'air-handler-coil-return',label:'Coil fluid return',at:[1.4,.62,1.2],kind:'fluid',sources:['DP02']});
+    for(const [name,label,y] of [['air-handler-coil-supply','Coil fluid supply',1.77],['air-handler-coil-return','Coil fluid return',.62]]){
+      const fitting=E.inspect(E.annulus(g,name,.055,.089,.055,M.steel,[1.4,y,1.2]),label,{
+        stage:'Interfaces',range:[.2,.55],sources:['DP02'],interfaces:[{kind:'fluid',label}]
+      });
+      fitting.rotation.set(0,0,Math.PI/2);
+      fitting.userData.interfaceKind='fluid';
+    }
     for(const [node,label,stage,range]of [[pan,'Condensate pan','Thermal interfaces',[.4,.8]],[panels,'Air-handler access panels','Open enclosure',[0,.3]],[filter,'Pleated air filter','Air treatment',[.3,.6]],[coil,'Finned heat-exchanger coil','Air treatment',[.45,.8]],[rotor,'Supply-air impeller','Fan and drive',[.65,1]]])E.inspect(node,label,{stage,range,sources:['DP02'],description:node.userData.inspectionFunction||''});
     E.paths(g,[{id:'station-supply-air',label:'Air treatment path',description:'A selected intake → filter → coil → fan arrangement; fluid and condensate have separate routes.',steps:[{label:'Damper',nodeName:'air-handler-inlet-damper'},{label:'Filter',nodeName:'air-filter-section'},{label:'Coil',nodeName:'air-handler-coil'},{label:'Fan',nodeName:'supply-air-impeller'}],sources:['DP02']},{id:'station-coil-services',label:'Coil and condensate interfaces',description:'Thermal supply and return are distinct from the drainage route.',steps:[{label:'Coil supply',nodeName:'air-handler-coil-supply'},{label:'Coil',nodeName:'air-handler-coil'},{label:'Coil return',nodeName:'air-handler-coil-return'},{label:'Condensate',nodeName:'air-handler-condensate-pan'},{label:'Drain',nodeName:'air-handler-condensate-drain'}],sources:['DP02']}]);
     return g;

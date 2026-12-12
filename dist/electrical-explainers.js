@@ -2,7 +2,7 @@ const TAU = Math.PI * 2;
 const clamp = value => Math.max(0, Math.min(1, Number(value) || 0));
 const clean = value => Math.abs(value) < .00001 ? 0 : value;
 export const ELECTRICAL_SOURCES = [
-  {id:'EM01',title:'Electromagnetic Field Theory — Chapter 6, ideal transformers',publisher:'MIT OpenCourseWare',url:'https://ocw.mit.edu/courses/res-6-002-electromagnetic-field-theory-a-problem-solving-approach-spring-2008/097c0d0ffd19513067e485f2b4d50ef7_MITRES_6_002S08_chapter6.pdf',description:'Pages 413–416 relate winding voltage to the rate of change of shared magnetic flux and to the turns ratio.',scope:'The animation applies the ideal single-phase transformer relationship with relative values and a 2:1 turns ratio.'},
+  {id:'EM01',title:'Electromagnetic Field Theory — Chapter 6, ideal transformers',publisher:'MIT OpenCourseWare',url:'https://ocw.mit.edu/courses/res-6-002-electromagnetic-field-theory-a-problem-solving-approach-spring-2008/resources/res6_002_s_08_coursetextbook_pdf/',description:'Open the textbook and find Chapter 6, Figure 6-13 (printed pages 413–416). Compare the ideal transformer with the equivalent circuit that includes losses.',scope:'The animation applies the ideal single-phase transformer relationship with relative values and a 2:1 turns ratio.'},
   {id:'EM02',title:'Three-Phase Diode Bridge Rectifier',publisher:'Plexim',url:'https://docs.plexim.com/plecs-demos/basic-topologies/three-phase-diode-bridge-rectifier/',description:'An original simulation example explaining a three-phase bridge, six output pulses and the effects of load and commutation.',scope:'The example uses an ideal bridge with zero source inductance and continuous conduction to show the six conducting intervals.'},
 ];
 
@@ -57,14 +57,20 @@ const axes=(y)=>`<path class="wave-axis" d="M130 ${y} H800"/>`;
 const cursor=(height,keys)=>`<g class="electrical-cursor"><path d="M130 23 V${height}"/>
   <text x="137" y="17">0°</text>
   ${keys.map(k=>`<circle cx="130" r="8" class="sample-${k}" data-sample="${k}" />`).join('')}</g>`;
-function presets(angles){
-  return `<div class="electrical-presets" role="group" aria-label="Inspect an electrical angle">${angles.map(a=>
+function bridgeSamples(){
+  return `<div class="bridge-samples">${[
+    ['Handover', [0,60,120,180,240,300]],
+    ['Peak', [30,90,150,210,270,330]],
+  ].map(([label,angles])=>`<div class="bridge-row"><strong>${label}</strong>${presets(angles,label)}</div>`).join('')}</div>`;
+}
+function presets(angles,label='Inspect an electrical angle'){
+  return `<div class="electrical-presets" role="group" aria-label="${label}">${angles.map(a=>
     `<button type="button" data-motion-phase="${a/360}" aria-label="Inspect ${a} degrees">${a}°</button>`
   ).join('')}</div>`;
 }
 function transformerMarkup(){
   const coils=(x,turns)=>Array.from({length:turns},(_,i)=>`<ellipse cx="${x}" cy="${85+i*15}" rx="32" ry="7"/>`).join('');
-  return `<div class="electrical-principle"><div class="principle-circuit"><svg viewBox="0 0 510 270" role="img" aria-label="Two electrically separate windings link the same magnetic core"><path class="transformer-core" d="M145 60 H365 V220 H145 Z"/><path class="flux-path" d="M145 60 H365 V220 H145 Z"/><path class="flux-direction" d="M245 60 l-13 -8 v16 Z"/><g class="primary-coil">${coils(145,8)}</g><g class="secondary-coil">${coils(365,4)}</g><text x="48" y="38">Primary · N₁</text><text x="484" y="38" text-anchor="end">Secondary · N₂</text><text x="255" y="136" text-anchor="middle">Flux Φ</text><text x="255" y="166" text-anchor="middle" class="flux-value">0.00</text></svg><p class="turns-ratio">Illustrative turns ratio N₁:N₂ = 2:1</p><div class="principle-parts"><button data-component="transformer-primary-winding">Primary winding</button><button data-component="transformer-core">Magnetic core</button><button data-component="transformer-secondary-winding">Secondary winding</button></div></div><div class="principle-waveforms"><svg viewBox="0 0 830 320" role="img" aria-label="Primary voltage, shared flux and secondary voltage over one AC cycle"><text x="10" y="72">V₁</text>${axes(80)}<path class="wave-primary" d="${pathFor(p=>Math.cos(TAU*p),{y:80})}"/><text x="10" y="167">Flux Φ</text>${axes(175)}<path class="wave-flux" d="${pathFor(p=>Math.sin(TAU*p),{y:175})}"/><text x="10" y="262">V₂</text>${axes(270)}<path class="wave-secondary" d="${pathFor(p=>.5*Math.cos(TAU*p),{y:270})}"/>${cursor(300,['primary','flux','secondary'])}<text class="wave-zero" x="130" y="318">0°</text><text class="wave-zero" x="453" y="318">180°</text><text class="wave-zero" x="776" y="318">360°</text></svg>${presets([0,45,90,180,270,360])}<p class="electrical-reading" id="electrical-reading"></p></div></div><p class="principle-note">V₁ and V₂ use the same voltage scale and corresponding winding polarities. Flux uses its own peak as the reference. The ideal single-phase example omits losses. The equipment view shows a separate three-limb assembly.</p>`;
+  return `<div class="electrical-principle" data-electrical-view="power-transformer"><div class="principle-circuit"><svg viewBox="0 0 510 270" role="img" aria-label="Two electrically separate windings link the same magnetic core"><path class="transformer-core" d="M145 60 H365 V220 H145 Z"/><path class="flux-path" d="M145 60 H365 V220 H145 Z"/><path class="flux-direction" d="M245 60 l-13 -8 v16 Z"/><g class="primary-coil">${coils(145,8)}</g><g class="secondary-coil">${coils(365,4)}</g><text x="48" y="38">Primary · N₁</text><text x="484" y="38" text-anchor="end">Secondary · N₂</text><text x="255" y="136" text-anchor="middle">Flux Φ</text><text x="255" y="166" text-anchor="middle" class="flux-value">0.00</text></svg><p class="turns-ratio">Illustrative turns ratio N₁:N₂ = 2:1</p><div class="principle-parts"><button data-component="transformer-primary-winding">Primary winding</button><button data-component="transformer-core">Magnetic core</button><button data-component="transformer-secondary-winding">Secondary winding</button></div></div><div class="principle-waveforms"><svg viewBox="0 0 830 320" role="img" aria-label="Primary voltage, shared flux and secondary voltage over one AC cycle"><text x="10" y="72">V₁</text>${axes(80)}<path class="wave-primary" d="${pathFor(p=>Math.cos(TAU*p),{y:80})}"/><text x="10" y="167">Flux Φ</text>${axes(175)}<path class="wave-flux" d="${pathFor(p=>Math.sin(TAU*p),{y:175})}"/><text x="10" y="262">V₂</text>${axes(270)}<path class="wave-secondary" d="${pathFor(p=>.5*Math.cos(TAU*p),{y:270})}"/>${cursor(300,['primary','flux','secondary'])}<text class="wave-zero" x="130" y="318">0°</text><text class="wave-zero" x="453" y="318">180°</text><text class="wave-zero" x="776" y="318">360°</text></svg>${presets([0,45,90,180,270,360])}<p class="electrical-reading" id="electrical-reading"></p></div></div><p class="principle-note">V₁ and V₂ use the same voltage scale and corresponding winding polarities. Flux uses its own peak as the reference. The ideal single-phase example omits losses. The equipment view shows a separate three-limb assembly.</p>`;
 }
 function rectifierMarkup(){
   const legs=['A','B','C'].map((id,i)=>{
@@ -79,21 +85,26 @@ function rectifierMarkup(){
     </g>`;
   }).join('');
   const phasePaths=['A','B','C'].map((id,i)=>`<path class="wave-phase phase-${id}" d="${pathFor(p=>Math.cos(TAU*p-i*TAU/3),{y:90,h:55})}"/>`).join('');
-  return `<div class="electrical-principle"><div class="principle-circuit"><svg viewBox="0 0 590 275" role="img" aria-label="Three-phase bridge with three upper and three lower diodes and a DC load"><path class="bridge-bus" d="M95 39 H470 V96 M95 231 H470 V174"/>
+  return `<div class="electrical-principle" data-electrical-view="power-rectifier"><div class="principle-circuit"><svg viewBox="0 0 590 275" role="img" aria-label="Three-phase bridge with three upper and three lower diodes and a DC load"><path class="bridge-bus" d="M95 39 H470 V96 M95 231 H470 V174"/>
   ${legs}<path class="bridge-in"/><path class="bridge-out"/>
   <rect class="bridge-load" x="455" y="96" width="30" height="78"/>
   <path class="load-direction" d="M470 109 V156 M462 145 L470 156 L478 145"/>
-  <text x="497" y="144">Load</text><text x="396" y="28">+ DC</text><text x="396" y="262">− DC</text></svg><div class="principle-parts"><button data-component="rectifier-diode-stack">Diode stacks</button><button data-component="rectifier-busbar">DC busbars</button><button data-component="rectifier-cooling">Cooling assembly</button></div></div><div class="principle-waveforms"><svg viewBox="0 0 830 320" role="img" aria-label="Three sinusoidal phase voltages and the positive six-pulse DC output"><text x="10" y="70">AC</text><text class="phase-A" x="10" y="95">A</text><text class="phase-B" x="35" y="95">B</text><text class="phase-C" x="60" y="95">C</text>${axes(90)}${phasePaths}<text x="10" y="218">DC</text><path class="wave-axis" d="M130 280 H800"/><text class="wave-zero" x="112" y="284">0</text><path class="wave-dc" d="${pathFor(p=>electricalState('power-rectifier',p).dc,{y:280,h:80})}"/>${cursor(293,['A','B','C','dc'])}<text class="wave-zero" x="130" y="318">0°</text><text class="wave-zero" x="453" y="318">180°</text><text class="wave-zero" x="776" y="318">360°</text></svg>${presets([30,90,150,210,270,330])}<p class="electrical-reading" id="electrical-reading"></p></div></div><p class="principle-note">At each 60° boundary two phases tie. The diagram shows the incoming pair. The six peaks assume continuous conduction and zero source inductance. In a real bridge the transfer can overlap and filtering changes the ripple.</p>`;
+  <text x="497" y="144">Load</text><text x="396" y="28">+ DC</text><text x="396" y="262">− DC</text></svg><div class="principle-parts"><button data-component="rectifier-diode-stack">Diode stacks</button><button data-component="rectifier-busbar">DC busbars</button><button data-component="rectifier-cooling">Cooling assembly</button></div></div><div class="principle-waveforms"><svg viewBox="0 0 830 320" role="img" aria-label="Three sinusoidal phase voltages and the positive six-pulse DC output"><text x="10" y="70">AC</text><text class="phase-A" x="10" y="95">A</text><text class="phase-B" x="35" y="95">B</text><text class="phase-C" x="60" y="95">C</text>${axes(90)}${phasePaths}<text x="10" y="218">DC</text><path class="wave-axis" d="M130 280 H800"/><text class="wave-zero" x="112" y="284">0</text><path class="wave-dc" d="${pathFor(p=>electricalState('power-rectifier',p).dc,{y:280,h:80})}"/>${cursor(293,['A','B','C','dc'])}<text class="wave-zero" x="130" y="318">0°</text><text class="wave-zero" x="453" y="318">180°</text><text class="wave-zero" x="776" y="318">360°</text></svg>${bridgeSamples()}<p class="electrical-reading" id="electrical-reading"></p></div></div><p class="principle-note">The AC traces share a phase-voltage scale. The DC trace uses the peak line-to-line voltage. The six peaks assume continuous conduction and zero source inductance. In a real bridge, transfer can overlap and filtering changes the ripple.</p>`;
 }
 export function electricalMarkup(view){
   const study=electricalStudy(view);
   if(!study)return '';
   const transformer=view==='power-transformer';
-  const prompt=transformer?'Compare 0° and 90°. Does peak flux coincide with peak voltage?':'Jump to the centre of any 60° interval. Follow the amber supply and blue return, then find their phases on the graph.';
+  const prompt=transformer?'Compare 0° and 90°. Does peak flux coincide with peak voltage?':'Choose a handover and the next peak. Which diode changes at the following handover? Trace the amber supply and blue return.';
   return `<header class="topology-heading"><p class="eyebrow">Electrical principle</p><h2>${study.title}</h2><p>${prompt}</p></header>${transformer?transformerMarkup():rectifierMarkup()}`;
 }
 export function updateElectricalDiagram(host,view,fraction){
+  // A frame or a controls update may arrive while the previous diagram is mounted.
+  // Bind the whole update to a single scene before touching its cursor or its nodes.
   if(!host||!electricalStudy(view))return;
+  const mounted=host.querySelector('.electrical-principle');
+  if(mounted?.dataset.electricalView!==view)return;
+  host=mounted;
   const state=electricalState(view,fraction),x=130+670*state.fraction;
   const sample=(id,y)=>host.querySelector(`[data-sample="${id}"]`)?.setAttribute('cy',y);
   host.querySelectorAll('.electrical-presets button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(state.fraction-Number(b.dataset.motionPhase))<1e-6)));
@@ -116,6 +127,8 @@ export function updateElectricalDiagram(host,view,fraction){
     host.querySelector('.bridge-out').setAttribute('d',`M470 174 V231 H${to} M${to} 135 H${to-38}`);
     for(const {id,value} of state.values)sample(id,90-55*value);
     sample('dc',280-80*state.dc);
-    reading.textContent=`${state.high} → load → ${state.low} · DC output = V${state.high} − V${state.low} · ${(state.dc*100).toFixed(0)}% of peak`;
+    const tied=state.values.filter(p=>state.values.some(q=>p!==q&&Math.abs(q.value-p.value)<1e-12));
+    const handover=tied.length?` · ${tied.map(p=>p.id).join(' and ')} tie at the ${tied.some(p=>p.id===state.high)?'upper':'lower'} bus. The incoming pair is shown.`:'';
+    reading.textContent=`${state.high} → load → ${state.low} · DC output = V${state.high} − V${state.low} · ${(state.dc*100).toFixed(1)}% of peak${handover}`;
   }
 }

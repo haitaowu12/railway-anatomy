@@ -1,3 +1,4 @@
+import {accessNote} from './source-access.js';
 // Comparison rows refer to the same case and public evidence as the running
 // scene. Only curated contrasts add a second column of interpretation.
 import {ELECTRIFICATION_CHOICES} from './electrification.js';
@@ -107,7 +108,7 @@ export function createComparison(dialog,{escape,sources,onChoose}){
       const refs=row.sources.map(id=>sources.get(id)).filter(Boolean);
       return `<tr ${row.active?'class="current"':''}><th scope="row"><button data-choose-case="${escape(row.id)}" ${row.active?'aria-current="true"':''}>${escape(row.label)}<small>${row.active?'In view':row.process?'Follow process →':'Show in model →'}</small></button></th>
         <td data-column="${a}">${escape(row.values[0])}</td><td data-column="${b}">${escape(row.values[1])}
-        <details><summary>Evidence (${refs.length})</summary>${refs.map(ref=>`<a href="${escape(ref.url)}" target="_blank" rel="noopener">${escape(ref.title)} ↗</a><p>${escape(ref.scope)}</p>`).join('')}</details></td></tr>`;
+        <details><summary>Evidence (${refs.length})</summary>${refs.map(ref=>`<a href="${escape(ref.url)}" target="_blank" rel="noopener">${escape(ref.title)} ↗</a>${accessNote(ref.id)}<p>${escape(ref.scope)}</p>`).join('')}</details></td></tr>`;
     }).join('');
     dialog.querySelector('.compare-content').innerHTML=`<h3>${escape(model.question)}</h3><table><thead><tr><th scope="col">${escape(model.title)}</th><th scope="col">${a}</th><th scope="col">${b}</th></tr></thead><tbody>${rows}</tbody></table>`;
     dialog.showModal();dialog.scrollTop=0;

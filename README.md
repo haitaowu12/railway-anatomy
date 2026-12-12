@@ -12,13 +12,21 @@ I work in the railway industry, and I often see graduates arrive with strong eng
 
 I built Railway Anatomy to make that picture easier to explore. You can start with a familiar place or piece of equipment, look inside it, and follow the relationships into other systems. I hope it gives young professionals a useful starting point, and helps experienced practitioners see beyond their own discipline, compare explanations and share what they know.
 
+## What to try in the v11 review build
+
+Start in **Explore → Journeys** or **Learn**. The three journeys connect models that usually sit in separate disciplines. Select **Detector missing** in **Through a junction** and check the route output. Compare the two energy destinations in **From permission to braking**. Follow an unavailable lift from a broken connection to the boarding gap in **A lift out of service**.
+
+Every component has **What to trace** and **What to check**. Use the first to locate a relationship in the model and the second to decide what evidence would justify a conclusion. The reading directory works with JavaScript disabled.
+
+[Review guide, examples and limits](docs/V11.md) · [See the model in motion](docs/v11/motion.mp4)
+
 ## Start with a question
 
 - **What connects the railway?** Switch between train movements, traction power and information links. Pick a numbered place to see what it does. Use the matching list to reach a place hidden behind another object.
 - **Can a section still be occupied after an axle leaves?** Use **Find anything** and enter `second axle stays`. Step through the crossing of the exit head. Open **Compare** to try the complete passage, track circuit and balise cases.
 - **Where should I begin?** Open **Learn** for 32 lessons in five groups. The lesson list and **Next** follow the same order. **Field guide** opens the in-app reference. **Read** opens the selected entry in the standalone reading directory.
 
-[Review the changes, example journeys and test coverage](docs/FIELD-GUIDE-10.4.md).
+[Earlier navigation and field guide work in 10.4](docs/FIELD-GUIDE-10.4.md).
 
 ## Two ways to see the equipment
 
@@ -165,6 +173,8 @@ The [content and navigation review](docs/CONTENT-REVIEW.md) records confirmed de
 | Information and electrical diagrams | `dist/communications-data.js`, `topology-ui.js`, `electrical-explainers.js` |
 | Playback and pins | `dist/interaction-state.js`, `motion-guides.js`, `turnout-journey.js` |
 | People and process diagrams | `dist/process-data.js`, `process-extensions.js`, `process-ui.js` |
+| System journeys | `dist/journeys.js`, `journey-ui.js`, `journeys.css` |
+| Component observations and evidence | `dist/review-*.js`, `field-notes.js`, `source-access.js`, `*-sources.js` |
 | Learning and reading | `dist/tours.js`, `reading-guides.js`, `reading-search.js`, `reading.html`, `scripts/generate-reading.mjs` |
 | Checks | `scripts/check-site.mjs` and the focused `scripts/check-*.mjs` suites |
 

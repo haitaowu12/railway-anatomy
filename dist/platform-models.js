@@ -13,8 +13,8 @@ export const PLATFORM_FOCUS = {
   'platform-end': { camera: [24, 12, 20], target: [10.8, 2.4, 4.5], distance: 22, group: 'platform-end-focus' },
 };
 export const PLATFORM_GEOMETRY = Object.freeze({
-  floor: 1.5, railTop: .28, trainHalfWidth: 1.4, trainSide: 1.425, edge: 1.85,
-  facade: 1.94, platformRear: 7.25, platformLength: 26, doorCenters: [-3.6, 3.6],
+  floor: 1.5, railTop: .28, trainHalfWidth: 1.4, trainSide: 1.295, edge: 1.85,
+  facade: 1.94, leafOffset: .145, interspace: 1.625, platformRear: 7.25, platformLength: 26, doorCenters: [-3.6, 3.6],
   aperture: 1.8, travel: .91, trainLength: 19.6,
 });
 
@@ -110,7 +110,7 @@ export function createPlatformAssemblies(api) {
     g.userData.explorationAssembly='platform-door-drive';
     const pulleys=[], racks=[];
     if(full){
-      const guide=E.inspect(group(g,'door-fixed-hanger-track',[0,-.10,-side*.13]),'Fixed hanger track',{sources:['N04'],description:'The fixed guide supports the moving carriages; it does not travel with the leaf.'});box(guide,[2.65,.055,.08],M.steel);
+      const guide=E.inspect(group(g,'door-fixed-hanger-track',[0,-.1075,-side*D.leafOffset]),'Fixed hanger track',{sources:['N04'],description:'The fixed guide supports the moving carriages; it does not travel with the leaf.'});box(guide,[3.18,.055,.08],M.steel);
       box(g,[2.5,.16,.18],P.dark);
       const transmission=group(g,'door-belt-and-pulleys');
       for(const x of [-1.02,1.02]){
@@ -140,7 +140,7 @@ export function createPlatformAssemblies(api) {
         box(motor,[.38,.31,.30],M.core);
         const pinion=group(motor,'half-height-door-pinion',[0,.01,side*.19]);
         cylinder(pinion,.085,.06,M.steel,[0,0,0],[Math.PI/2,0,0],14);
-        box(pinion,[.12,.018,.018],P.amber,[0,0,side*.042]);pulleys.push(pinion);
+        box(pinion,[.12,.018,.018],P.amber,[0,0,side*.042]);pinion.userData.travelDirection=direction;pulleys.push(pinion);
         const rack=group(g,'half-height-leaf-rack',[direction*.75,-.10,side*.19]);
         box(rack,[1.5,.035,.035],M.steel);
         for(let j=0;j<12;j++)box(rack,[.025,.024,.035],P.dark,[-.68+j*.12,.03,0]);
@@ -155,7 +155,9 @@ export function createPlatformAssemblies(api) {
     E.paths(g,[{id:'door-actuation',label:'Request to leaf motion',description:full?'The controller drives the motor, belt and pulley transmission; fixed guides support the moving leaves.':'Each side-post drive turns a pinion against a rack on its door leaf. The boarding opening stays clear above the half-height leaves.',steps:[{label:'Interface terminals',nodeName:'door-controller-terminals'},{label:'Drive',nodeName:full?'door-drive-motor':'half-height-side-post-drive'},{label:'Transmission',nodeName:full?'door-belt-and-pulleys':'half-height-leaf-rack'}],sources:['N04','N05']}]);
     const request=indicator(g,'door-open-request',[full?.88:-1.23,full?.11:.2,side*.29],P.amber);
     return {node:g,pulleys,racks,request,set(pose){
-      for(const p of pulleys)p.rotation.z=-pose.opening*D.travel/(full?.105:.085);
+      // The belt turns both pulleys together. Each separate pinion contacts
+      // its rack below the axis so its signed pitch travel follows that leaf.
+      for(const p of pulleys)p.rotation.z=pose.opening*D.travel*(full ? -1/.105 : p.userData.travelDirection/.085);
       for(const r of racks)r.node.position.x=r.x+r.direction*D.travel*pose.opening;
       request.set(pose.request);
     }};
@@ -204,23 +206,39 @@ export function createPlatformAssemblies(api) {
         box(facade,[D.aperture,height-2.5,.055],P.glass,[cx,D.floor+2.5+(height-2.5)/2,side*D.facade]);
         box(facade,[D.aperture,.07,.12],M.steel,[cx,D.floor+height,side*D.facade]);
       }
-      const sill=box(facade,[D.aperture,.035,.2],M.steel,[cx,D.floor-.0175,side*D.facade]);sill.name='platform-door-sill-'+edge+'-'+cx;
+      const sill=box(facade,[D.aperture,.035,.30],M.steel,[cx,D.floor-.0175,side*(D.facade-.05)]);sill.name='platform-door-sill-'+edge+'-'+cx;
       for(const direction of [-1,1]){
-        const x=cx+direction*.45,leaf=group(facade,'platform-sliding-leaf',[x,D.floor+.03+leafHeight/2,side*(D.facade-.035)]);
+        const x=cx+direction*.45,leaf=group(facade,'platform-sliding-leaf',[x,D.floor+.03+leafHeight/2,side*(D.facade-D.leafOffset)]);
         box(leaf,[.88,leafHeight,.045],P.glass);
         for(const dx of [-.44,.44])box(leaf,[.035,leafHeight+.035,.075],M.steel,[dx,0,0]);
         for(const y of [-leafHeight/2,leafHeight/2])box(leaf,[.9,.045,.075],M.steel,[0,y,0]);
         box(leaf,[.035,leafHeight,.08],P.dark,[-direction*.44,0,0]);
-        if(height>2){const hanger=E.inspect(group(leaf,'door-leaf-hanger',[0,leafHeight/2+.07,-side*.09]),'Moving leaf hanger and rollers',{sources:['N04'],description:'The carriage follows the leaf along the fixed guide.'});box(hanger,[.36,.08,.10],M.steel);for(const dx of [-.12,.12])cylinder(hanger,.045,.05,P.trim,[dx,.045,0],[Math.PI/2,0,0],12);}
+        const rollers=[];
+        if(height>2){
+          const hanger=E.inspect(group(leaf,'door-leaf-hanger',[0,leafHeight/2+.07,0]),'Moving leaf hanger and rollers',{sources:['N04'],description:'The rollers turn as the carriage moves along the stationary guide.'});
+          box(hanger,[.36,.13,.022],M.steel,[0,-.01,side*.054]);
+          box(hanger,[.36,.015,.07],M.steel,[0,-.07,side*.02]);
+          for(const dx of [-.12,.12]){
+            const roller=group(hanger,'door-hanger-roller',[dx,.045,0]);
+            cylinder(roller,.045,.05,P.trim,[0,0,0],[Math.PI/2,0,0],20);
+            box(roller,[.033,.008,.005],P.amber,[.016,0,-side*.027]);
+            cylinder(hanger,.01,.06,M.steel,[dx,.045,side*.03],[Math.PI/2,0,0],10);
+            rollers.push(roller);
+          }
+        }
         E.inspect(leaf,'Sliding door leaf',{stage:'Transmission and leaf',range:[.6,1],sources:['N03','N04']});
         if(detailed)separate(leaf,[direction*.2,.15,side*.45],'Sliding leaf');
-        leaves.push({node:leaf,x,direction,cx});
+        leaves.push({node:leaf,x,direction,cx,rollers});
       }
       if(detailed){drives.push(drive(g,cx,height,side,true));proofs.push(proof(g,cx,height,side,true));}
       else if(height>2)box(facade,[2.5,.27,.30],P.pale,[cx,D.floor+2.46,side*D.facade]);
     }
     return {node:g,facade,leaves,drives,proofs,edge,set(pose){
-      for(const leaf of leaves)leaf.node.position.x=leaf.x+leaf.direction*D.travel*pose.opening;
+      for(const leaf of leaves){
+        const displacement=leaf.direction*D.travel*pose.opening;
+        leaf.node.position.x=leaf.x+displacement;
+        for(const roller of leaf.rollers)roller.rotation.z=-displacement/.045;
+      }
       drives.forEach(d=>d.set(pose));proofs.forEach(p=>p.set(pose));
     }};
   }
@@ -276,13 +294,19 @@ export function buildPlatformView(id,api) {
   }
   volume(trainway,'platform-intrusion','defined-trainway-zone',2.65,.62,2.55,[-11.55,.30,0],0xd6ae67);
   const intrusion=object(trainway,'trainway-object',[-14,.29,0]);
-  const lidar=anchor(part(trainway,'platform-lidar',[-11.6,D.floor,2.5]),[0,.88,0]);
-  cylinder(lidar,.055,.74,M.steel,[0,.37,0],null,10);
+  // Keep the scan on the trainway side of every barrier. The support arm
+  // passes over the full-height screen instead of through its glazing.
+  const sensorZ=1.685, mastZ=2.50-sensorZ;
+  const lidar=anchor(part(trainway,'platform-lidar',[-11.6,D.floor,sensorZ]),[0,.88,0]);
+  cylinder(lidar,.055,3.12,M.steel,[0,1.56,mastZ],null,10);
+  box(lidar,[.11,.11,mastZ+.11],M.steel,[0,3.12,mastZ/2]);
+  cylinder(lidar,.038,2.12,M.steel,[0,2.06,0],null,10);
   cylinder(lidar,.16,.26,P.dark,[0,.87,0],null,14);
   cylinder(lidar,.165,.05,P.cyan,[0,.9,0],null,14);
   const lidarScan=group(lidar,'lidar-sampled-volume');
   for(const[x,z]of [[-1.1,-1.1],[0,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]])
-    trace(lidarScan,'lidar-sample',[[0,.88,0],[x,-1.1,z-2.5]],0x80c2cb,1);
+    trace(lidarScan,'lidar-sample',[[0,.88,0],[x,-1.1,z-sensorZ]],0x80c2cb,1);
+  trace(lidarScan,'lidar-object-return',[[0,.88,0],[.2,-.98,.16-sensorZ]],0x80c2cb,1);
   const radar=anchor(part(trainway,'platform-radar'),[-11.4,.60,1.5]);
   for(const z of [-1.52,1.52]){
     box(radar,[.3,.3,.15],P.pale,[-11.4,.60,z]);
@@ -321,16 +345,16 @@ export function buildPlatformView(id,api) {
   cylinder(associated,.075,.035,P.dark,[.42,2.66,-.48],[Math.PI/2,0,0],12);
   const videoEvent=indicator(associated,'associated-video-event',[.42,2.83,-.12],P.amber,.09);
   const lidarLink=group(trainway,'lidar-local-report-path'),radarLink=group(trainway,'radar-local-report-path');
-  trace(lidarLink,'lidar-to-local-processor',[[-11.6,2.39,2.5],[-11.6,1.57,6.85],[7.5,1.57,6.85],[8.7,2.98,8.1]],C.signal,2);
+  trace(lidarLink,'lidar-to-local-processor',[[-11.6,2.39,sensorZ],[-11.6,1.57,6.85],[7.5,1.57,6.85],[8.7,2.98,8.1]],C.signal,2);
   trace(radarLink,'radar-to-local-processor',[[-11.4,.60,1.52],[-11.4,1.57,6.85],[7.5,1.57,6.85],[8.7,2.98,8.1]],C.signal,2);
   trace(trainway,'reported-location-to-associated-camera',[[8.7,2.98,8.1],[8.7,4.1,8.1],[-9.1,4.1,6.95]],C.signal,3);
-  const gap=volume(interspace,'platform-gap-detector','monitored-interspace',17.4,1.55,.34,[0,D.floor+.04,1.68],0x80c2cb);
+  const gap=volume(interspace,'platform-gap-detector','monitored-interspace',17.4,1.55,.21,[0,D.floor+.04,D.interspace],0x80c2cb);
   gap.userData.labelAnchor=new THREE.Vector3(-8.5,1.55,0);
   for(const x of [-8.5,8.5]){
     box(gap,[.15,.21,.08],P.dark,[x,1.53,0]);
     cylinder(gap,.045,.025,P.cyan,[x,1.53,-.055],[Math.PI/2,0,0],10);
   }
-  const gapObject=object(interspace,'interspace-object',[.3,D.floor+.04,1.68],.16);
+  const gapObject=object(interspace,'interspace-object',[.3,D.floor+.04,D.interspace],.16);
   trace(gap,'interspace-evidence',[[-8.5,1.53,0],[.3,.4,0],[8.5,1.53,0]],0x80c2cb,1);
   const gapReport=indicator(gap,'interspace-report',[-8.5,1.70,.03],P.amber);
   const gate=anchor(part(end,'platform-end-gate',[12.05,D.floor,4.55]),[0,1.05,1.1]);

@@ -262,10 +262,40 @@ export function buildCommunicationsView(id,api){
   function vehicleSection(parent,at,w=5){const g=group(parent,'illustrative-vehicle-section',at);box(g,[w,.18,2.4],P.metal,[0,.2,0]);for(const x of [-w/2,w/2]){box(g,[.1,2.7,2.4],P.pale,[x,1.55,0]);}const side=group(g,'vehicle-cutaway-enclosure');box(side,[w,1.45,.1],P.pale,[0,1.05,-1.2]);shell(side);separate(side,[0,.4,-.65],'Vehicle side enclosure');return g;}
   function fieldDamper(parent,at=[0,0,0],scale=1){
     const g=A.assembly(parent,'bas-actuator',at,scale);for(const x of [-1.1,1.1])box(g,[.14,2.3,.75],P.metal,[x,1.35,0]);for(const y of [.2,2.5])box(g,[2.35,.14,.75],P.metal,[0,y,0]);
-    const blades=[];for(let i=0;i<4;i++){const blade=group(g,`scada-damper-blade-${i}`,[0,.54+i*.52,0]);box(blade,[2.05,.47,.055],P.blue);cylinder(blade,.035,2.24,M.steel,[0,0,0],[0,0,Math.PI/2],10);blades.push(blade);}
-    const actuator=group(g,'scada-local-actuator',[1.4,1.36,0]);box(actuator,[.44,.74,.46],P.dark);const shaft=group(actuator,'scada-actuator-shaft');cylinder(shaft,.075,.3,M.steel,[-.22,0,0],[0,0,Math.PI/2],10);box(shaft,[.04,.34,.04],P.copper,[-.22,.15,0]);separate(actuator,[.65,0,0],'Damper actuator and shaft');
-    const sensor=A.assembly(g,'bas-sensor',[1.4,2.15,.17]);box(sensor,[.3,.26,.18],P.pale);const arm=group(sensor,'scada-position-contact-arm',[0,0,.12]);box(arm,[.23,.035,.025],P.copper,[.05,0,0]);
-    return {node:g,blades,shaft,contact:arm,set(v){blades.forEach(b=>b.rotation.x=v*Math.PI*.46);shaft.rotation.x=v*Math.PI*.46;arm.rotation.z=v>.92?-.55:0;}};
+    // Parallel-blade example. The actuator shares the second spindle axis.
+    // Equal cranks carry the translating bar outside the side frame.
+    const blades=[], start=.54, pitch=.52, radius=.245, phase0=-.7, throwAngle=Math.PI*.46;
+    for(let i=0;i<4;i++){
+      const blade=group(g,`scada-damper-blade-${i}`,[0,start+i*pitch,0]);
+      box(blade,[2.05,.47,.055],P.blue);
+      cylinder(blade,.035,2.45,M.steel,[.10,0,0],[0,0,Math.PI/2],10);
+      const crank=group(blade,`scada-blade-crank-${i}`,[1.235,0,0]);
+      crank.rotation.x=phase0;
+      box(crank,[.045,.06,radius],M.steel,[0,0,radius/2]);
+      const pin=group(crank,`scada-link-pin-${i}`,[.075,0,radius]);
+      cylinder(pin,.034,.16,P.copper,[0,0,0],[0,0,Math.PI/2],12);
+      blades.push(blade);
+    }
+    const bar=group(g,'scada-damper-linkage');
+    box(bar,[.05,pitch*3+.10,.085],P.metal,[0,pitch*1.5,0]);
+    const actuator=group(g,'scada-local-actuator',[1.62,start+pitch,0]);
+    box(actuator,[.44,.66,.46],P.dark);
+    const shaft=group(actuator,'scada-actuator-shaft');
+    cylinder(shaft,.058,.16,M.steel,[-.28,0,0],[0,0,Math.PI/2],10);
+    separate(actuator,[.65,0,0],'Damper actuator and shaft');
+    const sensor=A.assembly(g,'bas-sensor',[1.56,start+3*pitch,0]);
+    cylinder(sensor,.042,.16,M.steel,[-.19,0,0],[0,0,Math.PI/2],10);
+    box(sensor,[.30,.32,.32],P.pale);
+    const arm=group(sensor,'scada-position-contact-arm',[-.06,0,.18]);
+    box(arm,[.20,.035,.025],P.copper,[.06,0,0]);
+    box(sensor,[.035,.05,.025],P.dark,[.07,-.105,.18]);
+    return {node:g,blades,shaft,contact:arm,set(v){
+      const angle=v*throwAngle;
+      blades.forEach(b=>b.rotation.x=angle);
+      shaft.rotation.x=angle;
+      bar.position.set(1.31,start-radius*Math.sin(angle+phase0),radius*Math.cos(angle+phase0));
+      arm.rotation.z=v>.92?-.55:0;
+    }};
   }
   function headEnd(parent,at=[0,0,0],scale=1){
     const g=group(parent,'scada-head-end-cluster',at);g.scale.setScalar(scale);A.server(g,'scada-head-end',[0,0,-.65]);const hmi=A.screenTerminal(g,'station-scada',[0,0,1.45],.9,'position');
@@ -292,7 +322,7 @@ export function buildCommunicationsView(id,api){
     link(a,'local-camera-spur',[[.3,.7,.3],[1.45,1,-.5],[1.45,1.5,-.7]],'data');
   }else if(id==='communications-scada'){
     foundation(root,15.8,7.8);const field=fieldDamper(root,[-5.45,.05,0]);const rtu=A.rtuPanel(root,[-1.9,.05,0],.88);A.router(root,[1.25,1.1,-.05],'scada-gateway');const head=headEnd(root,[5.25,.02,-.6],.95);
-    const out=link(root,'scada-control-interface',[[-1,1.9,.5],[-2.5,1.7,1.1],[-4.1,1.4,.2]],'audio');const input=link(root,'scada-indication-interface',[[-4.05,2.18,.2],[-3.6,2.6,-.2],[-2,2.5,.2]]);
+    const out=link(root,'scada-control-interface',[[-1,1.9,.5],[-2.5,1.7,1.1],[-3.83,1.11,.2]],'audio');const input=link(root,'scada-indication-interface',[[-3.89,2.15,.16],[-3.6,2.6,-.2],[-2,2.5,.2]]);
     const uplink=link(root,'scada-uplink',[[-.55,2.25,.2],[.1,1.4,.1],[1.25,1.2,.3],[3.55,1.2,-.8],[4.8,1.3,-1.2]]);
     const breakMark=group(root,'scada-unavailable-link');for(const a of [-.65,.65])box(breakMark,[.75,.065,.045],P.red,[2.8,1.32,-.3],[0,0,a]);
     const commandPlate=group(root,'scada-request-context');box(commandPlate,[.55,.07,.4],P.amber,[3.5,.17,1.5]);

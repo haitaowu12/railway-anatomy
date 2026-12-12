@@ -43,3 +43,12 @@
  .principle-waveforms svg text{font-size:31px}
  .principle-waveforms svg .wave-zero,.electrical-cursor text{font-size:24px!important}
 }
+
+.bridge-samples {margin:10px 0;display:grid;gap:8px}
+.bridge-row {display:grid;align-items:center;grid-template-columns:75px 1fr;gap:6px;font-size:13px}
+.bridge-row .electrical-presets {margin:0}
+@container (max-width:915px){
+  .bridge-row {grid-template-columns:1fr;gap:3px}
+  .bridge-row .electrical-presets {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .bridge-row .electrical-presets button {padding:2px 0;font-size:12px}
+}

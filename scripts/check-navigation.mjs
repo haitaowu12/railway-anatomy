@@ -17,6 +17,7 @@ import {PROCESS_VIEWS,PEOPLE_ROLES} from '../dist/process-data.js';
 import {processFor,processStepFor,PROCESS_REDIRECTS} from '../dist/process-ui.js';
 import {technologyFromUrl,technologyForView,technologyForComponent,normalizeTechnology} from '../dist/technology.js';
 import {applyAnatomyQuery,writeAnatomyQuery} from '../dist/learning-workspaces.js';
+import {readTrip} from '../dist/journeys.js';
 import {buildNavigationIndex,searchNavigation} from '../dist/navigation-search.js';
 
 const source=await readFile(new URL('../dist/app.js',import.meta.url),'utf8');
@@ -44,7 +45,7 @@ function createBrowserEnvironment(){
     return processMenu;
   }};
 }
-const dependencies={READING_GUIDES,PROCESS_REDIRECTS,representationFor,normalizeControlState,getInterfaceContext,processStepFor,applyAnatomyQuery,writeAnatomyQuery,normalizePlatformState,platformForComponent,createBrowserEnvironment,DEFAULT_ELECTRIFICATION,normalizeElectrification,electrificationForComponent,PROCESS_VIEWS,PEOPLE_ROLES,processFor,DOMAINS,VIEWS,MODES,CONCEPTS,TOURS,variantFor,defaultVariant,cutawayFor,domainForView,routeState,technologyFromUrl,technologyForView,technologyForComponent,normalizeTechnology};
+const dependencies={readTrip,READING_GUIDES,PROCESS_REDIRECTS,representationFor,normalizeControlState,getInterfaceContext,processStepFor,applyAnatomyQuery,writeAnatomyQuery,normalizePlatformState,platformForComponent,createBrowserEnvironment,DEFAULT_ELECTRIFICATION,normalizeElectrification,electrificationForComponent,PROCESS_VIEWS,PEOPLE_ROLES,processFor,DOMAINS,VIEWS,MODES,CONCEPTS,TOURS,variantFor,defaultVariant,cutawayFor,domainForView,routeState,technologyFromUrl,technologyForView,technologyForComponent,normalizeTechnology};
 const harness=new Function(...Object.keys(dependencies),`
   const {window,matchMedia,processMenu,querySelector:$}=createBrowserEnvironment();
   const parts=new Map(CONCEPTS.map(c=>[c.id,c]));

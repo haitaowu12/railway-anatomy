@@ -1,3 +1,7 @@
+import {accessNote} from './source-access.js';
+import {tripAt,readTrip,stepConfiguration} from './journeys.js';
+import {renderTrip,tripCards} from './journey-ui.js';
+import {fieldNotes,additionalSources} from './field-notes.js';
 import {visibleCases,comparisonFor,createComparison} from './variant-guide.js';
 import {detectionPassage} from './detection-passage.js';
 import {representationFor} from './representation-guidance.js';
@@ -65,7 +69,19 @@ const learningGuide=createLearningGuide($('#learning-guide'),{
 });
 const interfaceConceptIds=new Set(CONTROL_INTERFACE_CONCEPTS.map(c=>c.id));
 const hasInterfaceContext=id=>Boolean(getInterfaceContext(id,state.view,state.variant).domain);
-const progressKey='railway-anatomy-learning-v2';
+// Answers to earlier questions remain untouched. Never score them against a revised question.
+const progressKey='railway-anatomy-learning-v11';
+const forecast=new Map();
+const forecastOpen=new Set();
+document.addEventListener('input',e=>{
+  if(e.target.matches('[data-forecast]'))forecast.set(e.target.dataset.forecast,e.target.value);
+});
+document.addEventListener('toggle',e=>{
+  if(e.target.matches?.('[data-prediction]')){
+    const id=e.target.dataset.prediction;
+    if(e.target.open)forecastOpen.add(id);else forecastOpen.delete(id);
+  }
+},true);
 try{const saved=JSON.parse(localStorage.getItem(progressKey)||'{}');for(const t of TOURS){if(saved.completed?.[t.id]===true)lessonAnswers[t.id]=true;if(Number.isInteger(saved.choices?.[t.id])&&saved.choices[t.id]>=0&&saved.choices[t.id]<t.choices.length)quizSelections[t.id]=saved.choices[t.id];if(Number.isFinite(saved.attempts?.[t.id]))lessonAttempts[t.id]=Math.max(0,saved.attempts[t.id]);}}catch{}
 function saveProgress(){try{localStorage.setItem(progressKey,JSON.stringify({completed:lessonAnswers,choices:quizSelections,attempts:lessonAttempts}));}catch{}}
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -78,7 +94,7 @@ const isConnections=()=>state.presentation==='connections'&&Boolean(currentTopol
 const guideForState=()=>isTurnoutJourney()?turnoutGuide(state.variant,state.turnoutDetail):state.view==='platform-interface'?platformAnimationFor(state):animationFor(VIEWS[state.view],state.variant,state.component);
 const doorClosureComparison=()=>state.scenario==='door-open'&&['vehicle','services'].includes(state.view)&&guideForState()===VIEWS[state.view]?.componentAnimations?.doors;
 const equipmentInformationOnly=()=>!isConnections()&&(representationFor(state.view,state.variant).motionKind==='information'||state.view==='depot-testing'&&state.variant==='stationary');
-const canAnimateState=()=>state.page!=='learn-index'&&state.page!=='reference'&&!isInterfacePage()&&!isProcessPage()&&!doorClosureComparison()&&!equipmentInformationOnly()&&!(isConnections()&&systemDiagram(state,VIEWS[state.view]))&&canAnimate(VIEWS[state.view],state.variant,state.component);
+const canAnimateState=()=>state.page!=='learn-index'&&state.page!=='reference'&&!isInterfacePage()&&!isProcessPage()&&!doorClosureComparison()&&!equipmentInformationOnly()&&!(isConnections()&&(state.view==='communications-network'||systemDiagram(state,VIEWS[state.view])))&&canAnimate(VIEWS[state.view],state.variant,state.component);
 let motionRate=1;
 const playbackDuration=()=>(guideForState()?.duration||12)/motionRate;
 const preferredPresentation=(view,variant)=>VIEWS[view]?.variants?.find(v=>v.id===variant)?.defaultPresentation||VIEWS[view]?.defaultPresentation||(['connections','journey','dependencies','evidence'].includes(representationFor(view,variant).kind)&&!PROCESS_REDIRECTS[view]?'connections':'equipment');
@@ -135,6 +151,7 @@ function writeHash(){
   for(const [key,value,initial] of [['mode',state.mode,['power','vehicle'].includes(state.domain)?'motoring':'coasting'],['scenario',state.scenario,'nominal'],['sink',state.sink,'train']]){
     if(value!==initial)url.searchParams.set(key,value);else url.searchParams.delete(key);
   }
+  if(readTrip(state,state.trip))url.searchParams.set('trip',state.trip);else url.searchParams.delete('trip');
   const next=url.pathname+url.search+url.hash,current=location.pathname+location.search+location.hash;
   if(next!==current||historyMode==='replace')history[historyMode==='push'&&next!==current?'pushState':'replaceState']({railway:routeState(state),returnContext},'',next);
   historyMode='replace';lastReadUrl=location.href;
@@ -206,6 +223,7 @@ function readHash(){
   state.presentation=['connections','equipment'].includes(query.get('presentation'))?query.get('presentation'):preferredPresentation(state.view,state.variant);
   if(!representationFor(state.view,state.variant).equipmentContext)state.presentation='connections';
   applyAnatomyQuery(state,query);
+  state.trip=readTrip(state,query.get('trip'));
 }
 
 function isInterfaceTour(){return state.page==='learn'&&state.view==='station-networks';}
@@ -246,7 +264,7 @@ function openInterfaces(context={}){
 }
 function showInterfaceConcept(id){
   const c=parts.get(id);if(!c)return;
-  const host=$('#interface-concept-detail');host.innerHTML=`<p class="eyebrow">Connected component or function</p><h2 tabindex="-1">${safe(c.label)}</h2><p><strong>${safe(c.summary)}</strong></p>${c.details.map(p=>`<p>${safe(p)}</p>`).join('')}${c.caveat?`<p>${safe(c.caveat)}</p>`:''}${sourceChips(c.sources)}<div class="context-jump"><button data-reference="${c.id}">Read in the field guide →</button>${!interfaceConceptIds.has(c.id)&&!PROCESS_COMPONENTS[c.id]&&viewFor(c.id)!=='station-networks'?`<button data-explore-component="${c.id}">Locate the equipment or system →</button>`:''}</div>`;host.querySelector('h2').focus({preventScroll:true});host.scrollIntoView({block:'start',behavior:'instant'});
+  const host=$('#interface-concept-detail');host.innerHTML=`<p class="eyebrow">Connected component or function</p><h2 tabindex="-1">${safe(c.label)}</h2><p><strong>${safe(c.summary)}</strong></p>${c.details.map(p=>`<p>${safe(p)}</p>`).join('')}${fieldNotes(c,safe,ids=>sourceChips(ids,true))}${c.caveat?`<p>${safe(c.caveat)}</p>`:''}${sourceChips(additionalSources(c))}<div class="context-jump"><button data-reference="${c.id}">Read in the field guide →</button>${!interfaceConceptIds.has(c.id)&&!PROCESS_COMPONENTS[c.id]&&viewFor(c.id)!=='station-networks'?`<button data-explore-component="${c.id}">Locate the equipment or system →</button>`:''}</div>`;host.querySelector('h2').focus({preventScroll:true});host.scrollIntoView({block:'start',behavior:'instant'});
 }
 function returnToContext(){
   if(!returnContext){setDomain('network');return;}
@@ -357,6 +375,54 @@ function refreshDepthState(){
   state.cutaway=viewer?.getCutaway?.()??state.cutaway;state.playing=viewer?.getPlaying?.()||false;
   syncControls();updateLabels();writeHash();rememberCurrentEntry();
 }
+function showTarget(selector){
+  const el=$(selector);
+  if(!el||!el.getClientRects().length)return false;
+  el.tabIndex=-1;el.focus({preventScroll:true});
+  el.scrollIntoView({block:'center',behavior:'instant'});
+  return true;
+}
+function launchLesson(){
+  const lesson=TOURS[state.lesson];
+  const action=lesson.launch||{kind:'model'};
+  if(action.kind==='compare'&&!$('#compare-cases').hidden){
+    $('#compare-cases').click();return;
+  }
+  if(action.kind==='process'){showTarget('.process-content [aria-current=step]')||showTarget('.process-content h1');return;}
+  if(action.kind==='interface'){showTarget('.ci-intro h2')||showTarget('#control-interface-explorer');return;}
+  if(action.target&&showTarget('#'+action.target))return;
+  if(action.kind==='diagram'&&!isConnections()&&!$('#presentation-switch').hidden){
+    $('#presentation-switch [data-presentation=connections]').click();
+  }
+  if(action.kind==='step'&&viewer&&canAnimateState()){
+    if(viewer.getPhase()>=5)seekSequence(0);else stepSequence(1);
+  }
+  if(action.kind==='inspect'&&viewer&&!isConnections()){
+    const target=targetFor(state.component);
+    if(viewer.getExplorationCapabilities?.(target)?.canExplodeSelected)viewer.inspectAssembly?.(target);
+    else viewer.focusComponent?.(target);
+    syncControls();updateLabels();
+  }
+  showTarget(isConnections()?'#connections-view':'#viewer')||orientToView();
+}
+function startTrip(key){
+  const stage=tripAt(key);
+  if(!stage)return;
+  $('#journey-dialog').close();
+  const study=stepConfiguration(key);
+  const domain=domainForView(study.view,DOMAINS)?.id;
+  const presentation=stage.step.presentation||preferredPresentation(study.view,study.variant);
+  if(!state.trip)returnContext={...routeState(state),returnContext};
+  state={...state,...study,domain,page:'explore',trip:key,presentation,cutaway:cutawayFor(study.view),
+    playing:false,loop:false,exploded:0,explodeScope:'all',instanceId:null,functionalPath:null,
+    workspace:null,allInstances:false,studyId:null,turnoutDetail:false,pointPhase:0};
+  lastSequenceKey='';configurationEffect='';allComponents=false;
+  historyMode='push';render(true);
+  requestAnimationFrame(()=>{
+    $('#trip-copy h2')?.focus({preventScroll:true});
+    $('#trip-strip').scrollIntoView({block:'start',behavior:'instant'});
+  });
+}
 function openDepthStudy(study,step=null){
   if(!study||!VIEWS[study.view])return;
   const prior=routeState(state);historyMode='push';
@@ -401,8 +467,17 @@ function renderDepth(){
   });
   depthPanel.render({inspection:viewer?.getInspectionState?.(),exploration:viewer?.getExplorationState?.(),state,parts,sourceChips,hasConnections:Boolean(currentTopology()||electricalStudy(state.view))});
 }
+function predictionFor(t){
+  if(!t?.prediction)return '';
+  return `<details class="lesson-predict" data-prediction="${t.id}" ${forecastOpen.has(t.id)?'open':''}>
+    <summary>Predict · ${safe(t.prediction)}</summary>
+    <label>Your prediction <span>Optional · stays in this tab</span>
+    <textarea data-forecast="${t.id}" rows="2" maxlength="480" placeholder="What do you expect to see, and why?">${safe(forecast.get(t.id)||'')}</textarea></label>
+    <button data-launch-lesson>${safe(t.actionLabel)}</button>
+    <button data-to-quiz>Self-check ↓</button></details>`;
+}
 function tourNavigationMarkup(id='tour-select'){
-  return `<label for="${id}">Guided tour</label><select id="${id}" data-tour-select>${TOURS.map((t,i)=>`<option value="${i}" ${state.lesson===i?'selected':''}>${lessonAnswers[t.id]?'✓ ':''}${safe(t.label)}</option>`).join('')}</select><span>${Object.keys(lessonAnswers).length} of ${TOURS.length} checked</span>`;
+  return `<label for="${id}">Guided tour</label><select id="${id}" data-tour-select>${TOURS.map((t,i)=>`<option value="${i}" ${state.lesson===i?'selected':''}>${lessonAnswers[t.id]?'✓ ':''}${safe(t.label)}</option>`).join('')}</select><span>${Object.keys(lessonAnswers).length} of ${TOURS.length} checked</span>${predictionFor(TOURS[state.lesson])}`;
 }
 function renderNavigation(){
   if(isInterfacePage()||isProcessPage()||state.page==='reference'){learningGuide.update({...state,active:false});pointPrediction.update({active:false,phase:0,variant:state.variant});$('#point-prediction-extra').hidden=true;}
@@ -411,6 +486,9 @@ function renderNavigation(){
   $$('.main-nav [data-page]').forEach(b=>{if(b.dataset.page===(state.page==='learn'?'learn-index':state.page==='people'?'processes':state.page))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('#explorer-page').hidden=state.page==='reference'||isInterfacePage()||isProcessPage();$('#reference-page').hidden=state.page!=='reference';$('#processes-page').hidden=!isProcessPage();$('#interfaces-page').hidden=!isInterfacePage();
   const overview=state.view==='railway',lesson=state.page==='learn';
+  $('#choose-journey').hidden=!overview||lesson;
+  state.trip=readTrip(state,state.trip);
+  renderTrip(state,$('#trip-strip'),$('#trip-copy'),safe);
   $('#explorer-page').classList.toggle('is-overview',overview);
   $('#jump-parts').textContent=overview?'Places':isConnections()?'Components':'Parts';
   $('#jump-quiz').hidden=!lesson;$('#jump-reading').hidden=lesson||overview;
@@ -476,7 +554,7 @@ function renderNavigation(){
   $('#configuration-effect').hidden=!configurationEffect;$('#configuration-effect').textContent=configurationEffect;
   $('#model-key').textContent=modelNote()+(state.exploded>=.5?' Message paths are hidden while parts are separated.':'');
   $('#tour-bar').hidden=state.page!=='learn';
-  $('#tour-bar').innerHTML=tourNavigationMarkup();
+  $('#tour-bar').innerHTML=state.page==='learn'?tourNavigationMarkup():'';
   $('#interface-tour-bar').hidden=!isInterfaceTour();$('#interface-tour-bar').innerHTML=isInterfaceTour()?tourNavigationMarkup('interface-tour-select'):'';
   $('#interface-tour-intro').hidden=!isInterfaceTour();$('#interface-tour-intro').innerHTML=isInterfaceTour()?`<p><strong>${safe(TOURS[state.lesson].title)}</strong> Compare the selected responsibilities and interfaces, then check your understanding.</p><button data-tour-lesson>Tour task & self-check ↓</button>`:'';
   $('#interface-lesson').hidden=!isInterfaceTour();
@@ -505,7 +583,7 @@ function renderDetail(){
   }
   const canLocate=!isConnections()&&Boolean(viewer?.getVisibleComponentIds().includes(targetFor(c.id)));
   const anchor=canLocate&&targetFor(c.id)!==c.id?`<p class="practice-note">Model anchor: ${safe(parts.get(targetFor(c.id))?.label||targetFor(c.id))}. This concept is shown in its equipment context.</p>`:'';
-  $('#component-detail').innerHTML=`<p class="part-kicker">${safe(domainFor(c.id).label)} / ${level}</p><h2 class="part-title">${safe(c.label)}</h2><p class="part-summary">${safe(c.summary)}</p>${drilldown}${anchor}<h3 class="detail-heading">How it works</h3>${c.details.map(p=>`<p class="part-detail">${safe(p)}</p>`).join('')}${c.caveat?`<details class="part-scope"><summary>About this arrangement</summary><p class="part-note">${safe(c.caveat)}</p></details>`:''}${related.length?'<h3 class="detail-heading">Interfaces & connected equipment</h3>':''}<div class="related">${related.map(id=>`<button data-component="${id}">${safe(shortLabels[id]||parts.get(id).label)}</button>`).join('')}</div>${contexts.length?`<h3 class="detail-heading">Inspect at another scale</h3><div class="related">${contexts.map(id=>`<button data-inspect-view="${id}">${safe(VIEWS[id].label)}</button>`).join('')}</div>`:''}${exactLathe?'':readingPicksMarkup(readingPicksFor(c.id),sources,safe)}${sourceChips(detailSources,true)}${detailSources.length?'':'<p class="practice-note">This entry describes the arrangement shown in the model.</p>'}<div class="inspector-links">${canLocate?`<button data-focus="${targetFor(c.id)}">Locate in model</button>`:''}${hasInterfaceContext(c.id)?`<button data-open-interfaces="${getInterfaceContext(c.id,state.view,state.variant).domain}">Control & supervision interfaces →</button>`:''}<button data-reference="${c.id}">Read in the field guide →</button></div>`;
+  $('#component-detail').innerHTML=`<p class="part-kicker">${safe(domainFor(c.id).label)} / ${level}</p><h2 class="part-title">${safe(c.label)}</h2><p class="part-summary">${safe(c.summary)}</p>${drilldown}${anchor}<h3 class="detail-heading">How it works</h3>${c.details.map(p=>`<p class="part-detail">${safe(p)}</p>`).join('')}${fieldNotes(c,safe,ids=>sourceChips(ids,true))}${c.caveat?`<details class="part-scope"><summary>About this arrangement</summary><p class="part-note">${safe(c.caveat)}</p></details>`:''}${related.length?'<h3 class="detail-heading">Interfaces & connected equipment</h3>':''}<div class="related">${related.map(id=>`<button data-component="${id}">${safe(shortLabels[id]||parts.get(id).label)}</button>`).join('')}</div>${contexts.length?`<h3 class="detail-heading">Inspect at another scale</h3><div class="related">${contexts.map(id=>`<button data-inspect-view="${id}">${safe(VIEWS[id].label)}</button>`).join('')}</div>`:''}${exactLathe?'':readingPicksMarkup(readingPicksFor(c.id),sources,safe)}${sourceChips(additionalSources(c,detailSources),true)}${detailSources.length?'':'<p class="practice-note">This entry describes the arrangement shown in the model.</p>'}<div class="inspector-links">${canLocate?`<button data-focus="${targetFor(c.id)}">Locate in model</button>`:''}${hasInterfaceContext(c.id)?`<button data-open-interfaces="${getInterfaceContext(c.id,state.view,state.variant).domain}">Control & supervision interfaces →</button>`:''}<button data-reference="${c.id}">Read in the field guide →</button></div>`;
   const guides=READING_GUIDES.filter(g=>g.domain===state.domain&&(!g.view||g.view===state.view));
   if(guides.length)$('#component-detail').insertAdjacentHTML('beforeend',`<div class="system-reading">${guides.map(g=>`<details class="context-reading"><summary>${safe(g.title)}</summary><p>${safe(g.summary)}</p>${g.sections.map(section=>`<h4>${safe(section.heading)}</h4><p>${safe(section.text)}</p>${sourceChips(section.sources||[],true)}`).join('')}${readingPicksMarkup(g.readingPicks||[],sources,safe)}${sourceChips(g.sources||[],true)}</details>`).join('')}</div>`);
   $('#component-detail').hidden=state.page==='learn';$('#lesson-detail').hidden=state.page!=='learn';
@@ -593,7 +671,7 @@ function updateMotionGuide(){
   if($('#motion-previous'))$('#motion-previous').disabled=fraction<=0;
   if($('#motion-next'))$('#motion-next').disabled=fraction>=1;
   if(isConnections()&&currentTopology())updateTopologyStep(steps[index],`${key}/${index}`);
-  if(electricalStudy(state.view))updateElectricalDiagram($('#connections-view'),state.view,fraction);
+  if(isConnections()&&electricalStudy(state.view)&&$('#connections-view').dataset.view===state.view)updateElectricalDiagram($('#connections-view'),state.view,fraction);
 }
 function renderLearningGuide(fraction=phaseFraction(viewer?.getPhase?.()||0)){
   const observation=isConnections()?currentTopology()?.result:['system','substation','guideway','vehicle','bogie','control','communications','electrification'].includes(state.view)?flowFor().description:null;
@@ -692,7 +770,12 @@ function renderLesson(){
 function showFeedback(correct,choice=quizSelections[TOURS[state.lesson].id]){
   const t=TOURS[state.lesson],out=$('#quiz-feedback');if(!out)return;
   out.hidden=false;out.className=`feedback ${correct?'':'incorrect'}`;
-  out.textContent=choice===undefined?'Select an answer to check it.':`${t.feedback[choice]}${correct?(lessonAttempts[t.id]>1?' Completed with a retry.':' Understanding checked.'):' Try another choice or revisit the model.'}`;
+  out.textContent=choice==null?'Select an answer to check it.':`${t.feedback[choice]}${correct?(lessonAttempts[t.id]>1?' Completed with a retry.':' Understanding checked.'):' Try another choice or revisit the model.'}`;
+  if(choice!=null&&t.transfer){
+    const note=forecast.get(t.id)?.trim();
+    out.insertAdjacentHTML('beforeend',`<div class="transfer">${note?`<strong>Your prediction</strong><p>${safe(note)}</p>`:''}
+      <strong>${correct?'Apply it elsewhere':'Look again'}</strong>${safe(correct?t.transfer:t.prediction)}</div>`);
+  }
 }
 function openReference(id,guide=false){
   if(state.page!=='reference')returnContext={...routeState(state),returnContext};
@@ -712,12 +795,12 @@ function renderReference(){
   const guides=READING_GUIDES.filter(g=>(filter==='all'||g.domain===filter)&&[g.title,g.summary,...g.sections.map(s=>s.text)].join(' ').toLowerCase().includes(q));
   $('#reading-guides').hidden=!guides.length;
   $('#reading-guides').innerHTML=`<h3>Systems in context</h3>${guides.map(g=>`<details id="reading-${g.id}" class="reading-guide"><summary>${safe(g.title)}</summary><div><p class="reading-summary">${safe(g.summary)}</p>${readingPicksMarkup(g.readingPicks||[],sources,safe)}${g.sections.map(s=>`<h4>${safe(s.heading)}</h4><p>${safe(s.text)}</p>${s.sources?sourceChips(s.sources):''}`).join('')}${sourceChips(g.sources)}<button class="open-in-model" ${g.tour?`data-lesson="${TOURS.findIndex(t=>t.id===g.tour)}"`:g.domain==='processes'?`data-process="configuration-change"`:g.domain==='people'?`data-people="all"`:g.component?`data-explore-component="${g.component}"`:`data-domain="${g.domain}"`}>Open the study →</button></div></details>`).join('')}`;
-  const match=c=>(filter==='all'||domainFor(c.id).id===filter)&&[c.label,c.summary,...c.details,...c.sources.map(id=>sources.get(id).title)].join(' ').toLowerCase().includes(q);
+  const match=c=>(filter==='all'||domainFor(c.id).id===filter)&&[c.label,c.summary,c.field?.observe,c.field?.limit,...c.details,...c.sources.map(id=>sources.get(id).title)].join(' ').toLowerCase().includes(q);
   const guideOnly=['processes','people'].includes(filter);$('#reference-count').hidden=guideOnly;$('#reference-results').hidden=guideOnly;
   const found=CONCEPTS.filter(match);$('#reference-count').textContent=`${found.length} concepts`;
   $('#reference-results').innerHTML=DOMAINS.filter(d=>filter==='all'||d.id===filter).map(d=>{
     const items=found.filter(c=>d.parts.includes(c.id));if(!items.length)return '';
-    return `<section class="reference-group"><h3>${d.label}</h3>${items.map(c=>`<details class="reference-card" id="reference-${c.id}"><summary>${safe(c.label)}</summary><div><p><strong>${safe(c.summary)}</strong></p>${c.details.map(p=>`<p>${safe(p)}</p>`).join('')}${c.caveat?`<p class="part-note">${safe(c.caveat)}</p>`:''}${readingPicksMarkup(readingPicksFor(c.id),sources,safe)}${sourceChips(c.sources,true)}<button class="open-in-model" data-explore-component="${c.id}">${processFor(viewFor(c.id),c.id)?'Open the process':interfaceConceptIds.has(c.id)?'Explore control interfaces':representationFor(viewFor(c.id),variantFor(c.id)).kind==='connections'?'Explore the system':'Explore this equipment'} ↗</button></div></details>`).join('')}</section>`;
+    return `<section class="reference-group"><h3>${d.label}</h3>${items.map(c=>`<details class="reference-card" id="reference-${c.id}"><summary>${safe(c.label)}</summary><div><p><strong>${safe(c.summary)}</strong></p>${c.details.map(p=>`<p>${safe(p)}</p>`).join('')}${fieldNotes(c,safe,ids=>sourceChips(ids,true))}${c.caveat?`<p class="part-note">${safe(c.caveat)}</p>`:''}${readingPicksMarkup(readingPicksFor(c.id),sources,safe)}${sourceChips(additionalSources(c),true)}<button class="open-in-model" data-explore-component="${c.id}">${processFor(viewFor(c.id),c.id)?'Open the process':interfaceConceptIds.has(c.id)?'Explore control interfaces':representationFor(viewFor(c.id),variantFor(c.id)).kind==='connections'?'Explore the system':'Explore this equipment'} ↗</button></div></details>`).join('')}</section>`;
   }).join('')||'<p>No components match. Try a shorter term or another system.</p>';
 }
 function openProcess(id,step=''){
@@ -745,6 +828,7 @@ function renderConnections(){
   $('#presentation-switch [data-presentation="connections"]').textContent=electrical?'Electrical principle':rep.kind==='journey'?'Journey & assistance':rep.kind==='dependencies'?'Dependencies':rep.kind==='evidence'?'Evidence & conditions':'Responsibilities & connections';
   $$('#presentation-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.presentation===(show?'connections':'equipment'))));
   $('.workspace-grid').classList.toggle('connections-mode',show);$('#connections-view').hidden=!show;
+  $('#connections-view').dataset.view=show?state.view:'';
   if(show){
     const chosen=VIEWS[state.view].variants?.find(v=>v.id===state.variant);
     const rows=topology?.rows;
@@ -811,7 +895,7 @@ function render(changedView=false){
 }
 function setPage(page){
   if(page==='learn-index'){
-    state.page=page;render();
+    state.trip=null;state.page=page;render();
     $('#learn-index-title').focus({preventScroll:true});$('#learn-index').scrollIntoView({block:'start',behavior:'instant'});return;
   }
   if(page==='interfaces'){openInterfaces();return;}
@@ -883,7 +967,7 @@ function selectComponent(id,{explore=state.page!=='learn',focus=false,primary=fa
   announce(parts.get(id).label);
 }
 function applyLesson(doRender=true){
-  const t=TOURS[state.lesson],a=t.action;
+  const t=TOURS[state.lesson],a=t.action;state.trip=null;
   state.instanceId=null;state.functionalPath=null;state.studyId=null;state.allInstances=false;state.explodeScope='all';state.workspace=null;state.playing=false;
   if(t.id==='point-proof')state.pointPhase=0;
   if(t.id==='turnout-wheels'){state.turnoutPhase=0;state.turnoutDetail=false;}
@@ -919,9 +1003,10 @@ function searchComponents(){
   $('#search-results').hidden=false;
 }
 function openSources(sourceId){
-  $('#dialog-title').textContent=sourceId?'Public reference':'About this atlas';
+  const version=document.querySelector('meta[name="application-version"]')?.content;
+  $('#dialog-title').textContent=sourceId?'Public reference':'About this atlas'+(version?' · v'+version:'');
   const records=sourceId?[sources.get(sourceId)].filter(Boolean):SOURCES;
-  $('#dialog-body').innerHTML=(sourceId?'':ABOUT_HTML+`<p><button id="reset-progress" class="open-in-model">Reset guided-tour progress on this device</button></p><h3>Public references</h3><p><a href="./reading.html">Open the complete reading directory →</a></p>`)+records.map(s=>`<section class="source-record ${sourceId?'highlight':''}"><span class="source-id">${safe(s.publisher)}</span><h3>${safe(s.title)}</h3><p>${safe(s.description)}</p><p><small>${safe(s.scope)}</small></p><a href="${safe(s.url)}" target="_blank" rel="noopener">Read the public source ↗</a></section>`).join('');
+  $('#dialog-body').innerHTML=(sourceId?'':ABOUT_HTML+`<p><button id="reset-progress" class="open-in-model">Reset guided-tour progress on this device</button></p><h3>Public references</h3><p><a href="./reading.html">Open the complete reading directory →</a></p>`)+records.map(s=>`<section class="source-record ${sourceId?'highlight':''}"><span class="source-id">${safe(s.publisher)}</span><h3>${safe(s.title)}</h3><p>${safe(s.description)}</p><p><small>${safe(s.scope)}</small></p>${accessNote(s.id)}<a href="${safe(s.url)}" target="_blank" rel="noopener">Read the public source ↗</a></section>`).join('');
   $('#about-dialog').showModal();$('#dialog-body').scrollTop=0;
 }
 
@@ -1010,7 +1095,15 @@ document.addEventListener('click',event=>{
   rememberCurrentEntry();
   historyMode=b.matches('[data-turnout-chapter],[data-turnout-start],[data-point-chapter],[data-point-start],[data-open-interfaces],[data-return-explore],#interface-context-return,#previous-view,#next-view,[data-process],[data-process-step],[data-role],[data-people],[data-presentation],[data-page],[data-domain],[data-view],[data-workspace],[data-workspace-view],[data-inspect-view],[data-variant],[data-component],[data-explore-component],[data-reference],[data-reading-guide],[data-lesson],[data-experiment],[data-sink],[data-destination],#return-context,#inspect-propulsion,#inspect-control,#lesson-action,#previous-lesson,#next-lesson')?'push':'replace';
   if(b.matches('[data-domain],[data-view],[data-workspace],[data-workspace-view]')){$('.railway-navigation').classList.remove('is-open');$('#navigator-toggle').setAttribute('aria-expanded','false');$('#view-search').value='';searchViews();}
-  if(b.dataset.topic!==undefined){const heading=$('#topic-'+b.dataset.topic);heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
+  if(b.hasAttribute('data-open-trips')){
+    state.playing=false;viewer?.setPlaying(false);
+    $('#journey-dialog').showModal();
+  }
+  else if(b.hasAttribute('data-close-trips'))$('#journey-dialog').close();
+  else if(b.hasAttribute('data-trip-focus'))showTarget('#trip-copy h2');
+  else if(b.dataset.trip)startTrip(b.dataset.trip);
+  else if(b.hasAttribute('data-leave-trip')){historyMode='push';state.trip=null;returnToContext();}
+  else if(b.dataset.topic!==undefined){const heading=$('#topic-'+b.dataset.topic);heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
   else if(['jump-parts','jump-reading','jump-quiz'].includes(b.id)){
     const target=$(b.id==='jump-quiz'?'#lesson-detail .question':b.id==='jump-reading'?'#component-detail':state.view==='railway'?'#study-orientation':isConnections()?'.component-section':'.parts-key');
     if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}
@@ -1073,10 +1166,11 @@ document.addEventListener('click',event=>{
   else if(b.dataset.sink){state.sink=b.dataset.sink;state.scenario=b.dataset.sink==='resistor'?'regen-limited':'nominal';render();}
   else if(b.id==='inspect-propulsion')openTechnologyModel('propulsion');
   else if(b.id==='inspect-control')openTechnologyModel('control');
-  else if(b.id==='lesson-action')applyLesson();
+  else if(b.id==='lesson-action'||b.hasAttribute('data-launch-lesson'))launchLesson();
+  else if(b.hasAttribute('data-to-quiz'))showTarget('#quiz-title');
   else if(b.id==='check-answer'){
     const t=TOURS[state.lesson],checked=$('input[name="quiz-answer"]:checked');
-    if(!checked){showFeedback(false);return;}
+    if(!checked){showFeedback(false,null);return;}
     const choice=Number(checked.value),correct=choice===t.answer;quizSelections[t.id]=choice;lessonAttempts[t.id]=(lessonAttempts[t.id]||0)+1;
     if(correct)lessonAnswers[t.id]=true;saveProgress();showFeedback(correct,choice);$('#quiz-feedback').focus();renderNavigation();
   }else if(b.id==='previous-lesson'){state.lesson=Math.max(0,state.lesson-1);applyLesson();}
@@ -1085,7 +1179,7 @@ document.addEventListener('click',event=>{
   else if(b.id==='reset-scene'){labelLayoutKey='';viewer?.resetCamera();syncControls();}
   else if(b.id==='about-button')openSources();
   else if(b.id==='close-dialog')$('#about-dialog').close();
-  else if(b.id==='reset-progress'){lessonAnswers={};lessonAttempts={};quizSelections={};saveProgress();$('#about-dialog').close();render();announce('Learning progress reset on this device.');}
+  else if(b.id==='reset-progress'){forecast.clear();forecastOpen.clear();lessonAnswers={};lessonAttempts={};quizSelections={};saveProgress();$('#about-dialog').close();render();announce('Learning progress reset on this device.');}
   else if(b.id==='retry-model'){if(viewer)location.reload();else startViewer();}
 });
 function openDestination(id){
@@ -1190,6 +1284,7 @@ window.addEventListener('pagehide',()=>{cancelAnimationFrame(labelFrame);labelFr
 window.addEventListener('pageshow',event=>{if(event.persisted){syncControls();viewer?.resize();if(!labelFrame)labelFrame=requestAnimationFrame(labelLoop);}});
 document.addEventListener('change',e=>{if(e.target.hasAttribute('data-tour-select')){rememberCurrentEntry();historyMode='push';state.lesson=Number(e.target.value);applyLesson();}});
 document.addEventListener('keydown',e=>{const n=e.target.closest?.('[data-topology-component]');if(n&&['Enter',' '].includes(e.key)){e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+for(const cards of $$('.journey-cards'))cards.innerHTML=tripCards(safe);
 const navigationSearch=createNavigationSearch($('#navigator-dialog'),{index:buildNavigationIndex({views:VIEWS,concepts:CONCEPTS,tours:TOURS,processes:PROCESS_VIEWS,domains:DOMAINS,roles:PEOPLE_ROLES,guides:READING_GUIDES}),onNavigate:item=>{
   rememberCurrentEntry();historyMode='push';const origin={...routeState(state),returnContext};
   if(item.kind==='view'||item.kind==='case'){setView(item.id,item.variant);returnContext=origin;render();}else if(item.kind==='component')selectComponent(item.id,{explore:true,primary:true});else if(item.kind==='process')openProcess(item.id);else if(item.kind==='interface')openInterfaces({domain:item.id});else if(item.kind==='role')openPeople(item.id);else if(item.kind==='guide')openReference(item.id,true);else if(item.kind==='tour'){state.lesson=Number(item.id);applyLesson();}
@@ -1198,6 +1293,8 @@ document.addEventListener('keydown',event=>{if((event.key==='/'||event.key.toLow
 
 $('#reference-domain').insertAdjacentHTML('beforeend','<option value="processes">Processes & evidence</option><option value="people">People & automation</option>');
 $('#reference-domain').insertAdjacentHTML('beforeend',DOMAINS.map(d=>`<option value="${d.id}">${d.label}</option>`).join(''));
-readHash();render();startViewer();
+readHash();
+if(state.trip&&history.state?.railway?.trip===state.trip)returnContext=history.state.returnContext||null;
+render();startViewer();
 
 

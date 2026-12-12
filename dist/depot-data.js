@@ -40,8 +40,8 @@ export const DEPOT_CONCEPTS = [
     'In the illustrated yard, the reception road sits between the network connection and the track fan. Follow the highlighted arrival to see that relationship.'
   ],['O13'],['depot-network-boundary','depot-controller','depot-stabling']),
   concept('depot-dispatch','Departure and return to service','Vehicle readiness and the route back to the railway are separate matters.',[
-    'Maintenance release records completed work; fleet management deals with returning a vehicle to operation.',
-    'The departure view connects a prepared train to the network boundary. Vehicle readiness and permission for that movement are checked through separate arrangements.'
+    'In the British mainline example, maintenance delivery records the work performed. Fleet maintenance management considers return to operation, including any restrictions.',
+    'The allocation stage connects the available vehicle with its intended duty. Depot and network control must still account for the route and authority for each movement.'
   ],['D02'],['depot-maintenance-release','depot-network-boundary','depot-controller']),
   concept('depot-yard-points','Yard points and route connections','Switches connect one approach to several depot roads.',[
     'Points are part of the depot’s train-control and track interfaces.',
@@ -69,11 +69,11 @@ export const DEPOT_CONCEPTS = [
   ],['D03'],['depot-bogie-workshop','depot-stores','depot-lifting-jacks']),
   concept('depot-wash-gantry','Moving wash gantry','The washing equipment travels while the train remains stationary.',[
     'Aquafrisch describes moving side gantries as an alternative to a fixed plant through which the train passes.',
-    'Switch between the two arrangements: the moving gantry has a travel track, while the fixed installation keeps its brushes in place.'
+    'Each side gantry carries a spray manifold and a brush on its own travel rail. In the fixed installation the brushes rotate in place as the train passes.'
   ],['O09'],['depot-wash-plant','depot-water-recovery']),
-  concept('depot-wash-pump','Wash supply and dosing skid','Water reaches the spray equipment through a local plant circuit.',[
-    'Washing and water treatment are connected services; recovered water can feed selected washing stages.',
-    'The model separates the supply pump, fresh-water connection and return circuit. Pipe colours identify these different paths.'
+  concept('depot-wash-pump','Wash pump and water supply','Water reaches the spray equipment through a local plant circuit.',[
+    'Recovered water can supply selected wash stages when its quality is suitable. Any chemical dosing needs a separate metering arrangement.',
+    'Follow the blue water circuit from treatment to the pump. The independent make-up connection supplies fresh water, and a red branch marks the residual discharge.'
   ],['O09','O10'],['depot-water-recovery','depot-drainage','depot-facility-power']),
   concept('depot-facility-power','Depot electrical distribution','Buildings and workshop equipment need electrical services.',[
     'The IRSE depot example includes transformers, generators, switchboards and power monitoring.',
@@ -100,16 +100,16 @@ export const DEPOT_CONCEPTS = [
     'Marked walkways connect the reception point, stores and work area. Access to the work zone remains a separate controlled boundary.'
   ],['D01','O11'],['depot-personnel-protection','depot-maintenance-road','depot-stabling']),
   concept('depot-work-planning','Maintenance planning and work records','Work connects vehicle condition, resources and the required task.',[
-    'Maintenance management and development organize the work and its documentation; delivery performs the technical task.',
+    'In the British mainline example, maintenance management coordinates the functions, development manages maintenance documentation and delivery carries out the work. Fleet maintenance management coordinates removal for maintenance and return to operation.',
     'A work package connects the vehicle, required task, workshop location, staff, tools and replacement parts. Records retain what was found and completed.'
   ],['D02'],['depot-controller','depot-stores','depot-maintenance-release','depot-bogie-workshop']),
   concept('depot-maintenance-release','Maintenance release and fleet availability','Completed work needs a recorded handover before operational allocation.',[
     'In Great Britain’s mainline example, maintenance delivery provides release-to-service documentation. Fleet maintenance management handles return to operation. Metro operators may allocate these functions differently.',
-    'Completed work and its checks support the maintenance release. Fleet allocation connects the vehicle with a service requirement, while signalling governs its later movement.'
+    'Completed work and its checks support the maintenance release. Fleet allocation connects the vehicle with a service requirement. Any later movement depends on the applicable control arrangements and authority.'
   ],['D02'],['depot-work-planning','depot-dispatch','operations-traffic-supervision']),
   concept('depot-work-handover','Yard allocation and work handover','A vehicle location, work status and protected work road describe different things.',[
     'Depot coordination connects the vehicle identity and location with the destination, required work and people involved. Public yard-management examples also distinguish track occupancy, staff registration and documented handovers.',
-    'Choose Work handover to see the vehicle on a different road, a separate work boundary and the coordination link. The points change with the chosen destination; the train remains stationary beside the work record.',
+    'A road allocation can name a destination before a vehicle arrives. Compare the assigned road with the recorded location when identifying the work subject.',
     'A work handover identifies the vehicle, assigned location, required tasks and continuing responsibilities. Movement protection and energy isolation need their own confirmed conditions.'
   ],['D09','O11'],['depot-controller','depot-yard-points','depot-personnel-protection','depot-work-planning']),
   concept('depot-condition-monitoring','Condition measurement and inspection','Measurements help identify maintenance needs.',[
@@ -175,11 +175,18 @@ export const DEPOT_CONCEPT_UPDATES = [
     details:[
       'An underfloor lathe can restore the running profile while the wheelset remains mounted. Rollers turn the wheels and a tool cuts away material. A profile measurement checks the resulting shape.',
       'BLS describes both installed and individual wheelset work. Compare the underfloor arrangement with the separate wheelset on supports. The U2000-400 view shows a machine exterior, while the separate U2000-150 reference illustrates the wider family.',
-      'A wheel can meet a dimensional target and still need other examinations. Select wheelset inspection to see why an ultrasonic test answers a different question.'
+      'A wheel can meet a dimensional target and still need other examinations. Select Non-destructive inspection to compare the separate question of material condition.'
     ],sources:['O08','N-U2000','N-BLS-UFL','D10'],related:['depot-wheelset','depot-wheelset-inspection','bogie','running-rail','depot-material-handling']},
   {id:'depot-stores',label:'Spares store and materials',details:['The store holds components and supplies for planned or corrective work.','Racks, a receiving pallet and a transfer aisle connect the store with the workshop. Work information appears separately at the planning desk.'],related:['depot-work-planning','depot-material-handling','depot-bogie-workshop']},
   {id:'depot-personnel-protection',details:['A published protection arrangement links personnel registration, local panels, movement indications and protective devices. Equipment can have additional interlocks.','The physical work boundary and its reported state are separate parts of the protection arrangement. Access depends on the required protections being established.'],sources:['O11'],related:['depot-shunt-signal','depot-controller','depot-energy-isolation','depot-staff-access']},
-  {id:'depot-wash-plant',related:['depot-wash-gantry','depot-wash-pump','depot-water-recovery']},
+  {id:'depot-energy-isolation',details:[
+    'An interlocking can link a roof-access gate to an electrical isolation condition. The scope depends on the facility, the vehicle and the energy sources involved.',
+    'The Work protection study separates movement protection, control of hazardous energy and permission to access the work area. A remote indication alone cannot establish that the area is safe.'
+  ]},
+  {id:'depot-wash-plant',details:[
+    'In the drive-through example a car passes the fixed spray arch and two pairs of rotating brushes. In the mobile arrangement two side gantries travel alongside a stationary car.',
+    'The water circuit shows collection and treatment separately. Actual stages such as rinsing, the surfaces reached and the required water quality depend on the wash plant and fleet.'
+  ],related:['depot-wash-gantry','depot-wash-pump','depot-water-recovery']},
   {id:'depot-water-recovery',related:['depot-wash-plant','depot-wash-pump','depot-drainage']},
 ];
 
@@ -199,8 +206,8 @@ export const DEPOT_VIEWS = {
       [.56,'Above the pit','The near end is inside while the rear crosses the threshold. The work floor sits below the rails.'],
       [1,'In the shed','The train is stationary. Compare the running rails, side platform and lowered pit in the Inside view.']
     ])),
-    variant('handover','Work handover','Allocate a road and hand over the work','A different vehicle occupies the work road, the selected points change, and a coordination link joins the work record to depot control. The work boundary is a separate physical element.',['Vehicle location','Destination','Work boundary','Handover'],['D09','O11'],'depot-work-handover'),
-    variant('dispatch','Departure','From stabling back to the railway','The departure train is shown on a different road, with the path traced toward the boundary. Maintenance release and movement permission remain separate.',['Stabling','Allocation','Departure','Boundary'],['O13','D02'],'depot-dispatch'),
+    variant('handover','Work handover','Identify the vehicle and the work','Follow the work record from the reported condition to the vehicle and location assigned for maintenance. A work boundary requires its own arrangements.',['Vehicle location','Destination','Work boundary','Handover'],['D09','O11'],'depot-work-handover'),
+    variant('dispatch','Departure','From stabling back to the railway','Compare the vehicle’s intended duty with the conditions for return to operation. Allocation alone cannot authorize a departure.',['Stabling','Allocation','Departure','Boundary'],['O13','D02'],'depot-dispatch'),
   ]),
   'depot-condition':view('Inspection & diagnosis','Find the work before choosing the repair','depot-condition-monitoring','Activity','Measurements and diagnostic information inform the maintenance decision. Compare observation during movement with examination at a standstill.',[
     variant('roll-by','Roll-by inspection','Fixed sensors observe a passing vehicle','The portal remains fixed while the train passes; its measurement plane appears only during the passage. The data link leads to review rather than an automatic release.',['Vehicle identity','Measurement','Condition history','Work decision'],['D04'],'depot-condition-monitoring',motion('Illustrated passage through fixed sensors',[
@@ -245,7 +252,7 @@ export const DEPOT_VIEWS = {
     variant('lathe','Installed wheelset','Underfloor wheel reprofiling','The train remains above the machine while its wheelset is supported at the machining position.',['Vehicle','Wheelset','Rollers and tool','Measurement'],['O08'],'depot-wheel-lathe'),
     variant('u2000','U2000-400 close-up','What holds, turns and measures a wheelset?','The reference-led exterior is based on Hegenscheidt’s catalogue. Turn the supported wheelset and then compare the separate measuring head. The section is not a BLS site replica.',['Fixed bed','Wheelset','Drive rollers','Measuring head'],['N-U2000','N-BLS-UFL'],'depot-wheel-lathe'),
     variant('wheelset','Removed wheelset','Work on a separate axle-and-wheel assembly','The vehicle is absent. A wheelset is supported beside its inspection fixture and handling route.',['Removed assembly','Support','Measurement','Storage'],['O08','D03'],'depot-wheelset'),
-    variant('cartridge','Inboard bearing cartridge','See what remains inboard of the wheel','An Ottawa Citadis Spirit example: a splined axle connects two wheel hubs. Each cartridge sits inboard and contains two bearing rows. The rows are shown as envelopes.',['Outboard wheel','Hub','Inboard cartridge','Splined axle'],['MD11'],'depot-wheelset',motion('Wheel, hub and stationary outer rings',[
+    variant('cartridge','Inboard bearing cartridge','See what remains inboard of the wheel','An Ottawa Citadis Spirit example: a splined axle connects two wheel hubs. Each cartridge sits inboard and contains two bearing rows. The rows are shown as envelopes.',['Outboard wheel','Hub','Inboard cartridge','Splined axle'],['MD11','MD01'],'depot-wheelset',motion('Wheel, hub and stationary outer rings',[
       [0,'Axle at rest','The red-bronze bands locate the two roller envelopes within each cartridge.'],[.25,'Quarter turn','The wheels, hubs and axle rotate. The cartridge outer rings remain fixed.'],[.5,'Half turn','The mirrored bearing arrangement stays inboard of the wheels.'],[1,'One turn','The rotating assembly returns to its starting orientation.']
     ])),
     variant('ndt','Non-destructive inspection','Inspect material condition as well as dimensions','A supported wheelset, axial probe and recording connection show an inspection arrangement. The fixture keeps the probe aligned while the wheelset turns.',['Wheelset identity','Probe fixture','Inspection evidence','Record'],['D10'],'depot-wheelset-inspection',motion('Wheelset and fixed inspection fixture',[
@@ -254,8 +261,8 @@ export const DEPOT_VIEWS = {
     variant('bogie','Bogie workshop','Exchange and repair the running-gear assembly','Bogie work stands, a spare assembly and a transfer trolley occupy the shop. Follow the link back to the vehicle exchange road.',['Bogie','Work stand','Components','Exchange road'],['D03','O07'],'depot-bogie-workshop'),
   ]),
   'depot-wash':view('Wash plant','Change what moves through the wash','depot-wash-plant','Assembly','Use Play sequence to compare what moves. Water circuit traces the separate supply, collection and treatment paths.',[
-    variant('wash','Drive-through','Fixed brushes; moving train','The wash plant stays in one place and the train moves through it. Compare this with travelling gantries around a stationary train.',['Supply','Fixed brushes','Moving train','Drain'],['O09'],'depot-wash-plant'),
-    variant('mobile','Travelling gantry','Stationary train; moving equipment','The two side gantries move along their own rails beside the stationary train. Each carries a brush and spray nozzles.',['Stationary train','Travel rails','Side gantries','Water supply'],['D13'],'depot-wash-gantry'),
+    variant('wash','Drive-through','A train passes through fixed brushes','The wash plant stays in one place and the train moves through it. Compare this with travelling gantries around a stationary train.',['Supply','Fixed brushes','Moving train','Drain'],['O09'],'depot-wash-plant'),
+    variant('mobile','Travelling gantry','Side gantries travel along a stationary train','The two side gantries move along their own rails beside the stationary train. Each carries a brush and spray nozzles.',['Stationary train','Travel rails','Side gantries','Water supply'],['D13'],'depot-wash-gantry'),
     variant('recovery','Water circuit','Follow collection, treatment and reuse','The model opens the process tanks and shows separate recovered, make-up and residual-water paths.',['Collection','Treatment','Reuse','Residual discharge'],['O09','O10'],'depot-water-recovery'),
   ]),
   'depot-utilities':view('Facility services','Keep the workshop supplied','depot-facility-power','Subsystem','Utility examples are schematic; actual services depend on the fleet and work.',[
@@ -264,7 +271,7 @@ export const DEPOT_VIEWS = {
   ]),
   'depot-support':view('Stores & work planning','Connect materials, work and fleet availability','depot-stores','Interface','Follow parts from the store and information from the planning desk. Work completion, fleet allocation and permission to move are separate decisions.',[
     variant('materials','Materials','Move parts between store and workshop','Racks, a receiving pallet, a transfer aisle and a component workbench show the material path.',['Receipt','Store','Transfer','Workshop'],['O05','D03'],'depot-stores'),
-    variant('planning','Work & release','Follow the information behind a completed task','Separate work-planning and release positions distinguish the task record from operational allocation.',['Work package','Resources','Completed work','Release record'],['D02'],'depot-work-planning'),
+    variant('planning','Work & release','Follow the information behind a completed task','Compare the planned task with the record of work delivered, then follow the evidence through the vehicle-level decision and allocation.',['Work package','Resources','Completed work','Release record'],['D02'],'depot-work-planning'),
   ]),
 };
 

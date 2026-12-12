@@ -54,14 +54,33 @@ export function systemDiagram(state,definition={}) {
   const description=chosen?.description||definition.note||'';
   if(view==='electrification') {
     const p=electrificationProfile(state.electrification),ac=p.supply==='AC',overhead=p.id.startsWith('overhead'),fourth=p.id==='fourth-rail-dc';
-    return diagram(p.label+': supply, conversion and return',p.description+' '+p.example+' The arrows show connections. The motor choice is independent of the supply.',[
+    // Branch the line-side return at the transformer primary, before the
+    // isolated winding feeds the line converter. All four cases share a DC link.
+    return diagram(p.label+' · supply, conversion and return',p.description+' '+p.example+' Arrows trace the motoring example, including the supply return. '+(ac?'AC current reverses periodically. ':'')+'The motor choice is independent of the supply.',[
       node('source',ac?'AC supply transformer':'Transformer and rectifier','supply-conversion','Wayside supply',ac?'Feeds the AC contact system':'Feeds the DC contact system'),
+      node('terminal',ac?'AC return terminal':'DC negative bus','supply-return-terminal','Wayside supply',ac?'Connected to the traction winding':'Connected to rectifier negative'),
       node('contact',overhead?'Contact wire':'Supply conductor rail',overhead?'overhead-contact-wire':'positive-rail','Collection and return','Supply-side contact'),
-      node('collector',overhead?'Pantograph':'Supply collector shoe',overhead?'pantograph':'collector-positive-shoe','Vehicle',p.collection),
-      node('conversion',ac?'Onboard transformer and line converter':'Onboard DC link',ac?'onboard-transformer':'dc-link','Vehicle',ac?'Isolated transformer secondary feeds line conversion':'DC supply interface'),
+      node('collector',overhead?'Pantograph':'Supply collector shoe',overhead?'pantograph':'collector-positive-shoe','Vehicle',overhead?'Contact strip on the wire':'Sliding contact with the supply rail'),
+      ...(ac?[
+        node('transformer','Onboard transformer','onboard-transformer','Vehicle','Two winding circuits linked by flux'),
+        node('converter','Line converter','line-converter','Vehicle','Converts secondary AC to DC')
+      ]:[]),
+      node('link','DC link','dc-link','Vehicle','DC supply to the motor inverter'),
       node('traction','Motor inverter and load','traction-inverter','Vehicle','LIM or rotary drive selected separately'),
       node('return',fourth?'Return shoe and separate rail':'Wheelset and running-rail return',fourth?'collector-return-shoe':'running-rail-return','Collection and return',p.returnPath),
-    ],[edge('source','contact','Supply-side connection'),edge('contact','collector','Sliding electrical contact'),edge('collector','conversion','Onboard supply input'),edge('conversion','traction','DC-link energy feeds the motor inverter'),edge('conversion','return',ac?'Transformer primary return; secondary circuit remains separate':'Normal traction-return path'),edge('return','source','Return to the supply boundary')],{kind:'electrical',sources:p.sources});
+    ],[
+      edge('source','contact','Supply-side connection'),
+      edge('contact','collector','Sliding electrical contact'),
+      ...(ac?[
+        edge('collector','transformer','Primary supply from the pantograph'),
+        edge('transformer','converter','The isolated secondary supplies the line converter'),
+        edge('converter','link','Converted DC feeds the link')
+      ]:[edge('collector','link','Onboard DC input, with switching and filtering omitted')]),
+      edge('link','traction','DC-link energy feeds the motor inverter'),
+      edge(ac?'transformer':'link','return',ac?'Transformer primary return; secondary circuit remains separate':'Normal traction return on the DC supply side'),
+      edge('return','terminal','Return to the substation terminal'),
+      edge('terminal','source',ac?'Return connection at the traction winding':'Return connection to the negative side of the rectifier')
+    ],{kind:'electrical',sources:p.sources});
   }
   if(view==='control')return diagram('Protect, drive and supervise',
     'These are distinct responsibilities. Function allocation, hosting and interface details vary. Propulsion type does not select the train-control architecture.',controlNodes(),[

@@ -113,7 +113,7 @@ export function buildOperationsView(id, api) {
     for(const z of [-.58,.58]) for(const [a,b] of spans) {
       const length=b-a,cx=(a+b)/2;
       if(length<=0)continue;
-      box(rails,[length,.075,.14],M.steel,[cx,.15,z]);box(rails,[length,.09,.045],M.core,[cx,.23,z]);box(rails,[length,.045,.09],M.aluminum,[cx,.295,z]);
+      box(rails,[length,.075,.14],M.steel,[cx,.15,z]);box(rails,[length,.09,.045],M.core,[cx,.23,z]);box(rails,[length,.045,.09],M.aluminum,[cx,.2725,z]).name='depot-rail-head';
     }
     for(let x=-length/2+.3;x<length/2;x+=.72)if(!sleeperGap||x<sleeperGap[0]||x>sleeperGap[1])box(g,[.15,.12,1.8],P.floor,[x,.06,0]);
     return g;
@@ -142,6 +142,7 @@ export function buildOperationsView(id, api) {
       for(const dx of [-.63,.63]){
         const axle=group(bogie,'depot-mounted-axle',[dx,-.05,0]);
         axle.userData.vehicleAxleX=(x+dx)*scale;
+        axle.userData.rollingRadius=.3*scale;
         cylinder(axle,.055,1.3,M.steel,[0,0,0],[Math.PI/2,0,0],10);
         for(const z of [-.58,.58]){
           const wheel=cylinder(axle,.3,.13,M.steel,[0,0,z],[Math.PI/2,0,0],14);
@@ -160,8 +161,8 @@ export function buildOperationsView(id, api) {
   }
   function moveVehicle(g,x,origin){
     g.position.x=x;
-    const angle=-(x-origin)/(.3*g.scale.y);
-    g.traverse(node=>{if(node.name==='depot-mounted-axle')node.rotation.z=angle;});
+    // A two-car set moves as one group while each child car scales its wheels.
+    g.traverse(node=>{if(node.name==='depot-mounted-axle')node.rotation.z=-(x-origin)/node.userData.rollingRadius;});
     g.userData.rollingDisplacement=x-origin;
   }
   function shed(parent,component,at,width,depth,height=4.8,{floor=true}={}) {
@@ -226,7 +227,7 @@ export function buildOperationsView(id, api) {
   // overview refer to the same concepts, rather than invented screen-only nodes.
   function railBranch(parent, points, component='depot-yard-points') {
     const g=part(parent,component);
-    for(const offset of [-.58,.58])pipe(g,points.map(([x,y,z])=>[x,y+.29,z+offset]),M.steel,.05);
+    for(const offset of [-.58,.58])pipe(g,points.map(([x,y,z])=>[x,y+.245,z+offset]),M.steel,.05);
     const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(...v)));
     const count=Math.ceil(curve.getLength()/.75);
     for(let i=0;i<=count;i++) {
@@ -346,7 +347,9 @@ export function buildOperationsView(id, api) {
     for(const z of [-.58,.58]) {
       box(p,[1.65,.6,.62],P.blue,[0,-.45,z]);
       for(const x of [-.28,.28]){
-        const rotor=group(p,'lathe-drive-rotor',[x,.17,z]);
+        const wheelR=.3*train.scale.y;
+        const contactY=.295+wheelR-Math.sqrt((.21+wheelR)**2-x*x);
+        const rotor=group(p,'lathe-drive-rotor',[x,contactY,z]);
         const roller=cylinder(rotor,.21,.28,M.steel,[0,0,0],[Math.PI/2,0,0],14);roller.name='lathe-drive-roller';
         box(rotor,[.15,.018,.014],P.yellow,[.065,0,z>0?.15:-.15]);rollers.push(rotor);
       }
@@ -764,7 +767,7 @@ export function buildOperationsView(id, api) {
         box(structure,[1.32,.05,.09],F.seam,[x-.30,3.48,z]);
       }
       const train=group(v,'fit-two-car-vehicle',[-7,0,tracks[0]]);
-      for(const x of [-2.86,2.86])vehicle(train,[x,.0975,0],.51);
+      for(const x of [-2.86,2.86])vehicle(train,[x,.075,0],.51);
       box(train,[.30,.88,.91],P.dark,[0,.95,0]);
       const dimension=group(hall,'fit-end-witnesses');
       for(const x of [near,innerFar]){
@@ -925,7 +928,7 @@ export function buildOperationsView(id, api) {
     for(const x of [-7,-3,1,5])box(bogies,[2.5,.03,.07],M.yellow,[x,.22,4.6]);
   }
   if(id==='depot-wash') {
-    foundation(root,[23,.2,14]);track(root,22,[0,.12,0]);
+    foundation(root,[30,.2,14]);track(root,29,[0,.12,0]);
     const wash=part(root,'depot-wash-plant');
     const drive=alt('wash'),mobile=alt('mobile'),recoveryView=alt('recovery');
     function brushUnit(parent,x,z,height=2.8) {
@@ -939,10 +942,11 @@ export function buildOperationsView(id, api) {
       box(fixed,[.18,.18,3.3],P.blue,[x,3.6,0]);
     }
     const fixedBrushes=[];for(const x of [-2.7,2.7])for(const z of [-1.3,1.3])fixedBrushes.push(brushUnit(fixed,x,z));
-    const movingTrain=vehicle(drive,[-1.4,.12,0],.86);movingTrain.name='drive-through-moving-train';
+    const entry=-9.25,exit=8.1;
+    const movingTrain=vehicle(drive,[entry,.12,0],.86);movingTrain.name='drive-through-moving-train';
     const still=vehicle(mobile,[0,.12,0],.86);still.name='gantry-stationary-train';
     const gantry=part(mobile,'depot-wash-gantry');gantry.name='travelling-wash-gantry';
-    const gantryWheels=[], mobileBrushes=[];
+    const gantryWheels=[], mobileBrushes=[], washRails=part(mobile,'depot-wash-plant');
     for(const z of [-1.85,1.85]) {
       const face=Math.sign(z), side=group(gantry,'wash-side-gantry',[0,0,z]);
       box(side,[1.1,.20,.44],F.seam,[0,.57,0]).name='wash-carriage-frame';
@@ -961,35 +965,39 @@ export function buildOperationsView(id, api) {
         cylinder(wheel,.14,.1,M.steel,[0,0,0],[Math.PI/2,0,0],14);
         box(wheel,[.20,.018,.012],M.copper,[0,0,face*.06]);gantryWheels.push(wheel);
       }
-      box(mobile,[14,.09,.075],M.steel,[0,.17,z]).name='wash-equipment-running-rail';
+      box(washRails,[14,.09,.075],M.steel,[0,.17,z]).name='wash-equipment-running-rail';
     }
     const fixedCopy=part(recoveryView,'depot-wash-plant');
     for(const z of [-1.55,1.55])box(fixedCopy,[.14,3.4,.14],P.blue,[-3,1.7,z]);
     box(fixedCopy,[.15,.15,3.3],P.blue,[-3,3.4,0]);vehicle(recoveryView,[-1.4,.12,0],.86);
-    const spray=part(wash,'depot-wash-pump');
-    pipe(spray,[[-4.2,.35,-2],[-4.2,3.4,-2],[-4.2,3.4,2],[-4.2,.35,2]],P.water,.075);
-    for(const z of [-1.25,0,1.25])cylinder(spray,.065,.15,M.steel,[-4.2,3.2,z],null,8);
+    const spray=part(wash,'depot-wash-pump');spray.name='fixed-wash-portal';
+    tube(spray,[[-4.2,.65,-2],[-4.2,3.4,-2],[-4.2,3.4,2],[-4.2,.2,2]],.075,P.water,{segments:24,straight:true});
+    for(const z of [-1,0,1])cylinder(spray,.065,.15,M.steel,[-4.2,3.27,z],null,8);
     const pump=part(root,'depot-wash-pump',[6,.2,-3.8]);box(pump,[2.8,.15,1.5],M.core,[0,.1,0]);
     for(const x of [-.75,.65]){cylinder(pump,.24,.55,P.blue,[x,.5,0],[0,0,Math.PI/2],14);box(pump,[.5,.16,.6],M.steel,[x,.23,0]);}
     plantCabinet(pump,'depot-wash-pump',[1.1,.2,.5],[.55,1.1,.45]);
     const tanks=[];for(const x of [-2,0,2])tanks.push(waterTank(root,[x+5,.2,4.4]));
     const drain=part(root,'depot-drainage',[0,.12,2.65]);box(drain,[15,.17,.7],P.dark);
     for(let x=-7.2;x<7.3;x+=.35)box(drain,[.055,.035,.63],M.steel,[x,.1,0]);
-    pipe(root,[[-4.2,.35,2],[0,.35,2.65],[3,.35,4.4],[3,1.4,4.4]],P.water,.08);
-    pipe(root,[[7,1.4,4.4],[9,1.4,4.4],[9,.35,-3.8],[6,.35,-3.8]],P.water,.075);
-    pipe(root,[[6,.65,-3.8],[-4.2,.65,-3.8],[-4.2,.65,-2]],P.water,.07);
+    // Runoff starts at the collection channel. The recovered-water main
+    // crosses below track, clear of the vehicle and both gantry carriages.
+    const reuse=[[7,1.4,4.4],[9,1.4,4.4],[9,-.1,4.4],[9,-.1,-3.8],[9,.65,-3.8],[6,.65,-3.8]];
+    pipe(root,[[0,.19,2.65],[3,.22,4.4],[3,1.4,4.4]],P.water,.08);
+    tube(root,reuse,.075,P.water,{segments:40,straight:true}).m.name='wash-reuse-main';
+    tube(spray,[[6,.65,-3.8],[-4.2,.65,-3.8],[-4.2,.65,-2]],.07,P.water,{segments:16,straight:true});
     const fresh=part(root,'depot-wash-pump',[9,.2,-5.7]);box(fresh,[1.1,.08,1.1],P.floor);pipe(fresh,[[0,0,0],[0,1.1,0],[-3,1.1,1.9]],M.steel,.055);
     const residual=part(root,'depot-drainage',[7,.25,4.4]);pipe(residual,[[0,.3,0],[3,.3,0],[3,-.25,1.9]],P.red,.06);
     animations.push(state=>{
       const phase=studyPhase(state),travel=(1-Math.cos(phase*Math.PI*2))/2;
-      moveVehicle(movingTrain,-3.4+travel*4,-3.4);
+      spray.visible=chosen(state)!=='mobile';
+      moveVehicle(movingTrain,entry+(exit-entry)*(1-Math.cos(Math.PI*phase))/2,entry);
       gantry.position.x=-4.5+travel*9;
       for(const wheel of gantryWheels)wheel.rotation.z=-travel*9/.14;
       for(const brush of [...fixedBrushes,...mobileBrushes])brush.rotation.y=phase*Math.PI*8;
       for(const {lid}of tanks)lid.visible=chosen(state)!=='recovery';
     });
-    path(root,[[3,1.5,4.4],[5,2.6,4.4],[7,1.5,4.4],[9,.6,-3.8],[6,.6,-3.8]],C.negative,['recovery']);
-    path(root,[[-4.2,3,-1.7],[-4.2,.6,1.8],[0,.6,2.65],[3,.6,4.4]],C.negative,['wash','recovery']);
+    path(root,[[3,1.5,4.4],[5,2.6,4.4],...reuse],C.negative,['recovery']);
+    path(root,[[-4.2,3.2,1],[-4.2,.3,2.65],[0,.3,2.65],[3,.6,4.4]],C.negative,['wash','recovery']);
   }
   if(id==='depot-utilities') {
     foundation(root,[21,.2,14]);

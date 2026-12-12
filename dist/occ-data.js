@@ -82,7 +82,7 @@ export const OCC_SOURCES = [
     "publisher": "Metrolinx",
     "title": "LRT Design Criteria Manual — C2.2.14 SCADA",
     "url": "https://assets.metrolinx.com/image/upload/Documents/Engineering/LRT_Design_Criteria_Manual_DCM_LRT-001_REV01.pdf",
-    "description": "C2.2.14 includes communications equipment at stations, maintenance facilities and OCC within SCADA monitoring, alongside remote electronic equipment and facility control interfaces.",
+    "description": "Section C2.2.14 on page C2-18 includes communications equipment at stations, maintenance facilities and OCC within SCADA monitoring, alongside remote electronic equipment and facility control interfaces.",
     "scope": "Published 2016 LRT criteria, used as an example of communications SCADA scope."
   },
   {
@@ -143,7 +143,7 @@ export const OCC_CONCEPTS = [
     "details": [
       "The room view compares local monitor banks with the higher shared display. The separate Equipment layout shows example consoles, voice terminals, cable routes and supporting hardware.",
       "At SkyTrain Control in Burnaby, TransLink describes separate work for train control, power and communications. A passenger can reach a person even on an automated train. Follow the help point to see where the call starts.",
-      "People & processes explains incident coordination and duty handover. The room view shows the equipment those activities depend on."
+      "Open Processes to follow incident coordination or duty handover. The room view shows equipment supporting those activities."
     ],
     "sources": [
       "OC01",
@@ -713,7 +713,7 @@ export const OCC_CONCEPTS = [
     "summary": "A display organizes reported conditions and associated context.",
     "details": [
       "HSE’s alarm guidance distinguishes useful warning from nuisance and standing alarms.",
-      "The console’s second monitor is a presentation surface. Any operational assessment, acknowledgement or coordination belongs to the separate People & processes study.",
+      "The console’s second monitor is a presentation surface. Open Incident coordination under Processes to examine how teams relate reports to evidence and continuing actions.",
       "A status change is not automatically an alarm, and an acknowledgement does not establish repair."
     ],
     "sources": [
@@ -793,7 +793,7 @@ export const OCC_CONCEPTS = [
     "summary": "Responsible teams bring reports, evidence and continuing actions together.",
     "details": [
       "Staff combine reports from railway systems and people in the field to understand an incident. Different teams may need to act at the same time.",
-      "People & processes follows the recipients, responsibilities and continuing updates. The control-room console provides the equipment context for that work."
+      "The Incident coordination study follows the recipients, responsibilities and continuing updates. The control-room console provides the equipment context for that work."
     ],
     "sources": [
       "OC05",
@@ -812,7 +812,7 @@ export const OCC_CONCEPTS = [
     "summary": "A change of duty needs an exchange of relevant information.",
     "details": [
       "The outgoing and incoming staff prepare relevant information, exchange it in both directions and check their understanding. Open issues and continuing actions need to carry across the change of duty.",
-      "People & processes follows that exchange and connects it to the console, event history and other information used by the staff."
+      "The Duty handover study connects that exchange to the console, event history and other information used by the staff."
     ],
     "sources": [
       "OC04"
@@ -829,9 +829,9 @@ export const OCC_CONCEPTS = [
     "label": "Acknowledgement state",
     "summary": "Attention to a presented event is distinct from its underlying condition.",
     "details": [
-      "The People & processes study separates a report, attention and continuing coordination.",
+      "The Incident coordination study separates a report, attention and continuing coordination.",
       "Acknowledgement does not clear the physical condition or establish that repair or verification has occurred.",
-      "The display records acknowledgement separately from the alarm condition, so staff can see both attention and continuing status."
+      "An alarm system can record acknowledgement separately from the source condition. A display can then show both the attention given and the continuing status."
     ],
     "sources": [
       "OC03",
@@ -1093,7 +1093,7 @@ export const OCC_VIEW_DATA = {
   },
   "occ-incident": {
     "label": "Incident coordination",
-    "title": "Open People & processes",
+    "title": "Open Processes",
     "component": "occ-console",
     "level": "Context",
     "note": "Inspect the workplace equipment here. Interfaces follows the information it exchanges; People & processes follows the work that uses it.",

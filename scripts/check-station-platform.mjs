@@ -356,4 +356,134 @@ check('JM axial assembly separates rotation, stationary support and through-flow
  set('jm-axial-fan','long-case',3.2,{cutaway:false,signals:false});assert(!visible(flow));assert(!visible(cover));
  set('jm-axial-fan','long-case',5);assert(visible(cover));assert(!visible(flow));
 });
+check('Signed transmission travel agrees with each leaf and rollers stay on their guides through 101 poses',()=>{
+  for(const platformEdge of ['half-height','full-height']){
+    const r=set('platform-interface','platform-doors',0,{platformEdge});
+    const rack=names(r,'half-height-leaf-rack'),gear=names(r,'half-height-door-pinion');
+    const leaves=names(r,'platform-sliding-leaf'),rollers=names(r,'door-hanger-roller');
+    const starts=new Map([...rack,...leaves,...rollers].map(n=>[n,world(n).x]));
+    const guides=names(r,'door-fixed-hanger-track').map(bounds);
+    assert.equal(leaves.length,4);
+    if(platformEdge==='half-height'){assert.equal(gear.length,4);assert.equal(rack.length,4);}
+    else{assert.equal(guides.length,2);assert.equal(rollers.length,8);}
+    for(let i=0;i<=100;i++){
+      set('platform-interface','platform-doors',i/20,{platformEdge});
+      for(const [j,n] of rack.entries()){
+        const dx=world(n).x-starts.get(n);
+        close(dx,gear[j].rotation.z*.085,'Pinion pitch travel');
+        close(dx,world(leaves[j]).x-starts.get(leaves[j]),'Rack follows its own leaf');
+      }
+      for(const roller of rollers){
+        const at=world(roller);
+        close(at.x-starts.get(roller),-roller.rotation.z*.045,'Roll without slip');
+        const guide=guides.find(b=>at.x-.045>=b.min.x&&at.x+.045<=b.max.x&&at.z>=b.min.z&&at.z<=b.max.z);
+        assert(guide,'Hanger ran off the stationary rail');
+        close(at.y-.045,guide.max.y,'Roller tangent height');
+      }
+      for(const leaf of leaves)assert(bounds(leaf).max.z<D.facade-.06,'Leaf intersects a fixed post');
+      for(const leaf of r.parts.get('doors'))if(leaf.position.z>0)assert(bounds(leaf).max.z<D.trainHalfWidth-.045,'Train door slides through car side');
+    }
+  }
+});
+check('No false closed or locked indication close to a motion threshold',()=>{
+  for(const fraction of [.2001,.7599]){
+    const r=set('platform-interface','platform-doors',fraction*5,{platformEdge:'full-height'});
+    const pose=r.root.userData.platformState.doors;
+    assert(pose.opening>0&&!pose.closed&&!light(r,'door-closed-indication'));
+  }
+  const r=set('platform-interface','platform-doors',.93999*5,{platformEdge:'full-height'});
+  const pose=r.root.userData.platformState.doors;
+  assert(pose.closed&&pose.lock<1&&!pose.locked);
+});
+check('LiDAR return reaches the object on the trainway side of each possible screen',()=>{
+  for(const {id:platformEdge} of PLATFORM_EDGES){
+    const r=set('platform-interface','open-platform',3,{platformEdge,platformSensor:'lidar'});
+    const n=node(r,'lidar-object-return'),sample=i=>n.localToWorld(new THREE.Vector3().fromBufferAttribute(n.geometry.attributes.position,i));
+    const object=bounds(node(r,'trainway-object'));
+    assert(object.expandByScalar(1e-5).containsPoint(sample(1)),'Missing represented object return');
+    assert(sample(0).z<D.facade-D.leafOffset&&sample(1).z<sample(0).z,'Sample crosses the facade');
+    set('platform-interface','open-platform',3,{platformEdge,platformSensor:'lidar',scenario:'sensor-unavailable'});
+    assert(!visible(n),'Unavailable sensor still paints a return');
+  }
+});
+check('Both Elizabeth line apertures remain clear down to the sill in platform and sectional views',()=>{
+  for(const variant of ['platform','section']){
+    const r=set('edge-screen-study',variant,2.25);
+    for(const x of [-3,3]){
+      const passage=new THREE.Box3(new THREE.Vector3(x-.9,.055,-.30),new THREE.Vector3(x+.9,2.38,.14));
+      r.root.traverse(n=>{if(visible(n)&&n.isMesh)assert(!bounds(n).intersectsBox(passage),'Doorway obstructed by '+n.parent.name);});
+    }
+  }
+});
+check('All six damper panels remain inside the frame and clear one another through the sweep',()=>{
+  for(let i=0;i<=100;i++){
+    const r=set('ventilation-unit','damper',4.5*i/100);
+    const blades=names(r,'damper-blade-panel');
+    assert.equal(blades.length,6);
+    const frame=blades[0].parent.parent;
+    const top=frame.localToWorld(new THREE.Vector3(0,.785,0)).y;
+    let last=frame.localToWorld(new THREE.Vector3(0,-.785,0)).y;
+    for(const n of blades){
+      const face=bounds(n);
+      assert(face.min.y>last&&face.max.y<top,'Panel intersects frame or neighbouring panel');
+      last=face.max.y;
+    }
+  }
+});
+check('Pump inlet joins its cover, hydraulic passages align and the shaft drives the impeller in water views only',()=>{
+  for(const [view,other] of [['fire-systems','detect'],['station-plant','electrical']]){
+    buildStationView(view,h.api);
+    const r=set(view,'water',1.3,{cutaway:false});
+    const neck=node(r,'pump-axial-inlet-neck'),port=node(r,'pump-inlet-interface');
+    close(bounds(node(r,'pump-inlet-cover')).max.x,bounds(neck).min.x,'Cover to inlet neck');
+    close(bounds(neck).max.x,world(port).x,'Neck to inlet line');
+    close(world(neck).y,world(node(r,'pump-impeller')).y,'Impeller inlet alignment');
+    close(world(neck).z,world(node(r,'pump-impeller')).z,'Impeller inlet axis');
+    const impeller=node(r,'pump-impeller'),shaft=node(r,'pump-drive-shaft');
+    assert(shaft.rotation.x>0);
+    close(shaft.rotation.x,impeller.rotation.x,'Mechanical coupling');
+    set(view,other,1.3);
+    close(impeller.rotation.x,0,'Unrelated focus depicts pump running');
+  }
+});
+check('Air-handler blades span the hub and the single rotating tip ring in one plane',()=>{
+  const r=set('ventilation-unit','air-handler',1.7),ring=node(r,'supply-fan-open-ring');
+  const blades=names(r,'supply-impeller-blade');
+  assert.equal(blades.length,10);assert.equal(names(r,'supply-fan-open-ring').length,1);
+  for(const blade of blades){
+    const tip=new THREE.Vector3(0,.185,0).applyMatrix4(blade.matrix);
+    const root=new THREE.Vector3(0,-.185,0).applyMatrix4(blade.matrix);
+    assert(Math.hypot(root.y,root.z)<.13&&Math.hypot(tip.y,tip.z)>.48);
+    assert(Math.abs(tip.x-ring.position.x)<.055);
+  }
+  for(const name of ['air-handler-coil-supply','air-handler-coil-return'])assert.equal(node(r,name).userData.interfaceKind,'fluid');
+});
+check('All five accessible journeys meet the cabin, platform and train at matching thresholds',()=>{
+  for(const variant of ['available','outage','alternative','aid-required','aid-placed']){
+    const r=h.set('accessible-journey',variant);
+    const deck=bounds(node(r,'accessible-platform-deck')),train=bounds(node(r,'accessible-train-floor'));
+    close(deck.max.y,train.max.y,'Vehicle and platform floor');
+    assert(train.max.z<deck.min.z,'Train overlaps platform');
+    close(bounds(names(r,'accessible-stair-tread').at(-1)).max.y,deck.max.y,'Stair head alignment');
+    for(const n of ['wide-gate-reader','audible-information-point','tactile-approach'])node(r,n);
+    for(const lift of ['near','alternate']){
+      const cabin=node(r,lift+'-lift-cabin'),floor=bounds(cabin.getObjectByName('accessible-car-floor'));
+      const above=lift==='near'?!['outage','alternative'].includes(variant):variant==='alternative';
+      close(floor.max.y,above?deck.max.y:0,'Car at one of the two levels');
+      if(lift==='near')close(floor.max.x,deck.min.x,'Near car docks at west edge');
+      else close(floor.min.z,deck.max.z,'Alternate car docks at south edge');
+      const through=lift==='near'?'z':'x';
+      for(const wall of cabin.children.filter(n=>n.name==='accessible-car-wall')){
+        const b=bounds(wall),c=world(cabin)[through];
+        assert(b.max[through]<c-.6||b.min[through]>c+.6,'Car wall blocks the passenger route');
+      }
+    }
+    if(variant==='aid-placed'){
+      const plate=bounds(node(r,'boarding-bridge-plate'));
+      close(plate.max.y,deck.max.y,'Bridge aligned vertically');
+      close(plate.max.z,deck.min.z,'Bridge touches platform');
+      close(plate.min.z,train.max.z,'Bridge touches vehicle floor');
+    }else assert(!names(r,'boarding-bridge-plate').length);
+  }
+});
 console.log('PASS station/platform geometry: '+passed+' physical, configuration and mechanism contracts');

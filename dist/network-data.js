@@ -1,6 +1,11 @@
 // Public-source context for an original, fictional railway composition.
 // No operator layout is reproduced.
 export const NETWORK_SOURCES = [{
+  id:'NET-TAIL',title:'Tail tracks beyond the terminal at Sheppard and McCowan',publisher:'Metrolinx',
+  url:'https://www.metrolinx.com/en/projects-and-programs/scarborough-subway-extension/an-update-on-the-latest-work-happening-at-sheppard-and-mccowan',
+  description:'The project explains why a railway may extend tracks beyond its last station to turn trains and manage disruption.',
+  scope:'Example of a terminal function. The fictional single reversing road and train length are independent of the project.'
+},{
   id: 'NET01',
   title: 'Transit Asset Management Systems Handbook',
   publisher: 'Federal Transit Administration',
@@ -62,10 +67,10 @@ export const NETWORK_CONCEPTS = [
     id: 'network-turnback', label: 'Turnback & junction',
     summary: 'Track connections provide a physical path for a service to change direction or route.',
     details: [
-      'The end of this fictional route includes a converging connection and a short reversing road. The track arrangement and the signalling that controls its use are separate parts of the explanation.',
+      'Beyond the final platforms the two tracks converge on one reversing road. A whole train can stand beyond the junction. A train can then return on the other track if a route is available and authorised. The animated trip ends at the platform.',
       'Inspect the turnout to see switch rails, crossings and a point mechanism. Then follow its interface to detection and interlocking.'
     ],
-    sources: ['K12', 'S10', 'S11'],
+    sources: ['K12', 'S10', 'S11', 'NET-TAIL'],
     caveat: 'The track drawing shows the physical connection. Open the interlocking study to follow the separate route-proving logic.',
     related: ['track-turnout', 'track-point-machine', 'track-point-detection', 'interlocking', 'network-route']
   },
@@ -73,7 +78,7 @@ export const NETWORK_CONCEPTS = [
     id: 'network-train', label: 'The train',
     summary: 'A moving vehicle interfaces with track, traction power, train control and passengers.',
     details: [
-      'The overview uses simplified passenger cars that dwell and move between stations on separate tracks. Open Trains to explore how bogies, propulsion and brakes fit into a generic vehicle.',
+      'The overview uses simplified passenger cars that dwell and move between stations on separate tracks. Open the vehicle view to explore how bogies, propulsion and brakes fit into a generic vehicle.',
       'Propulsion and train-control communication remain independent technology choices. Their detailed equipment is visible at the vehicle and subsystem levels.'
     ],
     sources: ['P04', 'P10', 'T04'],
@@ -142,7 +147,7 @@ export const NETWORK_CONCEPTS = [
     summary: 'Information paths link locations while the systems using them retain their different functions.',
     details: [
       'The information overlay links station equipment, the depot, the traction substation and the control centre. It represents logical connections rather than one cable carrying every service.',
-      'Open station networks to distinguish passenger information, video, plant supervision and other communications interfaces. Their integration does not make them interchangeable with train protection.'
+      'Open Interfaces to distinguish passenger information, video, plant supervision and other communications interfaces. Their integration does not make them interchangeable with train protection.'
     ],
     sources: ['O02', 'F20', 'T05'],
     caveat: 'The links show which places exchange information. The communications studies explain the equipment and individual services.',
@@ -157,7 +162,7 @@ export const NETWORK_VIEWS = {
     variants: [
       {
         id: 'movement', label: 'Train movements', title: 'Passenger service and fleet care share a railway',
-        description: 'Watch the blue and red trains exchange ends on separate tracks. Both stop at the middle station. The blue lines also show how the turnback and depot connect to the running line. The signalling studies explain permission to move.',
+        description: 'Follow the blue and red trains in opposite directions on separate tracks. Both stop at the middle station. The blue lines also show how the turnback and depot connect to the running line. The signalling studies explain permission to move.',
         nodes: ['Passenger stops', 'Running line / turnback', 'Depot branch', 'Care / stabling'],
         sources: ['K01', 'K12', 'O13']
       },
