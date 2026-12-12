@@ -1,3 +1,4 @@
+import {visibleCases,comparisonFor,createComparison} from './variant-guide.js';
 import {detectionPassage} from './detection-passage.js';
 import {representationFor} from './representation-guidance.js';
 import {pointMachineState,pointIndicationDiagram} from './point-machine.js';
@@ -26,10 +27,10 @@ import {topologyMarkup,topologyPresentation} from './topology-ui.js';
 import {ABOUT_HTML} from './project-about.js';
 import {READING_GUIDES,readingPicksFor,readingPicksMarkup} from './reading-guides.js';
 import {SOURCES,CONCEPTS,ARCHITECTURES} from './catalog.js';
-import {TOURS} from './tours.js';
+import {TOURS,LESSON_GROUPS} from './tours.js';
 import {LEARNING_WORKSPACES,workspaceRoute,workspaceFor,applyAnatomyQuery,writeAnatomyQuery} from './learning-workspaces.js';
 import {createDepthPanel,workspaceNavigation,workspaceOrientation,ANATOMY_STUDIES} from './depth-ui.js';
-import {DOMAINS,VIEWS,RELATED,MODES,EXPERIMENTS,targetFor,domainFor,viewFor,applyExperiment,describeFlow,wheelEstimate,variantFor,variantsFor,defaultVariant,cutawayFor,PART_CONTEXTS} from './model.js';
+import {DOMAINS,VIEWS,relatedFor,MODES,EXPERIMENTS,targetFor,domainFor,viewFor,applyExperiment,describeFlow,wheelEstimate,variantFor,defaultVariant,cutawayFor,PART_CONTEXTS} from './model.js';
 
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -51,7 +52,7 @@ const pointPrediction=createPointPrediction($('#point-prediction'),{
 const learningGuide=createLearningGuide($('#learning-guide'),{
   play(){if(!reducedMotion.matches)$('#play').click();},
   seek:action=>seekSequence(action.phase),
-  inspect(action){historyMode='push';selectComponent(action.component);if(!isConnections()){const capability=viewer?.getExplorationCapabilities?.(targetFor(state.component));if(capability?.canExplodeSelected)viewer?.inspectAssembly?.(targetFor(state.component));else if(viewer?.getViewCapabilities?.().cutaway!==false)viewer?.setCutaway(true);state.cutaway=viewer?.getCutaway?.()||false;viewer?.frameSelection?.(targetFor(state.component));state.playing=false;viewer?.setPlaying(false);syncControls();refreshDepthState();}else $('#connections-view').scrollIntoView({block:'nearest'});},
+  inspect(action){if(state.view==='railway'){if(NETWORK_DESTINATIONS[state.component]){historyMode='push';openDestination(state.component);}else $('#jump-parts').click();return;}historyMode='push';selectComponent(action.component);if(!isConnections()){const capability=viewer?.getExplorationCapabilities?.(targetFor(state.component));if(capability?.canExplodeSelected)viewer?.inspectAssembly?.(targetFor(state.component));else if(viewer?.getViewCapabilities?.().cutaway!==false)viewer?.setCutaway(true);state.cutaway=viewer?.getCutaway?.()||false;viewer?.frameSelection?.(targetFor(state.component));state.playing=false;viewer?.setPlaying(false);syncControls();refreshDepthState();}else $('#connections-view').scrollIntoView({block:'nearest'});},
   variant(action){$(`#scenario-buttons [data-variant="${action.variant}"]`)?.click();},
   technology(action){const control=$('#propulsion-choice');control.value=action.propulsion;control.dispatchEvent(new Event('change',{bubbles:true}));},
   experiment(action){state=applyExperiment(state,action.id);render();},
@@ -103,7 +104,7 @@ function announce(text){$('#announce').textContent=text;}
 function focusVisible(selector){const node=$$(selector).find(el=>!el.closest('[hidden]')&&el.getClientRects().length);if(node){node.focus({preventScroll:true});return;}const heading=$$('h1').find(el=>!el.closest('[hidden]')&&el.getClientRects().length);if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}}
 function rememberCurrentEntry(){history.replaceState({railway:routeState(state),returnContext},'',location.href);}
 function writeHash(){
-  const value=state.page==='interfaces'?`interfaces/${state.controlInterface?.domain||'telecom'}/${state.controlInterface?.architecture||'summaries'}`:state.page==='people'?`people/${state.roleId||'traffic-coordinator'}`:state.page==='processes'?`processes/${state.processId}/${state.processStep||''}`:state.page==='reference'?'reference':state.page==='learn-index'?'learn':state.page==='learn'?`learn/${TOURS[state.lesson].id}`:`explore/${state.domain}/${state.view}/${state.component}${state.variant!=='default'?'/'+state.variant:''}`;
+  const value=state.page==='interfaces'?`interfaces/${state.controlInterface?.domain||'telecom'}/${state.controlInterface?.architecture||'summaries'}`:state.page==='people'?`people/${state.roleId||'traffic-coordinator'}`:state.page==='processes'?`processes/${state.processId}/${state.processStep||''}`:state.page==='reference'?(state.referenceId?`reference/${state.referenceKind}/${state.referenceId}`:'reference'):state.page==='learn-index'?'learn':state.page==='learn'?`learn/${TOURS[state.lesson].id}`:`explore/${state.domain}/${state.view}/${state.component}${state.variant!=='default'?'/'+state.variant:''}`;
   const url=new URL(location.href);url.searchParams.set('propulsion',state.technology.propulsion);url.searchParams.set('control',state.technology.control);if(state.electrification&&state.electrification!==DEFAULT_ELECTRIFICATION)url.searchParams.set('electrification',state.electrification);else url.searchParams.delete('electrification');
   if(state.presentation!==preferredPresentation(state.view,state.variant))url.searchParams.set('presentation',state.presentation);else url.searchParams.delete('presentation');
   for(const key of ['platformEdge','platformSensor']){if(state.view==='platform-interface'||state[key]!==({platformEdge:'open',platformSensor:'lidar'})[key])url.searchParams.set(key,state[key]);else url.searchParams.delete(key);}
@@ -156,10 +157,13 @@ function readHash(){
     state.controlInterface=normalizeControlState({domain:a,architecture:b,scenario:query.get('ciScenario'),trace:query.get('ciTrace'),step:query.get('ciStep'),connections});
   }else if(page==='people'){state.page='people';state.roleId=PEOPLE_ROLES.some(r=>r.id===a)?a:PEOPLE_ROLES[0].id;}
   else if(page==='processes'){state.page='processes';state.processId=PROCESS_VIEWS[a]?a:'configuration-change';state.processStep=PROCESS_VIEWS[state.processId].steps.some(s=>s.id===b)?b:PROCESS_VIEWS[state.processId].steps[0].id;}
-  else if(page==='reference'){state.page='reference';}
+  else if(page==='reference'){
+    state.page='reference';state.referenceKind=a==='guide'?'guide':'component';
+    state.referenceId=(a==='component'&&parts.has(b)||a==='guide'&&READING_GUIDES.some(g=>g.id===b))?b:null;
+  }
   else if(page==='learn'&&!a){state.page='learn-index';}
   else if(page==='learn'){
-    state.page='learn';state.lesson=Math.max(0,TOURS.findIndex(t=>t.id===a));applyLesson(false);
+    state.page='learn';state.lesson=TOURS.findIndex(t=>t.id===a);if(state.lesson<0){state.page='learn-index';state.lesson=0;return;}applyLesson(false);
     if(a==='point-proof'){
       const interlocking=query.get('pointChapter')==='interlocking',phase=Number(query.get('pointPhase'));
       state.view=interlocking?'interlocking':'switch-drive';state.domain=interlocking?'control':'track';
@@ -196,7 +200,7 @@ function readHash(){
   if(!state.view?.startsWith('power-'))state.electrification=electrificationForComponent(state.electrification,state.component);
   const redirected=processFor(state.view,state.component,state.variant);
   if(state.page==='explore'&&state.view==='station-networks'){state.page='interfaces';state.controlInterface=normalizeControlState(getInterfaceContext(state.component,state.view,state.variant));}
-  if(state.page==='explore'&&redirected){state.page='processes';state.processId=redirected;state.processStep=processStepFor(state.view,state.variant)||PROCESS_VIEWS[redirected].steps[0].id;}
+  if(state.page==='explore'&&redirected){state.page='processes';state.processId=redirected;state.processStep=processStepFor(state.view,state.variant,state.component)||PROCESS_VIEWS[redirected].steps[0].id;}
   configurationEffect='';allComponents=false;state.playing=false;state.loop=false;
   syncPlatform({legacy:true});
   state.presentation=['connections','equipment'].includes(query.get('presentation'))?query.get('presentation'):preferredPresentation(state.view,state.variant);
@@ -270,7 +274,7 @@ function syncViewer(changedView=false){
   if(requestedScope==='selected'&&state.explodeScope!=='selected')state.exploded=0;
   viewer.setExploded(state.explodeScope==='selected'?requestedExposure:state.exploded);viewer.setSignals(['track','control','communications','station','operations','depot'].includes(state.domain));
   viewer.setTurnoutDetail?.(isTurnoutJourney()&&state.turnoutDetail);
-  const sequenceKey=[state.view,state.variant,isTurnoutJourney()?(state.turnoutDetail?'crossing':'whole'):state.component,state.platformEdge,state.platformSensor].join('/');
+  const sequenceKey=[state.view,state.variant,state.view==='railway'?'overview':isTurnoutJourney()?(state.turnoutDetail?'crossing':'whole'):state.component,state.platformEdge,state.platformSensor].join('/');
   if(sequenceKey!==lastSequenceKey||changedView&&isPhysicalJourney()){state.playing=false;state.loop=Boolean(guideForState()?.loop);viewer.setPhase(isTurnoutJourney()?(state.turnoutPhase||0)*5:isPointJourney()&&state.view==='switch-drive'?(state.pointPhase||0)*5:0);lastSequenceKey=sequenceKey;lastTopologyStep='';}
   viewer.setPlayback({duration:playbackDuration(),loop:state.loop});
   state.playing=viewer.setPlaying(state.playing);if(state.functionalPath)state.functionalPath=viewer.setFunctionalPath?.(state.functionalPath)||null;syncControls();
@@ -282,7 +286,7 @@ function syncControls(){
   if(presentation){state.exploded=presentation.exploded;state.explodeScope=presentation.explodeScope;}
   $('#cutaway').checked=state.cutaway;$('#explode').value=state.exploded;$('#label-density').value=state.labels?(state.labelMode||'nearby'):'off';
   state.playing=viewer?.getPlaying?.()||false;
-  $('#play').textContent=state.playing?'Ⅱ Pause':viewer?.getPhase?.()>=5?'↻ Replay':'▶ Play sequence';$('#play').setAttribute('aria-pressed',String(state.playing));
+  $('#play').textContent=state.playing?'Ⅱ Pause':viewer?.getPhase?.()>=5?'↻ Replay':'▶︎ Play sequence';$('#play').setAttribute('aria-pressed',String(state.playing));
   $('#play').disabled=reducedMotion.matches;
   $('.animation').hidden=!canAnimateState();
   if($('.sequence-panel'))$('.sequence-panel').hidden=!canAnimateState();
@@ -406,9 +410,15 @@ function renderNavigation(){
   const skip=$('.skip');skip.setAttribute('href',contentTarget);skip.dataset.contentTarget=contentTarget;skip.textContent=isInterfacePage()?'Skip to control interfaces':isProcessPage()?'Skip to people and processes':state.page==='reference'?'Skip to the field guide':'Skip to the explorer';
   $$('.main-nav [data-page]').forEach(b=>{if(b.dataset.page===(state.page==='learn'?'learn-index':state.page==='people'?'processes':state.page))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $('#explorer-page').hidden=state.page==='reference'||isInterfacePage()||isProcessPage();$('#reference-page').hidden=state.page!=='reference';$('#processes-page').hidden=!isProcessPage();$('#interfaces-page').hidden=!isInterfacePage();
+  const overview=state.view==='railway',lesson=state.page==='learn';
+  $('#explorer-page').classList.toggle('is-overview',overview);
+  $('#jump-parts').textContent=overview?'Places':isConnections()?'Components':'Parts';
+  $('#jump-quiz').hidden=!lesson;$('#jump-reading').hidden=lesson||overview;
+  $('#entry-link').href='./reading.html#concept-'+state.component;
+  $('#entry-link').textContent=overview?'Field notes ↗':'Read ↗';
   const d=activeDomain(),network=DOMAINS.find(x=>x.id==='network');
   $('#intro-copy').textContent=state.page==='learn'?'Inspect the model, then check your understanding.':state.domain==='network'?'Select a place in this schematic railway to explore its systems.':'Select equipment in the model or browse the components below.';
-  $('#intro-copy').hidden=state.page!=='learn';
+  $('#intro-copy').hidden=true;
   const viewButtons=ids=>ids.filter(id=>VIEWS[id]).map(id=>`<button data-view="${id}" class="${id===state.view?'active':''}" ${id===state.view?'aria-current="location"':''}>${safe(VIEWS[id].label)}</button>`).join('');
   const domainViews=item=>{const groups=VIEW_GROUPS[item.id];if(!groups)return viewButtons(item.views);const grouped=new Set(groups.flatMap(g=>g.views));return groups.map(g=>`<div class="view-subgroup"><h3>${safe(g.label)}</h3>${viewButtons(g.views)}</div>`).join('')+(item.id==='communications'?'':viewButtons(item.views.filter(id=>!grouped.has(id))));};
   const domainButton=item=>`<button data-domain="${item.id}" class="domain-button ${item.id===state.domain?'active':''}" aria-pressed="${item.id===state.domain}">${domainIcon(item.id)}<strong>${safe(item.label)}</strong></button>${item.id===state.domain&&item.views.length>1?`<div class="area-views">${domainViews(item)}</div>`:''}`;
@@ -416,7 +426,7 @@ function renderNavigation(){
   $('#navigator-current').textContent=d.label;
   $('#study-workspaces').innerHTML=workspaceNavigation(state,VIEWS);
   $('#study-orientation').innerHTML=state.view==='railway'
-    ?`<div class="study-intro"><h2>Where do you want to go?</h2><p>Choose a place below to explore it. Unmarked surroundings in the overview show context.</p></div><nav class="railway-destinations" aria-label="Places you can explore">${networkDestinationButtons()}</nav>`
+    ?`<div class="study-intro"><h2>Explore the railway</h2><p>Numbers match the pins. Choose a place to open its equipment.</p></div><nav class="railway-destinations" aria-label="Places you can explore">${networkDestinationButtons()}</nav>`
     :workspaceOrientation(state,VIEWS);
   $('#study-orientation').hidden=state.page!=='explore'||state.domain==='vehicle'||['substation-building','substation','operations-centre','occ-workplace','occ-equipment'].includes(state.view);
   const trail=viewTrail(state.view,VIEWS).filter(id=>id!==network.view);
@@ -478,15 +488,24 @@ function renderDetail(){
   if(lastDetailKey!==state.component)lastDetailKey=state.component;
   const exactLathe=c.id==='depot-wheel-lathe'&&state.view==='depot-workshop'&&state.variant==='u2000';
   const detailSources=exactLathe?flowFor().sources:c.sources;
-  const related=(RELATED[c.id]||c.related||[]).filter(id=>parts.has(id));
+  const related=relatedFor(c);
   const contexts=[...new Set([viewFor(c.id),...(PART_CONTEXTS[c.id]||[])])].filter(id=>VIEWS[id]&&id!==state.view&&!PROCESS_REDIRECTS[id]);
   const level=({'network-overview':'Railway','network-route':'Route','network-station':'Place','network-turnback':'Track connection','network-train':'Vehicle','network-depot':'Facility','network-maintenance':'Facility','network-stabling':'Area','network-control-centre':'Facility','network-substation':'Subsystem','network-telecommunications':'System','depot-layout':'Facility','operations-centre':'Facility'})[c.id]||'Equipment';
   const destination=NETWORK_DESTINATIONS[c.id];
   $('#selection-summary').innerHTML=`<div><strong>${safe(shortLabels[c.id]||c.label)}</strong><p>${safe(c.summary)}</p></div><div class="selection-actions">${destination?`<button class="open-area" data-destination="${c.id}">Explore ${safe(shortLabels[c.id]||'area')} →</button>`:''}${state.page==='learn'?`<button data-explore-component="${c.id}">Explore this equipment</button>`:'<button id="read-selection">Read explanation</button>'}</div>`;
   const drilldown=destination?`<button class="open-area" data-destination="${c.id}">Explore ${safe(VIEWS[destination.view]?.label||c.label)} →</button>`:'';
+  const caption=$('.part-caption');
+  caption.hidden=isConnections()||isPhysicalJourney()||c.id==='network-overview';
+  if(!caption.hidden){
+    const number=modelNumber(c.id);
+    caption.innerHTML=`<div><strong>${number==='·'?'':number+' · '}${safe(c.label)}</strong><p>${safe(c.summary)}</p></div>`+(destination?drilldown:state.page==='learn'?`<button data-explore-component="${c.id}">Explore →</button>`:'<button data-detail-jump>How it works →</button>');
+  }
+  for(const key of $$('#study-orientation [data-destination]')){
+    if(key.dataset.destination===c.id)key.setAttribute('aria-current','true');else key.removeAttribute('aria-current');
+  }
   const canLocate=!isConnections()&&Boolean(viewer?.getVisibleComponentIds().includes(targetFor(c.id)));
   const anchor=canLocate&&targetFor(c.id)!==c.id?`<p class="practice-note">Model anchor: ${safe(parts.get(targetFor(c.id))?.label||targetFor(c.id))}. This concept is shown in its equipment context.</p>`:'';
-  $('#component-detail').innerHTML=`<p class="part-kicker">${safe(domainFor(c.id).label)} / ${level}</p><h2 class="part-title">${safe(c.label)}</h2><p class="part-summary">${safe(c.summary)}</p>${drilldown}${anchor}<h3 class="detail-heading">How it works</h3>${c.details.map(p=>`<p class="part-detail">${safe(p)}</p>`).join('')}${c.caveat?`<details class="part-scope"><summary>About this arrangement</summary><p class="part-note">${safe(c.caveat)}</p></details>`:''}<h3 class="detail-heading">Interfaces & connected equipment</h3><div class="related">${related.map(id=>`<button data-component="${id}">${safe(shortLabels[id]||parts.get(id).label)}</button>`).join('')}</div>${contexts.length?`<h3 class="detail-heading">Inspect at another scale</h3><div class="related">${contexts.map(id=>`<button data-inspect-view="${id}">${safe(VIEWS[id].label)}</button>`).join('')}</div>`:''}${exactLathe?'':readingPicksMarkup(readingPicksFor(c.id),sources,safe)}${sourceChips(detailSources,true)}${detailSources.length?'':'<p class="practice-note">This entry describes the arrangement shown in the model.</p>'}<div class="inspector-links">${canLocate?`<button data-focus="${targetFor(c.id)}">Locate in model</button>`:''}${hasInterfaceContext(c.id)?`<button data-open-interfaces="${getInterfaceContext(c.id,state.view,state.variant).domain}">Control & supervision interfaces →</button>`:''}<button data-reference="${c.id}">Read in the field guide →</button></div>`;
+  $('#component-detail').innerHTML=`<p class="part-kicker">${safe(domainFor(c.id).label)} / ${level}</p><h2 class="part-title">${safe(c.label)}</h2><p class="part-summary">${safe(c.summary)}</p>${drilldown}${anchor}<h3 class="detail-heading">How it works</h3>${c.details.map(p=>`<p class="part-detail">${safe(p)}</p>`).join('')}${c.caveat?`<details class="part-scope"><summary>About this arrangement</summary><p class="part-note">${safe(c.caveat)}</p></details>`:''}${related.length?'<h3 class="detail-heading">Interfaces & connected equipment</h3>':''}<div class="related">${related.map(id=>`<button data-component="${id}">${safe(shortLabels[id]||parts.get(id).label)}</button>`).join('')}</div>${contexts.length?`<h3 class="detail-heading">Inspect at another scale</h3><div class="related">${contexts.map(id=>`<button data-inspect-view="${id}">${safe(VIEWS[id].label)}</button>`).join('')}</div>`:''}${exactLathe?'':readingPicksMarkup(readingPicksFor(c.id),sources,safe)}${sourceChips(detailSources,true)}${detailSources.length?'':'<p class="practice-note">This entry describes the arrangement shown in the model.</p>'}<div class="inspector-links">${canLocate?`<button data-focus="${targetFor(c.id)}">Locate in model</button>`:''}${hasInterfaceContext(c.id)?`<button data-open-interfaces="${getInterfaceContext(c.id,state.view,state.variant).domain}">Control & supervision interfaces →</button>`:''}<button data-reference="${c.id}">Read in the field guide →</button></div>`;
   const guides=READING_GUIDES.filter(g=>g.domain===state.domain&&(!g.view||g.view===state.view));
   if(guides.length)$('#component-detail').insertAdjacentHTML('beforeend',`<div class="system-reading">${guides.map(g=>`<details class="context-reading"><summary>${safe(g.title)}</summary><p>${safe(g.summary)}</p>${g.sections.map(section=>`<h4>${safe(section.heading)}</h4><p>${safe(section.text)}</p>${sourceChips(section.sources||[],true)}`).join('')}${readingPicksMarkup(g.readingPicks||[],sources,safe)}${sourceChips(g.sources||[],true)}</details>`).join('')}</div>`);
   $('#component-detail').hidden=state.page==='learn';$('#lesson-detail').hidden=state.page!=='learn';
@@ -500,8 +519,26 @@ function renderDetail(){
   $('#component-scope').textContent=allComponents?'Show this view only':'Browse the whole area';$('#component-scope').setAttribute('aria-pressed',String(allComponents));
   $('#component-grid').innerHTML=current.map((id,i)=>{const p=parts.get(id);return `<button data-component="${id}" class="${id===c.id?'active':''}" aria-pressed="${id===c.id}"><span class="component-number">${modelNumber(id)}</span><span><strong>${safe(p.label)}</strong><small>${safe(p.summary)}</small></span><span class="row-arrow" aria-hidden="true">↗</span></button>`;}).join('');
 }
+const showComparison=createComparison($('#comparison-dialog'),{
+  escape:safe,sources,
+  onChoose(kind,id){
+    if(kind==='electrification'){
+      const input=$('#electrification-choice');input.value=id;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    }else $('#scenario-buttons [data-variant="'+id+'"]')?.click();
+    if(state.page==='explore'||state.page==='learn')orientToView();
+  }
+});
+$('#compare-cases').addEventListener('click',event=>{
+  event.stopPropagation();
+  const comparison=comparisonFor({...state,turnoutLesson:isTurnoutJourney()},VIEWS[state.view]);
+  if(!comparison)return;
+  if(state.playing){state.playing=false;viewer?.setPlaying(false);syncControls();}
+  showComparison(comparison);
+});
 function renderScenario(){
-  const flow=flowFor(),variants=VIEWS[state.view].variants?.filter(v=>v.presentation!=='process'&&(state.view!=='platform-interface'||platformVariantAvailable(v.id,state.platformEdge))),electrical=!variants&&(['power','vehicle'].includes(state.domain)&&state.view!=='services'||state.view==='guideway');
+  $('#compare-cases').hidden=!comparisonFor({...state,turnoutLesson:isTurnoutJourney()},VIEWS[state.view]);
+  const flow=flowFor(),variants=visibleCases(state.view,VIEWS[state.view],state.platformEdge),electrical=!variants&&(['power','vehicle'].includes(state.domain)&&state.view!=='services'||state.view==='guideway');
   $('.arrangement-bar').hidden=variants?.length===1;
   $('#arrangement-label').textContent=comparisonLabel(state.view,Boolean(variants),electrical);
   $('#scenario-heading').textContent=variants?'How this arrangement works':electrical?'Follow the energy':state.domain==='control'?'Trace the decisions':state.domain==='communications'?'Follow the messages':'Explore the supporting systems';
@@ -521,7 +558,7 @@ function updateMotionGuide(){
   const playing=viewer?.getPlaying?.()||false,stopped=state.playing&&!playing;
   if(isPointJourney()&&state.view==='switch-drive'){state.pointPhase=fraction;updatePointState(fraction);if(stopped)writeHash();}
   if(isTurnoutJourney()){state.turnoutPhase=fraction;updateTurnoutState(fraction);if(stopped)writeHash();}
-  if(state.playing!==playing){state.playing=playing;$('#play').textContent=playing?'Ⅱ Pause':phase>=5?'↻ Replay':'▶ Play sequence';$('#play').setAttribute('aria-pressed',String(playing));for(const quick of $$('#quick-play')){quick.textContent=$('#play').textContent;quick.setAttribute('aria-pressed',String(playing));}}
+  if(state.playing!==playing){state.playing=playing;$('#play').textContent=playing?'Ⅱ Pause':phase>=5?'↻ Replay':'▶︎ Play sequence';$('#play').setAttribute('aria-pressed',String(playing));for(const quick of $$('#quick-play')){quick.textContent=$('#play').textContent;quick.setAttribute('aria-pressed',String(playing));}}
   if(document.activeElement!==$('#phase'))$('#phase').value=String(fraction);
   $('#phase-value').value=`${Math.round(fraction*100)}%`;
   $('#motion-guide').hidden=!guide;
@@ -645,7 +682,7 @@ function renderLesson(){
   const lessonHost=isInterfaceTour()?$('#interface-lesson'):isProcessPage()?$('#process-lesson'):$('#lesson-detail');if(!lessonHost)return;
   for(const host of $$('#lesson-detail,#process-lesson,#interface-lesson'))if(host!==lessonHost)host.replaceChildren();
   if(isPhysicalJourney()){
-    lessonHost.innerHTML=`<div class="lesson-body point-check">${isTurnoutJourney()?'<nav class="journey-connections" aria-label="Connected studies"><button data-point-start data-point-end="'+(state.variant==='diverging'?'B':'A')+'">Inspect the selected point setting →</button></nav>':''}<h2>Check your understanding</h2><div class="question"><h3 id="quiz-title">${safe(t.question)}</h3><fieldset aria-labelledby="quiz-title">${t.choices.map((v,i)=>`<label class="answer-choice"><input type="radio" name="quiz-answer" value="${i}" ${quizSelections[t.id]===i?'checked':''}><span>${safe(v)}</span></label>`).join('')}</fieldset><button class="check-answer" id="check-answer">Check understanding</button><div id="quiz-feedback" role="status" tabindex="-1" hidden></div></div><nav class="journey-connections" aria-label="Continue learning"><button data-tour-collection>Find another tour →</button></nav>${sourceChips([...new Set(t.sourceConcepts.flatMap(id=>parts.get(id).sources))],true)}</div>`;
+    lessonHost.innerHTML=`<div class="lesson-body point-check">${isTurnoutJourney()?'<nav class="journey-connections" aria-label="Connected studies"><button data-point-start data-point-end="'+(state.variant==='diverging'?'B':'A')+'">Inspect the selected point setting →</button></nav>':''}<h2>Check your understanding</h2><div class="question"><h3 id="quiz-title">${safe(t.question)}</h3><fieldset aria-labelledby="quiz-title">${t.choices.map((v,i)=>`<label class="answer-choice"><input type="radio" name="quiz-answer" value="${i}" ${quizSelections[t.id]===i?'checked':''}><span>${safe(v)}</span></label>`).join('')}</fieldset><button class="check-answer" id="check-answer">Check understanding</button><div id="quiz-feedback" role="status" tabindex="-1" hidden></div></div><nav class="lesson-nav" aria-label="Continue learning"><button id="previous-lesson" ${state.lesson===0?'disabled':''}>← Previous</button><button data-page="learn-index">All lessons</button><button id="next-lesson">${state.lesson===TOURS.length-1?'Finish & explore':'Next tour →'}</button></nav>${sourceChips([...new Set(t.sourceConcepts.flatMap(id=>parts.get(id).sources))],true)}</div>`;
     if(quizSelections[t.id]!==undefined)showFeedback(quizSelections[t.id]===t.answer);return;
   }
   const actionContext=isInterfaceTour()?'Explore the interfaces':isProcessPage()?'Explore the process':isConnections()?'Explore the diagram':'Try it in the model';
@@ -659,8 +696,13 @@ function showFeedback(correct,choice=quizSelections[TOURS[state.lesson].id]){
 }
 function openReference(id,guide=false){
   if(state.page!=='reference')returnContext={...routeState(state),returnContext};
+  state.referenceId=id;state.referenceKind=guide?'guide':'component';
   state.page='reference';$('#reference-search').value='';$('#reference-domain').value='all';render();
-  const entry=$(`#${guide?'reading':'reference'}-${id}`);if(entry){entry.open=true;entry.querySelector('summary')?.focus({preventScroll:true});entry.scrollIntoView({block:'start'});}
+}
+function restoreReferenceEntry(){
+  if(!state.referenceId)return;
+  const entry=document.getElementById((state.referenceKind==='guide'?'reading-':'reference-')+state.referenceId);
+  if(entry){entry.open=true;entry.querySelector('summary')?.focus({preventScroll:true});entry.scrollIntoView({block:'start',behavior:'instant'});}
 }
 function renderReference(){
   const heading=$('#reference-page .reference-heading');heading.querySelector('.reference-return')?.remove();
@@ -718,16 +760,9 @@ function renderLearningIndex(){
   state.playing=false;viewer?.setPlaying(false);
   for(const id of ['explorer-page','interfaces-page','processes-page','reference-page'])$(`#${id}`).hidden=true;
   $('#learn-index').hidden=false;
-  const groups=[
-    ['Start with a journey',['station-context','accessible-journey','platform-zones','station-announcements','depot-journey']],
-    ['Track, wheels and points',['track-foundations','rail-seat','point-proof','four-rail-roles','turnout-wheels','wheel-rail-response','infrastructure-follow-up']],
-    ['Power and the train',['energy-journey','linear-motor','braking-destinations','onboard-services','electrification-chain']],
-    ['Signals and information',['control-responsibilities','cbtc-layers','detect-reference','odometry-error','seltrac-generations','etcs-supervision','communications-roles','supervisory-boundaries']],
-    ['Facilities and operations',TOURS.map(t=>t.id).filter(id=>['fire-functions','ventilation-objectives','platform-feedback','depot-energy','depot-water','shared-dependencies','configuration-evidence'].includes(id))]
-  ];
-  const included=new Set(groups.flatMap(([,ids])=>ids)),remaining=TOURS.filter(t=>!included.has(t.id)).map(t=>t.id);
-  if(remaining.length)groups.push(['More studies',remaining]);
-  $('#learning-paths').innerHTML=groups.map(([title,ids])=>`<section class="learning-path"><h2>${safe(title)}</h2><ul>${ids.map(id=>{const i=TOURS.findIndex(t=>t.id===id),t=TOURS[i];return t?`<li><button data-lesson="${i}"><strong>${safe(t.label.replace(/^\d+ · /,''))}</strong>${t.title!==t.label.replace(/^\d+ · /,'')?`<small>${safe(t.title)}</small>`:''}${lessonAnswers[id]?'<span class="lesson-checked">Checked</span>':''}</button></li>`:'';}).join('')}</ul></section>`).join('');
+  const groups=LESSON_GROUPS;
+  $('#lesson-topics').innerHTML=groups.map(([title,ids],i)=>`<button data-topic="${i}">${safe(title)} <span>${ids.filter(id=>lessonAnswers[id]).length}/${ids.length}</span></button>`).join('');
+  $('#learning-paths').innerHTML=groups.map(([title,ids],groupIndex)=>`<section class="learning-path"><h2 tabindex="-1" id="topic-${groupIndex}">${safe(title)}</h2><ul>${ids.map(id=>{const i=TOURS.findIndex(t=>t.id===id),t=TOURS[i];return t?`<li><button data-lesson="${i}"><span class="lesson-number">${String(i+1).padStart(2,'0')}</span><strong>${safe(t.label.replace(/^\d+ · /,''))}</strong>${t.title!==t.label.replace(/^\d+ · /,'')?`<small>${safe(t.title)}</small>`:''}${lessonAnswers[id]?'<span class="lesson-checked">Checked</span>':''}</button></li>`:'';}).join('')}</ul></section>`).join('');
   $$('.main-nav [data-page]').forEach(button=>button.toggleAttribute('aria-current',button.dataset.page==='learn-index'));
   $('.main-nav [data-page="learn-index"]').setAttribute('aria-current','page');
   const skip=$('.skip');skip.setAttribute('href','#learn-index');skip.dataset.contentTarget='#learn-index';skip.textContent='Skip to lessons';
@@ -741,7 +776,7 @@ function render(changedView=false){
   document.body.classList.toggle('turnout-journey',isTurnoutJourney());
   if(state.page==='explore'){
     if(state.view==='station-networks'){state.page='interfaces';state.controlInterface=normalizeControlState({...state.controlInterface,...getInterfaceContext(state.component,state.view,state.variant)});}
-    else{const process=processFor(state.view,state.component,state.variant);if(process){state.page='processes';state.processId=process;state.processStep=processStepFor(state.view,state.variant)||PROCESS_VIEWS[process].steps[0].id;}}
+    else{const process=processFor(state.view,state.component,state.variant);if(process){state.page='processes';state.processId=process;state.processStep=processStepFor(state.view,state.variant,state.component)||PROCESS_VIEWS[process].steps[0].id;}}
   }
   if(isInterfacePage()){
     state.playing=false;viewer?.setPlaying(false);renderNavigation();
@@ -770,7 +805,7 @@ function render(changedView=false){
   // A hidden canvas has no usable viewport. Expose it before any camera fit;
   // then fit once more after layout when returning from a functional surface.
   if(state.page!=='reference')$('#explorer-page').hidden=false;
-  $('#processes-page').innerHTML='';if(!viewer&&!loadingViewer&&state.page!=='reference')queueMicrotask(startViewer);syncViewer(changedView);chooseVisibleRepresentative();renderNavigation();renderDetail();renderScenario();renderLesson();renderSystemContext();if(state.page==='reference')renderReference();syncControls();renderConnections();renderPointJourney();rebuildLabels();writeHash();
+  $('#processes-page').innerHTML='';if(!viewer&&!loadingViewer&&state.page!=='reference')queueMicrotask(startViewer);syncViewer(changedView);chooseVisibleRepresentative();renderNavigation();renderDetail();renderScenario();renderLesson();renderSystemContext();if(state.page==='reference'){if(state.referenceId){$('#reference-search').value='';$('#reference-domain').value='all';}renderReference();restoreReferenceEntry();}syncControls();renderConnections();renderPointJourney();rebuildLabels();writeHash();
   if(returningToPhysical){const openedView=state.view;requestAnimationFrame(()=>{if(viewer&&state.view===openedView&&!isInterfacePage()&&!isProcessPage()&&state.page!=='reference'){viewer.resize();viewer.frameModel?.();updateLabels();}});}
   restoreFocus();
 }
@@ -783,7 +818,11 @@ function setPage(page){
   if(page==='explore'&&processFor(state.view,state.component,state.variant)){if(returnContext?.page==='explore'||returnContext?.page==='learn')returnToContext();else setDomain(state.domain);return;}
   if(page==='processes'){openProcess(state.processId);return;}
   if(page==='people'){openPeople();return;}
-  if(page==='reference'&&state.page!=='reference')returnContext={...routeState(state),returnContext};
+  if(page==='reference'){
+    if(state.page!=='reference')returnContext={...routeState(state),returnContext};
+    state.referenceId=null;state.referenceKind=null;
+    $('#reference-search').value='';$('#reference-domain').value='all';
+  }
   state.page=page;
   if(page==='learn')applyLesson(true);
   else {render();if(page!=='reference')requestAnimationFrame(()=>viewer?.resize());$('#workspace').scrollIntoView({block:'start',behavior:'instant'});}
@@ -795,14 +834,18 @@ function setDomain(id){
   state.presentation=preferredPresentation(state.view,state.variant);syncPlatform();
   state.technology=technologyForView(state.technology,state.view,state.variant);render(true);orientToView();announce(d.label);
 }
-function setView(id){
+function setView(id,requestedCase){
   if(!VIEWS[id])return;
-  if(isPhysicalJourney())state.page='explore';
+  if(state.page==='learn')state.page='explore';
   if(id!==state.view){state.instanceId=null;state.functionalPath=null;state.studyId=null;state.allInstances=false;state.exploded=0;state.explodeScope='all';}
-  if(id==='station-networks'){openInterfaces({domain:'building'});return;}if(PROCESS_REDIRECTS[id]){openProcess(PROCESS_REDIRECTS[id]);return;}state.page=state.page==='learn'?'learn':'explore';
+  if(id==='station-networks'){openInterfaces({domain:'building'});return;}if(PROCESS_REDIRECTS[id]){openProcess(PROCESS_REDIRECTS[id]);return;}state.page='explore';
   state.domain=domainForView(id,DOMAINS,state.domain)?.id||state.domain;allComponents=false;configurationEffect='';
-  state.view=id;state.variant=defaultVariant(id);state.scenario='nominal';state.mode=['power','vehicle'].includes(state.domain)?'motoring':'coasting';state.exploded=0;state.cutaway=cutawayFor(id);
-  state.presentation=preferredPresentation(id,state.variant);state.component=VIEWS[id].component;syncPlatform();
+  const selected=VIEWS[id].variants?.find(v=>v.id===requestedCase);
+  state.view=id;state.variant=selected?.id||defaultVariant(id);
+  if(id==='platform-interface'&&!platformVariantAvailable(state.variant,state.platformEdge))state.platformEdge='full-height';
+  if(selected){state.playing=false;viewer?.setPlaying(false);viewer?.setPhase(0);}
+  state.scenario='nominal';state.mode=['power','vehicle'].includes(state.domain)?'motoring':'coasting';state.exploded=0;state.cutaway=cutawayFor(id);
+  state.presentation=preferredPresentation(id,state.variant);state.component=selected?.component||VIEWS[id].component;syncPlatform();
   state.technology=technologyForView(state.technology,id,state.variant);viewer?.setTechnology(state.technology);
   const candidates=viewer?.getComponentIds(id)||[];
   if(!candidates.includes(targetFor(state.component)))state.component=VIEWS[id].component;
@@ -817,7 +860,7 @@ function chooseVisibleRepresentative(){
   const candidate=candidates.find(id=>parts.has(id)&&equipmentInView(id)&&visible.includes(targetFor(id)));if(candidate){state.component=candidate;viewer.setSelected(targetFor(candidate));}
 }
 function selectComponent(id,{explore=state.page!=='learn',focus=false,primary=false,instanceId=null}={}){
-  if(!parts.has(id))return;if(interfaceConceptIds.has(id)||viewFor(id)==='station-networks'){openInterfaces(getInterfaceContext(id));showInterfaceConcept(id);return;}const process=processFor(primary?viewFor(id):null,id);if(process){openProcess(process);return;}
+  if(!parts.has(id))return;if(interfaceConceptIds.has(id)||viewFor(id)==='station-networks'){openInterfaces(getInterfaceContext(id));showInterfaceConcept(id);return;}const process=processFor(primary?viewFor(id):null,id);if(process){openProcess(process,processStepFor(viewFor(id),variantFor(id,viewFor(id)),id));return;}
   if(instanceId)state.instanceId=instanceId;else if(id!==state.component){state.instanceId=null;state.allInstances=false;}
   const origin=routeState(state),oldView=state.view,oldDomain=state.domain;
   const staysInDiagram=!primary&&isConnections()&&Boolean(currentTopology()?.nodes.some(n=>n.component===id)||electricalStudy(state.view)&&viewer?.getComponentIds(state.view).includes(targetFor(id)));
@@ -841,6 +884,7 @@ function selectComponent(id,{explore=state.page!=='learn',focus=false,primary=fa
 }
 function applyLesson(doRender=true){
   const t=TOURS[state.lesson],a=t.action;
+  state.instanceId=null;state.functionalPath=null;state.studyId=null;state.allInstances=false;state.explodeScope='all';state.workspace=null;state.playing=false;
   if(t.id==='point-proof')state.pointPhase=0;
   if(t.id==='turnout-wheels'){state.turnoutPhase=0;state.turnoutDetail=false;}
   state={...state,presentation:a.presentation||preferredPresentation(a.view||t.view,a.variant||defaultVariant(a.view||t.view)),page:'learn',domain:t.domain,view:a.view||t.view,component:a.component||t.component,mode:a.mode||'motoring',scenario:a.scenario||'nominal',cutaway:a.cutaway??cutawayFor(t.view),variant:a.variant||defaultVariant(a.view||t.view),exploded:typeof a.exploded==='number'?a.exploded:a.exploded ? 0.35 : 0};
@@ -849,7 +893,7 @@ function applyLesson(doRender=true){
   if(state.scenario==='radio-loss'&&!['loop','radio'].includes(state.technology.control))state.technology={...state.technology,control:'radio'};
   if(state.scenario==='regen-limited')state.sink='resistor';
   const lessonProcess=processFor(state.view,state.component,state.variant);
-  if(lessonProcess){state.processId=lessonProcess;state.processStep=a.processStep||processStepFor(state.view,state.variant)||PROCESS_VIEWS[lessonProcess].steps[0].id;}
+  if(lessonProcess){state.processId=lessonProcess;state.processStep=a.processStep||processStepFor(state.view,state.variant,state.component)||PROCESS_VIEWS[lessonProcess].steps[0].id;}
   if(isInterfaceTour()){
     state.controlInterface=normalizeControlState({...getInterfaceContext(state.component,state.view,state.variant),...a.interfaces});
     state.instanceId=null;state.functionalPath=null;state.allInstances=false;state.studyId=null;state.workspace=null;state.exploded=0;
@@ -881,12 +925,12 @@ function openSources(sourceId){
   $('#about-dialog').showModal();$('#dialog-body').scrollTop=0;
 }
 
-function pinIds(){if(isTurnoutJourney())return state.turnoutDetail?['track-crossing-nose','track-wing-rail','track-check-rail','track-wheelset']:['track-switch-rail','track-frog','track-wheelset'];if(isPointJourney()&&state.view==='switch-drive')return ['track-point-machine','track-switch-rail','track-point-detection','track-stock-rail'];return viewer?.getComponentIds(state.view).filter(id=>parts.has(id)&&equipmentInView(id)&&!['network-overview','depot-layout','operations-centre'].includes(id))||[];}
+function pinIds(){if(state.view==='railway')return Object.keys(NETWORK_EXPLORER_LABELS);if(isTurnoutJourney())return state.turnoutDetail?['track-crossing-nose','track-wing-rail','track-check-rail','track-wheelset']:['track-switch-rail','track-frog','track-wheelset'];if(isPointJourney()&&state.view==='switch-drive')return ['track-point-machine','track-switch-rail','track-point-detection','track-stock-rail'];return viewer?.getComponentIds(state.view).filter(id=>parts.has(id)&&equipmentInView(id)&&!['network-overview','depot-layout','operations-centre'].includes(id))||[];}
 function modelNumber(id){const index=pinIds().indexOf(targetFor(id));return index<0?'·':String(index+1).padStart(2,'0');}
 
 // Label nodes remain stable between frames so keyboard focus survives camera motion.
 function networkDestinationButtons(){
-  return Object.entries(NETWORK_EXPLORER_LABELS).map(([id,[label,detail]])=>`<button class="route-key-item" data-destination="${id}"><span><strong>${safe(label)}</strong><small>${safe(detail)}</small></span><span aria-hidden="true">→</span></button>`).join('');
+  return Object.entries(NETWORK_EXPLORER_LABELS).map(([id,[label,detail]],i)=>`<button class="route-key-item" data-destination="${id}"><span class="key-number">${String(i+1).padStart(2,'0')}</span><span><strong>${safe(label)}</strong><small>${safe(detail)}</small></span><span aria-hidden="true">→</span></button>`).join('');
 }
 function renderModelKey(visibleIds=[],selected=targetFor(state.component)){
   const network=state.view==='railway',host=$('#model-key-list');
@@ -896,6 +940,7 @@ function renderModelKey(visibleIds=[],selected=targetFor(state.component)){
   $('#parts-key-title').textContent='Parts you can inspect';
   $('#model-key-note').textContent=visibleIds.length?'Choose a named part. Unlisted shapes give context in this view.':'No named model parts available. Use the field guide or Find anything.';
 }
+const unpinnedParts=new Set(['secondary-suspension','axle-disc-brake','rectifier-cabinet','jm-axial-fan']);
 function rebuildLabels(){
   if(!viewer){renderModelKey();return;}
   const layer=$('#model-labels'),ids=pinIds();
@@ -907,18 +952,29 @@ function rebuildLabels(){
   }
   const visible=new Set(viewer.getVisibleComponentIds()),selected=targetFor(state.component);
   const visibleIds=ids.filter(id=>visible.has(id));
+  const canPin=state.view!=='depot-train-fit'&&!(state.view==='depot-workshop'&&state.variant==='u2000')&&visibleIds.some(id=>!unpinnedParts.has(id));
+  $('#toggle-pins').hidden=!canPin;
+  $('#label-density').closest('label').hidden=!canPin;
   renderModelKey(visibleIds,selected);
   updateLabels();
 }
 function updateLabels(){
-  if(!viewer||state.page==='reference'||isProcessPage()||isInterfacePage()||isConnections())return;
+  if(!viewer||state.page==='reference'||state.page==='learn-index'||isProcessPage()||isInterfacePage()||isConnections())return;
   const width=$('#viewer').clientWidth,height=$('#viewer').clientHeight;
   const selected=targetFor(state.component),preferred=new Set(activeDomain().parts.map(targetFor));
   const priorities=state.view==='railway'?new Set(['network-station','network-depot','network-control-centre','network-substation','network-train','network-turnback']):state.view==='operations-centre'?new Set(['operations-equipment-room','occ-shared-display','occ-console','operations-radio-dispatch','occ-cable-route']):preferred;
-  const points=viewer.getComponentScreenPositions()
-    .filter(p=>state.view!=='depot-train-fit'&&!(state.view==='depot-workshop'&&state.variant==='u2000')&&!['secondary-suspension','axle-disc-brake','rectifier-cabinet','jm-axial-fan'].includes(p.id)&&labelElements.has(p.id)&&(state.labelMode!=='selected'||p.id===selected))
+  const canPin=!$('#toggle-pins').hidden;
+  const points=(canPin?viewer.getComponentScreenPositions():[])
+    .filter(p=>!unpinnedParts.has(p.id)&&labelElements.has(p.id)&&(state.labelMode!=='selected'||p.id===selected))
     .sort((a,b)=>(a.id===selected?-1000:priorities.has(a.id)?-100:0)-(b.id===selected?-1000:priorities.has(b.id)?-100:0)||labelElements.get(a.id).number-labelElements.get(b.id).number);
-  const positions=state.labels?placeModelPins(points,{width,height,top:12,bottom:(getComputedStyle($('.stage-footer')).position==='absolute'?$('.stage-footer').getBoundingClientRect().height:0)+10,radius:isTurnoutJourney()?38:matchMedia('(pointer:coarse)').matches?18:15,limit:state.labelMode==='selected'?1:width<500?5:12}):[];
+  // On small mechanisms a marker can cover the contact or the passing
+  // axle. Keep the named key available and permit an explicit override.
+  const autoClear=!pinPreference&&(state.playing||width<500&&['train-detection','switch-drive','turnout','crossing','adhesion','rail-fastening'].includes(state.view));
+  const showPins=canPin&&state.labels&&!autoClear;
+  $('#toggle-pins').setAttribute('aria-pressed',String(showPins));
+  $('#toggle-pins').textContent=showPins?'Hide pins':'Show pins';
+  $('#label-density').value=showPins?state.labelMode:'off';
+  const positions=showPins?placeModelPins(points,{width,height,top:12,bottom:(getComputedStyle($('.stage-footer')).position==='absolute'?$('.stage-footer').getBoundingClientRect().height:0)+10,radius:isTurnoutJourney()?38:matchMedia('(pointer:coarse)').matches?18:15,limit:state.labelMode==='selected'?1:width<500?5:12}):[];
   const placed=new Set(positions.map(p=>p.id));
   for(const [id,{button}] of labelElements)button.hidden=!placed.has(id);
   for(const p of positions){const {button}=labelElements.get(p.id);button.hidden=false;button.style.left=`${p.x}px`;button.style.top=`${p.y}px`;button.classList.toggle('selected',p.id===selected);button.setAttribute('aria-pressed',String(p.id===selected));}
@@ -926,7 +982,7 @@ function updateLabels(){
     button.setAttribute('aria-pressed',String(button.dataset.component===selected));button.classList.toggle('pin-visible',placed.has(button.dataset.component));
   });
   if($('#model-key-note')){
-    if(state.view!=='railway'&&$('#model-key-list').childElementCount)$('#model-key-note').textContent=!state.labels?'Pins are off; named parts still work. Unlisted shapes give context.':'Choose a named part. Unlisted shapes give context in this view.';
+    if(state.view!=='railway'&&$('#model-key-list').childElementCount)$('#model-key-note').textContent=canPin&&!showPins?'Pins are hidden. Select a part here or choose Show pins.':'Choose a named part. Unlisted shapes give context in this view.';
   }
 }
 function labelLoop(time){labelFrame=requestAnimationFrame(labelLoop);if(!document.hidden&&state.page!=='reference'&&state.page!=='learn-index'&&!isInterfacePage()&&!isProcessPage()&&time-lastLabelTime>150){updateLabels();updateMotionGuide();lastLabelTime=time;}}
@@ -934,7 +990,14 @@ async function startViewer(){
   if(loadingViewer||viewer||isInterfacePage()||isProcessPage()||state.page==='reference'||state.page==='learn-index')return;loadingViewer=true;$('#model-error').hidden=true;
   try{
     const {createViewer}=await import('./viewer.js?v=anatomy-depth-8');
-    viewer=createViewer($('#viewer'),{realistic:!illustratedOnly,onSelect:(id,metadata={})=>{rememberCurrentEntry();historyMode='push';selectComponent(id,{instanceId:metadata.instanceId});},onReady:info=>{rendererStatus=info.renderer;$('#loading')?.remove();},onError:()=>{$('#model-error').hidden=false;}});
+    viewer=createViewer($('#viewer'),{initialView:state.view,realistic:!illustratedOnly,onSelect:(id,metadata={})=>{rememberCurrentEntry();historyMode='push';selectComponent(id,{instanceId:metadata.instanceId});},onReady:info=>{
+      rendererStatus=info.renderer;
+      if(rendererStatus==='colorfigures'&&!illustratedOnly){
+        $('#model-style').value='illustrated';
+        $('#model-style option[value=studio]').textContent='Retry Studio 3D';
+      }
+      $('#loading')?.remove();
+    },onError:()=>{$('#model-error').hidden=false;}});
     syncViewer(true);chooseVisibleRepresentative();render();rebuildLabels();syncControls();if(!labelFrame)labelFrame=requestAnimationFrame(labelLoop);
   }catch(error){$('#loading')?.remove();$('#model-error').hidden=false;console.error('The 3D renderer could not start.',error);}
   finally{loadingViewer=false;}
@@ -947,7 +1010,12 @@ document.addEventListener('click',event=>{
   rememberCurrentEntry();
   historyMode=b.matches('[data-turnout-chapter],[data-turnout-start],[data-point-chapter],[data-point-start],[data-open-interfaces],[data-return-explore],#interface-context-return,#previous-view,#next-view,[data-process],[data-process-step],[data-role],[data-people],[data-presentation],[data-page],[data-domain],[data-view],[data-workspace],[data-workspace-view],[data-inspect-view],[data-variant],[data-component],[data-explore-component],[data-reference],[data-reading-guide],[data-lesson],[data-experiment],[data-sink],[data-destination],#return-context,#inspect-propulsion,#inspect-control,#lesson-action,#previous-lesson,#next-lesson')?'push':'replace';
   if(b.matches('[data-domain],[data-view],[data-workspace],[data-workspace-view]')){$('.railway-navigation').classList.remove('is-open');$('#navigator-toggle').setAttribute('aria-expanded','false');$('#view-search').value='';searchViews();}
-  if(b.hasAttribute('data-tour-collection')){navigationSearch.open('guided tour');}
+  if(b.dataset.topic!==undefined){const heading=$('#topic-'+b.dataset.topic);heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
+  else if(['jump-parts','jump-reading','jump-quiz'].includes(b.id)){
+    const target=$(b.id==='jump-quiz'?'#lesson-detail .question':b.id==='jump-reading'?'#component-detail':state.view==='railway'?'#study-orientation':isConnections()?'.component-section':'.parts-key');
+    if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}
+  }
+  else if(b.hasAttribute('data-tour-collection')){setPage('learn-index');}
   else if(b.id==='open-navigator'||b.id==='sidebar-find'){navigationSearch.open();}
   else if(b.hasAttribute('data-tour-lesson')){const heading=$('#interface-lesson h3');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start',behavior:'instant'});}
   else if(b.hasAttribute('data-point-start')){const end=b.dataset.pointEnd;state.lesson=TOURS.findIndex(t=>t.id==='point-proof');applyLesson(false);if(end)state.pointPhase=end==='B'?1:0;render(true);orientToView();}
@@ -962,6 +1030,7 @@ document.addEventListener('click',event=>{
   else if(b.dataset.workspace){const route=workspaceRoute(b.dataset.workspace);if(route){state.workspace=b.dataset.workspace;state.studyId=null;setView(route);}}
   else if(b.dataset.workspaceView){const origin=routeState(state),selected=state.component;state.workspace=b.dataset.workspaceOwner;setView(b.dataset.workspaceView);returnContext=origin;if(state.page==='explore'&&viewer?.getComponentIds(state.view).includes(targetFor(selected)))selectComponent(selected);else render();}
   else if(b.id==='navigator-toggle'){const open=$('.railway-navigation').classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));}
+  else if(b.hasAttribute('data-detail-jump'))$('#jump-reading').click();
   else if(b.id==='read-selection'){const heading=$('#component-detail h2');heading?.setAttribute('tabindex','-1');heading?.focus();heading?.scrollIntoView({block:'start',behavior:'instant'});}
   else if(b.id==='component-scope'){allComponents=!allComponents;renderDetail();}
   else if(b.id==='focus-selection'){labelLayoutKey='';viewer?.frameSelection?.(targetFor(state.component));syncControls();updateLabels();}
@@ -982,7 +1051,7 @@ document.addEventListener('click',event=>{
   else if(b.dataset.domain)setDomain(b.dataset.domain);
   else if(b.dataset.view)setView(b.dataset.view);
   else if(b.dataset.inspectView){const origin=routeState(state),selected=state.component;setView(b.dataset.inspectView);returnContext=origin;if(state.page==='explore'&&viewer?.getComponentIds(state.view).includes(targetFor(selected)))selectComponent(selected,{explore:true});else render();}
-  else if(b.dataset.variant){const process=processFor(state.view,null,b.dataset.variant);if(process){openProcess(process,processStepFor(state.view,b.dataset.variant));return;}if((state.view==='operations-centre'||state.view==='occ-workplace')&&b.dataset.variant==='handover'){openProcess('duty-handover');return;}if(state.view==='operations-centre'&&b.dataset.variant==='incident'){openProcess('incident-coordination');return;}configurationEffect='';if(isTurnoutJourney()){state.turnoutPhase=0;state.playing=false;}if(isPointJourney()&&state.view==='switch-drive')state.pointPhase=phaseFraction(viewer?.getPhase?.()||0);state.variant=b.dataset.variant;if(state.view==='train-detection'){state.playing=false;viewer?.setPlaying(false);viewer?.setPhase(0);}syncPlatform();const representative=VIEWS[state.view].variants?.find(x=>x.id===state.variant)?.component;if(parts.has(representative))state.component=representative;state.technology=technologyForView(state.technology,state.view,state.variant);state.scenario='nominal';viewer?.setTechnology(state.technology);viewer?.setVariant(state.variant);chooseVisibleRepresentative();render();if(isTurnoutJourney()){viewer?.frameTurnout?.(state.turnoutDetail);announce('Route selected. Wheelset returned to the approach.');}else viewer?.frameVariant?.();if(['substation-building','operations-centre','occ-workplace'].includes(state.view))$('#scenario-buttons [aria-pressed=true]')?.focus({preventScroll:true});}
+  else if(b.dataset.variant){const process=processFor(state.view,null,b.dataset.variant);if(process){openProcess(process,processStepFor(state.view,b.dataset.variant));return;}if((state.view==='operations-centre'||state.view==='occ-workplace')&&b.dataset.variant==='handover'){openProcess('duty-handover');return;}if(state.view==='operations-centre'&&b.dataset.variant==='incident'){openProcess('incident-coordination');return;}configurationEffect='';if(isTurnoutJourney()){state.turnoutPhase=0;state.playing=false;}if(isPointJourney()&&state.view==='switch-drive')state.pointPhase=phaseFraction(viewer?.getPhase?.()||0);state.variant=b.dataset.variant;if(state.view==='railway')state.component='network-overview';if(state.view==='train-detection'){state.playing=false;viewer?.setPlaying(false);viewer?.setPhase(0);}syncPlatform();const representative=VIEWS[state.view].variants?.find(x=>x.id===state.variant)?.component;if(parts.has(representative))state.component=representative;state.technology=technologyForView(state.technology,state.view,state.variant);state.scenario='nominal';viewer?.setTechnology(state.technology);viewer?.setVariant(state.variant);chooseVisibleRepresentative();render();if(isTurnoutJourney()){viewer?.frameTurnout?.(state.turnoutDetail);announce('Route selected. Wheelset returned to the approach.');}else viewer?.frameVariant?.();if(['substation-building','operations-centre','occ-workplace'].includes(state.view))$('#scenario-buttons [aria-pressed=true]')?.focus({preventScroll:true});}
   else if(b.dataset.component){const nodeId=b.dataset.connectionNode;selectComponent(b.dataset.component,{primary:Boolean(b.closest('#search-results'))});if(nodeId)focusVisible(`[data-connection-node="${nodeId}"]`);}
   else if(b.dataset.source)openSources(b.dataset.source);
   else if(b.dataset.camera){labelLayoutKey='';viewer?.setCameraPreset(b.dataset.camera);syncControls();updateLabels();}
@@ -1053,17 +1122,44 @@ $('#control-choice').innerHTML=CONTROL_CHOICES.map(x=>`<option value="${x.id}">$
 $('#propulsion-choice').addEventListener('change',e=>changeTechnology('propulsion',e.target.value));
 $('#control-choice').addEventListener('change',e=>changeTechnology('control',e.target.value));
 $('#view-search').addEventListener('input',searchViews);
-$('#view-search').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#view-search').value='';searchViews();}if(e.key==='ArrowDown'){e.preventDefault();$('#view-results button')?.focus();}if(e.key==='Enter'){$('#view-results button')?.click();}});
+$('#view-search').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape'){$('#view-search').value='';searchViews();}if(e.key==='ArrowDown'){e.preventDefault();$('#view-results button')?.focus();}if(e.key==='Enter'){$('#view-results button')?.click();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.railway-navigation').classList.contains('is-open')){$('.railway-navigation').classList.remove('is-open');$('#navigator-toggle').setAttribute('aria-expanded','false');$('#navigator-toggle').focus();}});
 $('#component-search').addEventListener('input',searchComponents);
-$('#component-search').addEventListener('keydown',e=>{if(e.key==='Escape')$('#search-results').hidden=true;if(!$('#search-results').hidden&&['ArrowDown','Enter'].includes(e.key)){e.preventDefault();const first=$('#search-results button');if(e.key==='Enter')first?.click();else first?.focus();}});
+$('#component-search').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='Escape')$('#search-results').hidden=true;if(!$('#search-results').hidden&&['ArrowDown','Enter'].includes(e.key)){e.preventDefault();const first=$('#search-results button');if(e.key==='Enter')first?.click();else first?.focus();}});
 for(const [resultsId,inputId]of [['#search-results','#component-search'],['#view-results','#view-search']])$(resultsId).addEventListener('keydown',e=>{const buttons=[...$(resultsId).querySelectorAll('button')],index=buttons.indexOf(document.activeElement);if(e.key==='Escape'){if(resultsId==='#search-results')$(resultsId).hidden=true;$(inputId).focus();return;}let next;if(e.key==='ArrowDown')next=Math.min(buttons.length-1,index+1);else if(e.key==='ArrowUp'){if(index<=0){e.preventDefault();$(inputId).focus();return;}next=index-1;}else if(e.key==='Home')next=0;else if(e.key==='End')next=buttons.length-1;if(next!==undefined){e.preventDefault();buttons[next]?.focus();}});
 document.addEventListener('click',e=>{if(!e.target.closest('.inspector-search'))$('#search-results').hidden=true;});
-$('#reference-search').addEventListener('input',renderReference);$('#reference-domain').addEventListener('change',renderReference);
+function filterReference(){
+  state.referenceId=null;state.referenceKind=null;renderReference();writeHash();
+}
+$('#reference-search').addEventListener('input',filterReference);
+$('#reference-domain').addEventListener('change',filterReference);
+$('#reference-page').addEventListener('click',event=>{
+  const entry=event.target.closest('summary')?.parentElement;
+  if(!entry?.matches('.reference-card,.reading-guide'))return;
+  const guide=entry.matches('.reading-guide');
+  const id=entry.id.slice(guide?'reading-'.length:'reference-'.length);
+  if(entry.open&&state.referenceId!==id)return;
+  state.referenceId=entry.open?null:id;
+  state.referenceKind=entry.open?null:guide?'guide':'component';
+  historyMode='replace';writeHash();
+});
 $('#cutaway').addEventListener('change',e=>{state.cutaway=e.target.checked;syncViewer();rememberCurrentEntry();});
 $('#explode').addEventListener('input',e=>{state.exploded=Number(e.target.value);syncViewer();rememberCurrentEntry();$('#model-key').textContent=modelNote()+(state.exploded>=.5?' Message paths are hidden while parts are separated.':'');});
 $('#explode-scope').addEventListener('change',e=>{state.explodeScope=viewer?.setExplodeScope?.(e.target.value)||'all';viewer?.setExploded(state.exploded);syncControls();updateLabels();rememberCurrentEntry();});
-$('#label-density').addEventListener('change',e=>{state.labels=e.target.value!=='off';state.labelMode=e.target.value;updateLabels();rememberCurrentEntry();});
+let pinPreference=false;
+$('#toggle-pins').addEventListener('click',e=>{
+  const choice=$('#label-density');
+  choice.value=e.currentTarget.getAttribute('aria-pressed')==='true'?'off':'nearby';
+  choice.dispatchEvent(new Event('change'));
+});
+$('#model-style').value=illustratedOnly?'illustrated':'studio';
+$('#model-style').addEventListener('change',e=>{
+  const url=new URL(location.href);
+  if(e.target.value==='illustrated')url.searchParams.set('viewStyle','illustrated');
+  else url.searchParams.delete('viewStyle');
+  location.assign(url.href);
+});
+$('#label-density').addEventListener('change',e=>{pinPreference=true;state.labels=e.target.value!=='off';state.labelMode=e.target.value;updateLabels();rememberCurrentEntry();});
 $('#phase').addEventListener('input',e=>seekSequence(Number(e.target.value)));
 $('#motion-rate').addEventListener('change',e=>{
   const value=Number(e.target.value);motionRate=[.5,1,1.5].includes(value)?value:1;
@@ -1096,9 +1192,9 @@ document.addEventListener('change',e=>{if(e.target.hasAttribute('data-tour-selec
 document.addEventListener('keydown',e=>{const n=e.target.closest?.('[data-topology-component]');if(n&&['Enter',' '].includes(e.key)){e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 const navigationSearch=createNavigationSearch($('#navigator-dialog'),{index:buildNavigationIndex({views:VIEWS,concepts:CONCEPTS,tours:TOURS,processes:PROCESS_VIEWS,domains:DOMAINS,roles:PEOPLE_ROLES,guides:READING_GUIDES}),onNavigate:item=>{
   rememberCurrentEntry();historyMode='push';const origin={...routeState(state),returnContext};
-  if(item.kind==='view'){setView(item.id);returnContext=origin;render();}else if(item.kind==='component')selectComponent(item.id,{explore:true,primary:true});else if(item.kind==='process')openProcess(item.id);else if(item.kind==='interface')openInterfaces({domain:item.id});else if(item.kind==='role')openPeople(item.id);else if(item.kind==='guide')openReference(item.id,true);else if(item.kind==='tour'){state.lesson=Number(item.id);applyLesson();}
+  if(item.kind==='view'||item.kind==='case'){setView(item.id,item.variant);returnContext=origin;render();}else if(item.kind==='component')selectComponent(item.id,{explore:true,primary:true});else if(item.kind==='process')openProcess(item.id);else if(item.kind==='interface')openInterfaces({domain:item.id});else if(item.kind==='role')openPeople(item.id);else if(item.kind==='guide')openReference(item.id,true);else if(item.kind==='tour'){state.lesson=Number(item.id);applyLesson();}
 }});
-document.addEventListener('keydown',event=>{if((event.key==='/'||event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey))&&!event.target.closest('input,textarea,select,[contenteditable="true"]')){event.preventDefault();if(!$('#navigator-dialog').open)navigationSearch.open();}});
+document.addEventListener('keydown',event=>{if((event.key==='/'||event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey))&&!event.target.closest('input,textarea,select,[contenteditable="true"]')){event.preventDefault();if(!document.querySelector('dialog[open]'))navigationSearch.open();}});
 
 $('#reference-domain').insertAdjacentHTML('beforeend','<option value="processes">Processes & evidence</option><option value="people">People & automation</option>');
 $('#reference-domain').insertAdjacentHTML('beforeend',DOMAINS.map(d=>`<option value="${d.id}">${d.label}</option>`).join(''));

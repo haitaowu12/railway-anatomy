@@ -44,7 +44,7 @@ function createBrowserEnvironment(){
     return processMenu;
   }};
 }
-const dependencies={PROCESS_REDIRECTS,representationFor,normalizeControlState,getInterfaceContext,processStepFor,applyAnatomyQuery,writeAnatomyQuery,normalizePlatformState,platformForComponent,createBrowserEnvironment,DEFAULT_ELECTRIFICATION,normalizeElectrification,electrificationForComponent,PROCESS_VIEWS,PEOPLE_ROLES,processFor,DOMAINS,VIEWS,MODES,CONCEPTS,TOURS,variantFor,defaultVariant,cutawayFor,domainForView,routeState,technologyFromUrl,technologyForView,technologyForComponent,normalizeTechnology};
+const dependencies={READING_GUIDES,PROCESS_REDIRECTS,representationFor,normalizeControlState,getInterfaceContext,processStepFor,applyAnatomyQuery,writeAnatomyQuery,normalizePlatformState,platformForComponent,createBrowserEnvironment,DEFAULT_ELECTRIFICATION,normalizeElectrification,electrificationForComponent,PROCESS_VIEWS,PEOPLE_ROLES,processFor,DOMAINS,VIEWS,MODES,CONCEPTS,TOURS,variantFor,defaultVariant,cutawayFor,domainForView,routeState,technologyFromUrl,technologyForView,technologyForComponent,normalizeTechnology};
 const harness=new Function(...Object.keys(dependencies),`
   const {window,matchMedia,processMenu,querySelector:$}=createBrowserEnvironment();
   const parts=new Map(CONCEPTS.map(c=>[c.id,c]));
@@ -193,12 +193,12 @@ for(const d of CONTROL_DOMAINS)for(const architecture of CONTROL_ARCHITECTURES)f
 }
 
 const requestCases=[
-  {domain:'building',scenario:'link-loss',links:'building:absent',mode:'absent',command:'No common-display command interface',conclusion:/Monitoring capability does not grant/},
+  {domain:'building',scenario:'link-loss',links:'building:absent',mode:'absent',command:'No common-display command interface',conclusion:/No common display participates/},
   {domain:'tunnel',scenario:'link-loss',links:'tunnel:supervisory',mode:'supervisory',command:'Delivery unavailable',conclusion:/delivery and present field state are unconfirmed/},
   {domain:'tunnel',scenario:'local-mode',links:'tunnel:supervisory',mode:'supervisory',command:'Rejected in selected local mode',conclusion:/Rejected remote request/},
   {domain:'building',scenario:'feedback-missing',links:'building:supervisory',mode:'supervisory',command:'Outcome unconfirmed',conclusion:/Accepted does not mean completed/},
-  {domain:'fire',scenario:'normal',links:'fire:supervisory',mode:'monitor',command:'No common-display command interface',conclusion:/Monitoring capability does not grant/},
-  {domain:'signalling',scenario:'normal',links:'signalling:supervisory',mode:'monitor',command:'No common-display command interface',conclusion:/Monitoring capability does not grant/},
+  {domain:'fire',scenario:'normal',links:'fire:supervisory',mode:'monitor',command:'No common-display command interface',conclusion:/read selected points but cannot send this request/},
+  {domain:'signalling',scenario:'normal',links:'signalling:supervisory',mode:'monitor',command:'No common-display command interface',conclusion:/read selected points but cannot send this request/},
 ];
 for(const c of requestCases){
   const url=new URL('https://example.test/railway-anatomy/');url.hash=`interfaces/${c.domain}/integrated`;url.searchParams.set('ciLinks',c.links);url.searchParams.set('ciScenario',c.scenario);url.searchParams.set('ciTrace','request');url.searchParams.set('ciStep','4');
@@ -255,6 +255,14 @@ for(const [width,open]of [[390,false],[740,false],[741,true],[1280,true]]){
 // fields and returned no result for "BMS". Verify actual terms and destinations,
 // including that process discovery does not resurrect a legacy 3D workflow.
 const navigationIndex=buildNavigationIndex({views:VIEWS,concepts:CONCEPTS,tours:TOURS,processes:PROCESS_VIEWS,domains:DOMAINS,roles:PEOPLE_ROLES,guides:READING_GUIDES});
+for(const [kind,id] of [['guide',READING_GUIDES[0].id],['component','balise']]){
+  const target=harness.parse('https://example.test/#reference/'+kind+'/'+id);
+  assert.equal(target.referenceKind,kind);
+  assert.equal(target.referenceId,id);
+  assert.equal(harness.parse('https://example.test/#reference/'+kind+'/missing').referenceId,null);
+}
+assert.equal(harness.parse('https://example.test/#learn/not-a-lesson').page,'learn-index');
+assert.equal(searchNavigation(navigationIndex,'second axle stays')[0].variant,'axle-counter-stopped');
 const finderCases=[['onboard driving','role','onboard-operator'],['both wheels','guide','turnout-wheels'],['point drive','view','switch-drive'],['switch machine','view','switch-drive'],['turnout motor','tour',String(TOURS.findIndex(t=>t.id==='point-proof'))],[' BMS ','interface','building'],['TVCS','interface','tunnel'],['pump level','interface','drainage'],['ATP','interface','signalling'],['duty handover','process','duty-handover']];
 for(const [query,kind,id]of finderCases)assert(searchNavigation(navigationIndex,query).some(item=>item.kind===kind&&item.id===id),`Finder cannot reach ${kind}/${id} using ${query}`);
 assert.equal(searchNavigation(navigationIndex,' BMS ')[0].id,'building','An exact acronym should find the correct owner, not a similarly labelled system');
@@ -263,7 +271,7 @@ assert.deepEqual(searchNavigation(navigationIndex,'BMS nonexistentzz'),[],'Multi
 assert.deepEqual(searchNavigation(navigationIndex,'  '),[]);
 assert(!navigationIndex.some(item=>item.kind==='view'&&PROCESS_REDIRECTS[item.id]),'Finder exposes a legacy process-only 3D destination');
 for(const item of navigationIndex){
-  const known=item.kind==='view'?Boolean(VIEWS[item.id]):item.kind==='component'?CONCEPTS.some(c=>c.id===item.id):item.kind==='process'?Boolean(PROCESS_VIEWS[item.id]):item.kind==='interface'?CONTROL_DOMAINS.some(d=>d.id===item.id):item.kind==='tour'?Boolean(TOURS[Number(item.id)]):item.kind==='role'?PEOPLE_ROLES.some(r=>r.id===item.id):item.kind==='guide'?READING_GUIDES.some(g=>g.id===item.id):false;
+  const known=item.kind==='case'?VIEWS[item.id]?.variants?.some(v=>v.id===item.variant&&!processFor(item.id,v.component,v.id)):item.kind==='view'?Boolean(VIEWS[item.id]):item.kind==='component'?CONCEPTS.some(c=>c.id===item.id):item.kind==='process'?Boolean(PROCESS_VIEWS[item.id]):item.kind==='interface'?CONTROL_DOMAINS.some(d=>d.id===item.id):item.kind==='tour'?Boolean(TOURS[Number(item.id)]):item.kind==='role'?PEOPLE_ROLES.some(r=>r.id===item.id):item.kind==='guide'?READING_GUIDES.some(g=>g.id===item.id):false;
   assert(known,`Finder points to a missing destination: ${item.kind}/${item.id}`);
 }
 console.log(`PASS production route round trips: ${routes} view/variant/mode routes, 40 independent vehicle configurations, 8 electrical/propulsion bookmarks, ${processRoutes} process-step routes across ${Object.keys(PROCESS_VIEWS).length} processes, legacy process/electrification redirects, connection-mode bookmarks, ETCS radio bookmarks, 6 history/context presentation combinations, malformed-route fallback, parent trails and process-menu resize events`);

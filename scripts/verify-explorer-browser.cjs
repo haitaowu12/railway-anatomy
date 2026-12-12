@@ -50,15 +50,15 @@ async function expectTitle(page,re){await page.waitForFunction(({pattern,flags})
     await expectTitle(page,/point machine/i);
     await page.locator('[data-variant="unproved"]').waitFor();
     const set=async id=>{const b=page.locator(`[data-variant="${id}"]`);await b.click();};
-    const follow=()=>page.locator('[data-point-chapter="interlocking"]').click();
-    const back=()=>page.locator('[data-point-chapter="mechanism"]').click();
+    const follow=()=>page.locator('#point-journey [data-point-chapter="interlocking"]').click();
+    const back=()=>page.locator('#point-journey [data-point-chapter="mechanism"]').click();
     for(const [id,copy] of [['unproved','unproved'],['detector-missing','detector-missing']]){
       await set(id);
       await follow();
       await page.waitForURL(u=>u.searchParams.get('pointCase')===copy&&u.searchParams.get('pointChapter')==='interlocking');
       const shared=page.url();
       await page.reload({waitUntil:'domcontentloaded'});
-      await page.locator('[data-point-chapter="interlocking"][aria-current="step"]').waitFor();
+      await page.locator('#point-journey [data-point-chapter="interlocking"][aria-current="step"]').waitFor();
       assert.equal(new URL(page.url()).searchParams.get('pointCase'),new URL(shared).searchParams.get('pointCase'));
       assert.match(await page.locator('#point-journey').textContent(),/Compare a separate wheel route/);
       assert.match(await page.locator('#point-wheel-boundary').innerText(),/setting A proved/);
@@ -73,7 +73,7 @@ async function expectTitle(page,re){await page.waitForFunction(({pattern,flags})
       await back();
     }
     await set('proved');await follow();
-    await page.locator('[data-turnout-start]').click();
+    await page.locator('#point-journey [data-turnout-start]').click();
     await page.waitForURL(u=>u.hash==='#learn/turnout-wheels'&&u.searchParams.get('turnoutRoute')==='diverging');
     await page.screenshot({path:artifact+'/after-wheel-route-'+kind+'.png'});
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);

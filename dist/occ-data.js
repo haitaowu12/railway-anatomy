@@ -1,6 +1,7 @@
 // Original public-source workplace equipment and retained interface explanations.
 // Deferred application/device-point studies remain in Git history (c292f20).
 export const OCC_SOURCES = [
+  {id:'OC17',title:'Step inside the SkyTrain Control Centre',publisher:'TransLink · The Buzzer, November 2023',url:'https://buzzer.translink.ca/2023/11/translink-podcast-step-inside-the-skytrain-control-centre/',description:'The interview describes how communications staff answer passenger calls and coordinate with the people supervising trains on an automated railway.',scope:'A 2023 account of SkyTrain Control in Burnaby. It illustrates roles and handoffs, without establishing current staffing or the equipment layout shown here.'},
   {id:'N-JST-ROOM-CUES',title:'Workstation photograph: curved work edge and lighting',publisher:'Jungmann Systemtechnik',url:'https://www.jungmann.de/en/reference-projects/evb-eisenbahnen-und-verkehrsbetriebe-elbe-weser-bremervoerde',description:'The public gallery shows a timber work surface, a dark furniture base, a curved band of desk monitors and suspended task lighting.',scope:'Furniture and finish cues only. No actual room plan, screen content, system or access arrangement is reproduced.'},
   {id:'N-NR-NOC',title:'National Operations Centre workplace photograph',publisher:'Network Rail',url:'https://www.networkrail.co.uk/stories/whats-the-national-operations-centre-and-how-does-it-help-passengers/',description:'Open the in-article NOC photo. Individual desk screens sit in front of a shared display wall.',scope:'Visible furniture and display relationships; not a surveyed room layout.'},
   {id:'N-CR-RCC',title:'Human-factors integration of the Route Control Centre',publisher:'Crossrail Learning Legacy',url:'https://learninglegacy.crossrail.co.uk/documents/a-people-centred-design-human-factors-integration-of-the-crossrail-route-control-centre/',description:'Read the discussion of integrating the control room, its layout and the people using it.',scope:'Independent workplace design evidence, not the Network Rail NOC installation.'},
@@ -141,7 +142,7 @@ export const OCC_CONCEPTS = [
     "summary": "A control-room workplace connects people with applications whose equipment and field sources are distributed across the railway.",
     "details": [
       "The room view compares local monitor banks with the higher shared display. The separate Equipment layout shows example consoles, voice terminals, cable routes and supporting hardware.",
-      "Use Interfaces to compare functional responsibilities and permitted exchanges.",
+      "At SkyTrain Control in Burnaby, TransLink describes separate work for train control, power and communications. A passenger can reach a person even on an automated train. Follow the help point to see where the call starts.",
       "People & processes explains incident coordination and duty handover. The room view shows the equipment those activities depend on."
     ],
     "sources": [
@@ -150,9 +151,11 @@ export const OCC_CONCEPTS = [
       "OC10",
       "OC15",
       "OC16",
-      "N-JST-ROOM-CUES"
+      "N-JST-ROOM-CUES",
+      "OC17"
     ],
     "related": [
+      "emergency-intercom",
       "occ-console",
       "occ-shared-display",
       "operations-equipment-room",
@@ -749,13 +752,15 @@ export const OCC_CONCEPTS = [
     "details": [
       "Passenger information and PA service applications select content and destinations, with configured routing and priority. A common HMI can integrate selected functions.",
       "Equipment-health monitoring can be shared independently with telecom SCADA. An amplifier condition point is not the audio carried to a loudspeaker.",
-      "The native PA case study supports central fault monitoring and station/group announcement selection; a separate SCADA command mapping remains a project-specific option."
+      "In the SkyTrain example, communications staff answer intercom calls and make announcements. A call connects two parties. An announcement sends a message to a selected audience."
     ],
     "sources": [
       "OC12",
-      "OC13"
+      "OC13",
+      "OC17"
     ],
     "related": [
+      "emergency-intercom",
       "station-pis",
       "pa-amplifier",
       "station-pa"
@@ -1680,6 +1685,11 @@ export const OCC_READING_GUIDES = [
         ]
       },
       {
+        "heading": "Who answers when the train has no driver?",
+        "text": "TransLink’s 2023 visit to SkyTrain Control in Burnaby describes passenger intercom calls reaching a communications operator. Staff can ask the caller for details while a colleague in the field provides a second account. Consider three pieces of evidence in turn. A call is waiting, someone has answered, then a colleague has checked the scene. What can the operator infer at each stage?",
+        "sources": ["OC17"]
+      },
+      {
         "heading": "Follow the installed workplace connections",
         "text": "A local computer sits near its keyboard and displays. A keyboard, video and mouse (KVM) interface can instead connect those peripherals to a computer in another room. One workstation can access several applications, and one application can run across several hosts.",
         "sources": [
@@ -1740,7 +1750,8 @@ export const OCC_READING_GUIDES = [
       "OC13",
       "OC14",
       "OC15",
-      "OC16"
+      "OC16",
+      "OC17"
     ]
   }
 ];

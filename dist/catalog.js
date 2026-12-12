@@ -15,6 +15,8 @@ import {DEPTH_SOURCES} from './depth-content.js';
 import {MECHANICAL_SOURCES} from './mechanical-content.js';
 // Public-source educational content. Geometry and selected arrangements are illustrative.
 export const SOURCES = [
+  {id:'P-NSW-TPS',title:'Traction Power Substations · TS 03792 v1.0',publisher:'Transport for NSW · 27 August 2025',url:'https://standards.transport.nsw.gov.au/_entity/annotation/3ac3825c-8644-17fc-b721-e948fdc866c3',description:'Compare feeder protection and isolation functions, then find the control power system, its charger, battery bank and control loads.',scope:'New South Wales traction substations within the scope of this standard. Its battery duration is a local design requirement.'},
+  {id:'P-OFFLOAD',title:'SW off-load switches · DC traction substations',publisher:'Sécheron · April 2026',url:'https://www.secheron.com/wp-content/uploads/2026/04/SP1880098BEN_E04_Brochure_Off-load-switches_SWS36.xx_04.26.pdf#page=2',description:'Locate the off-load disconnector in the traction power supply schematic and compare it with the feeder breaker.',scope:'One manufacturer’s DC equipment range. The overview uses a generic isolation symbol.'},
   {id:'N-METRO-EAST',title:'Metrotown east stationhouse, June 2018 board presentation · p. 20',publisher:'TransLink / BCRTC',url:'https://www.translink.ca/-/media/translink/documents/about-translink/governance-and-board/board-of-directors/board-minutes-and-reports/2018/march/2018_06_21_open_board_meeting_presentation.pdf#page=20',description:'Look up through the white structure and glass on the left; compare the broad projecting roof, dark mullions and elevated rail structure on the right.',scope:'Material and spatial cues only. The exhibit is a generic station, not a Metrotown plan.'},
   {id:'N-METRO-LOOP',title:'Metrotown SkyTrain Station renovation · loop truss',publisher:'Fast + Epp',url:'https://www.fastepp.com/portfolio/metrotown-skytrain-station-renovation/',description:'The structural designer distinguishes the elevated centre platform, original hoop trusses and new loop trusses used in the expansion.',scope:'Informs repeated overhead frames. The cutaway does not reproduce truss design, access, dimensions or installation details.'},
   {id:'N-SF7-TRAILER',title:'SF7000 trailer bogie · PDF p. 11',publisher:'Siemens AG · 2013',url:'https://www.schienenfahrzeugtagung.at/download/PDF2013/21_Hirtenlechner.pdf#page=11',description:'The trailer diagram labels inboard swing-arm guidance, laminated rubber primary springs and dampers, the secondary air suspension and axle-disc brakes.',scope:'Page 11 is the trailer. Page 12 is a different, powered variant with tread brakes. Geometry in this exhibit is illustrative.'},
@@ -887,12 +889,12 @@ export const CONCEPTS = [
   {
     "id": "disconnect",
     "label": "Section isolation",
-    "summary": "Marks an isolation boundary.",
+    "summary": "Separates a section electrically. The feeder breaker has a distinct protection role.",
     "details": [
       "A disconnector establishes an isolation gap in a circuit. This is a different function from interrupting fault current.",
-      "Some equipment combines isolation with load switching; the device type determines which currents it can interrupt."
+      "Look for the separate devices in the Sécheron DC example. Its SW disconnector is an off-load device. The isolation symbol alone says nothing about a device’s ability to interrupt current."
     ],
-    "sources": [],
+    "sources": ["P-OFFLOAD", "P-NSW-TPS"],
     "caveat": "The schematic marks the isolation function without selecting a particular switching device."
   },
   {
@@ -1152,10 +1154,10 @@ export const CONCEPTS = [
     "label": "Substation control battery",
     "summary": "Supplies selected control equipment when its normal supply is lost.",
     "details": [
-      "A charger maintains the battery during normal operation. The battery provides a separate source for designated control and signalling circuits.",
-      "The supported circuits and available operating time depend on the substation design."
+      "A charger maintains the battery while auxiliary power is available. If the charger loses its supply, stored energy can keep designated controls and indications working. A live indication therefore tells you little about the traction supply.",
+      "For example, Transport for NSW specifies at least four hours of control power for substations covered by TS 03792. The load calculation includes switching operations and continuous loads. Other railways can specify a different duration."
     ],
-    "sources": [],
+    "sources": ["P-NSW-TPS"],
     "caveat": "This illustrative branch distinguishes stored control energy from the traction supply."
   },
   {
@@ -1996,7 +1998,7 @@ export const CONCEPTS = [
     "summary": "Determines whether a defined section can be treated as clear.",
     "details": [
       "A section detector supplies occupancy information to signalling. A basic track circuit uses an electrical condition of the running rails; an axle counter instead evaluates wheels passing section boundaries. Neither display should be confused with a continuously measured position for the front of a train.",
-      "The model distinguishes clear, occupied and unavailable information. When the nose crosses a boundary, the old section remains occupied while part of the train is still inside it."
+      "The example assumes healthy equipment. The leading axle can enter the next section while the trailing axle still occupies the first. A vehicle’s nose or tail may extend beyond its axles."
     ],
     "sources": [
       "S13",

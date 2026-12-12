@@ -33,3 +33,34 @@
 @media(max-width:1000px){.ci-domain-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.ci-responsibilities{grid-template-columns:1fr}.ci-responsibilities section{padding-top:13px}.ci-trace header{display:block}.ci-trace-toggle{margin-top:11px}.ci-trace-controls>span{margin-left:0;width:100%}}
 @media(max-width:700px){.control-interfaces{padding:14px 12px 32px}.ci-function-picker{gap:4px}.ci-function-picker>label{max-width:none}.control-interfaces .ci-domain-browse{flex-basis:100%}.ci-domain-nav{grid-template-columns:1fr 1fr;gap:6px}.ci-domain-nav button{min-height:65px;padding:8px}.ci-section-head{display:block}.ci-inspect{max-width:none;margin-top:10px}.ci-controls{grid-template-columns:1fr;gap:10px}.ci-controls select{font-size:13px;min-height:44px}.ci-status-row{grid-template-columns:1fr;gap:11px;padding:13px}.ci-trace{padding:13px}.ci-trace-steps{grid-template-columns:1fr;gap:5px}.ci-trace-steps button{display:flex;align-items:center;gap:12px;min-height:42px;padding:7px 11px}.ci-trace-steps span{display:inline;margin:0;font-size:14px}.ci-trace-current{min-height:136px}.ci-trace-controls button{flex:1;text-align:center;padding:8px 5px}.ci-contract dl{display:block;padding:0 13px 15px}.ci-contract dt{padding-bottom:0;border:0;margin-top:7px}.ci-contract dd{padding-top:3px}.ci-example-grid{grid-template-columns:1fr}.ci-cross-system summary{font-size:13px}.ci-cross-system summary>span{padding-left:0}.ci-table-scroll table{min-width:510px}}
 @media(prefers-reduced-motion:reduce){.control-interfaces *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* The same endpoints and directions form a vertical path in narrow workspaces. */
+.control-interfaces { container-type:inline-size }
+.ci-vertical { display:none }
+.ci-trace-current { margin-top:10px; font-size:14px; line-height:1.45; background:var(--accent-soft) }
+.ci-trace-current strong { color:var(--accent) }
+.ci-trace-current p { margin:4px 0 0 }
+.ci-edge.is-lost text { fill:#943a32 }
+@container (max-width: 775px) {
+  .ci-diagram-scroll { display:none }
+  .ci-vertical { display:block; list-style:none; margin:0; padding:12px; font-size:13px; line-height:1.35 }
+  .ci-vertical div { background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px 11px }
+  .ci-vertical strong { display:block; margin-bottom:2px }
+  .ci-vertical [aria-current] div { background:var(--accent-soft); border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) }
+  .ci-vertical span { display:block; padding:4px; color:var(--muted); text-align:center; font-size:12px }
+  .ci-vertical .is-lost { color:#943a32; font-weight:600 }
+}
+.ci-trace { padding:0; border:0; margin:12px 0; background:transparent }
+.ci-trace .ci-trace-steps { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:10px 0; gap:5px }
+.ci-trace .ci-trace-steps button { display:flex; gap:7px; align-items:center; justify-content:center; padding:6px }
+.ci-trace .ci-trace-steps b { font-weight:500 }
+.ci-trace .ci-trace-steps span { margin:0; font-weight:600; font-size:15px }
+.ci-trace .ci-observe-actions button { text-align:center; font-size:13px; padding:7px 12px }
+.ci-trace .ci-trace-current { min-height:86px }
+@container (max-width: 630px) {
+  .ci-trace .ci-trace-steps b { display:none }
+  .ci-trace .ci-trace-current { min-height:120px; padding:10px 12px }
+  .ci-trace .ci-observe-actions { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px }
+  .ci-trace .ci-observe-actions button { padding:6px 4px }
+  .ci-trace .ci-observe-actions [data-ci-action="compare"] { grid-column:1 / -1 }
+}

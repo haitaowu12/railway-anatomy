@@ -159,8 +159,8 @@ export const CROSS_SYSTEM_INTERFACES = [
 export const CONTROL_PROJECT_EXAMPLES = [
   {title:'Metrolinx: SCADA includes communications equipment',text:'Section C2.2.14 of the 2016 LRT design criteria includes communications-equipment monitoring at stations, maintenance facilities and the operations control centre. It illustrates a SCADA scope that covers several railway functions.',sources:['OC10']},
   {title:'Telecom SCADA: direct and native-manager acquisition',text:'Racomm’s published telecom SCADA example acquires equipment conditions directly or through native managers, across several communications services. Davicom separately documents possible remote telecom-equipment controls. The available points and permissions depend on the equipment and its configured interface.',sources:['OC11','OC14']},
-  {title:'Crossrail: BMS boundaries are explicit',text:'The published HVAC narrative excludes life-safety ventilation plant from its BMS and describes selected building alarms being relayed through SCADA. Its ventilation control supplier describes separate VCS interfaces to wider SCADA and signalling.',sources:['CI01','CI02']},
-  {title:'MTR: a broader ECS scope',text:'The 2025 Urban Lines procurement describes central ECS control and monitoring for both station and tunnel equipment, through PLCs and remote I/O. The notice describes the planned replacement scope.',sources:['CI03']},
+  {title:'London’s building controls',text:'Crossrail’s design assigns the building management system (BMS) tasks such as comfort ventilation and drainage. It excludes direct monitoring and control of life-safety plant such as tunnel fans and smoke extract. Selected building alarms can still reach the control room through SCADA.',sources:['CI01','CI02']},
+  {title:'Hong Kong’s environmental controls',text:'MTR’s 2025 notice describes remote terminal units already serving station and tunnel plant. It proposes replacing them at 19 locations with redundant programmable controllers and remote input/output modules. The central system would also monitor the health of that new equipment. The notice describes planned work and gives no commissioning results.',sources:['CI03']},
   {title:'Melbourne: allocated TVCS and BMS interfaces',text:'The interim-design account lists TVCS duties and a train-control interface, alongside a separate BMS scope covering several station services. Each interface needs its own definition of information and permitted requests.',sources:['CI04']},
   {title:'Common products also vary',text:'An integrated station platform can combine presentations and selected functions. A lift monitoring API may be status-only, while another product permits authorized service switching. The interface definition states which information and requests each product supports.',sources:['F03','CI08','CI09']},
 ];
@@ -192,16 +192,16 @@ export function evaluateControlInterface(input={}){
     {label:'Transport',actor:'transport',text:!canRequest?'No request is sent on a monitoring-only or absent interface.':lost?'The supervisory link is unavailable. Delivery cannot be established.':'The defined application interface carries a request; the network does not decide its authority.'},
     {label:'Local decision',actor:'local',text:!canRequest||lost?'No local action is inferred from this common interface.':local?'In this selected case, local control is selected and the remote request is rejected.':domain.localAction},
     {label:'Outcome evidence',actor:'field',text:!canRequest||lost||local?'The trace has no confirmed field outcome.':missing?'Feedback is unavailable. A received or accepted request does not establish the result.':domain.feedback},
-    {label:'Operator conclusion',actor:'common',text:!canRequest?'Monitoring capability does not grant a control capability.':lost?'Request delivery and present field state are unconfirmed.':local?'Rejected remote request; status monitoring can continue.':missing?'Accepted does not mean completed: show an unconfirmed outcome, not a successful equipment state.':'Use the separately returned feedback to determine the outcome.'},
+    {label:'Operator conclusion',actor:'common',text:!canRequest?(mode==='absent'?'No common display participates. Check the separate native application for its own functions.':'The common display can read selected points but cannot send this request.'):lost?'Request delivery and present field state are unconfirmed.':local?'Rejected remote request; status monitoring can continue.':missing?'Accepted does not mean completed: show an unconfirmed outcome, not a successful equipment state.':'Use the separately returned feedback to determine the outcome.'},
   ];
   else steps=[
     {label:'Field observation',actor:'field',text:`${domain.examplePoint}: ${domain.pointType.toLowerCase()}. The point describes its source, not the entire subsystem.`},
-    {label:'Local acquisition',actor:'local',text:'The source sends a named value or state together with quality and time information. A summary combines several conditions, so check what it includes.'},
+    {label:'Local acquisition',actor:'local',text:missing?'The selected point is unavailable. Its quality can still be reported, but a fresh field value cannot be inferred.':'The source reports a named point with time and quality. A summary can combine several conditions.'},
     {label:'Transport',actor:'transport',text:lost?'The supervisory link is unavailable. Do not refresh a last-known value as if it were a current observation.':'The network carries the application data. A working link and a fresh, valid reading are separate observations.'},
     {label:'Native supervision',actor:'native',text:lost?'The native supervisory application lacks fresh data from this path.':missing?'The selected feedback point is unavailable even though communication can be present.':`${domain.supervisor} presents the received state with its quality and age.`},
-    {label:'Common supervisory view',actor:'common',text:mode==='absent'?'No common supervisory interface is included. Information remains with the native application or local equipment.':lost||missing?'Show unavailable/stale or unconfirmed information, not a fresh normal state.':'Only the points selected in the integration contract are forwarded. The common display does not acquire every internal measurement.'},
+    {label:'Common supervisory view',actor:'common',text:mode==='absent'?'No common supervisory interface is included. The native application and its data quality are the relevant limits here.':lost||missing?'Show unavailable/stale or unconfirmed information, not a fresh normal state.':'Only the points selected in the integration contract are forwarded. The common display does not acquire every internal measurement.'},
   ];
-  return {state,domain,mode,canRequest,architecture:architectures.get(state.architecture),scenario:CONTROL_SCENARIOS.find(s=>s.id===state.scenario),steps,active:steps[state.step],remoteQuality:lost?'Unavailable — last value is not current':missing?'Selected feedback unavailable':'Received information; quality still matters',commandState:!canRequest?'No common-display command interface':lost?'Delivery unavailable':local?'Rejected in selected local mode':missing?'Outcome unconfirmed':'Permitted interface; outcome requires feedback',localState:lost?domain.loss:domain.localAction,interfaces:CROSS_SYSTEM_INTERFACES.filter(e=>e.from===domain.id||e.to===domain.id)};
+  return {state,domain,mode,canRequest,architecture:architectures.get(state.architecture),scenario:CONTROL_SCENARIOS.find(s=>s.id===state.scenario),steps,active:steps[state.step],remoteQuality:lost?'Link lost · last value is stale':missing?'Link available · point unavailable':local?'Local mode · monitoring continues':'Link available · check point quality',commandState:!canRequest?'No common-display command interface':lost?'Delivery unavailable':local?'Rejected in selected local mode':missing?'Outcome unconfirmed':'Permitted interface; outcome requires feedback',localState:lost?domain.loss:local?'Local mode is selected. The controller rejects remote requests in this example.':domain.localAction,interfaces:CROSS_SYSTEM_INTERFACES.filter(e=>e.from===domain.id||e.to===domain.id)};
 }
 
 export function getInterfaceContext(conceptId,viewId,variantId){
@@ -214,7 +214,7 @@ export function getInterfaceContext(conceptId,viewId,variantId){
     'occ-information-quality':'telecom','occ-record-timeline':'telecom','occ-alarm-queue':'telecom',
     'occ-cctv-assessment':'security','occ-passenger-communications':'passenger','occ-access-supervision':'security'
   };
-  if(previousApplication[conceptId])return {domain:previousApplication[conceptId]};
+  if(Object.hasOwn(previousApplication,conceptId))return {domain:previousApplication[conceptId]};
   const domain=CONTROL_DOMAINS.find(d=>d.components.includes(conceptId));
   if(domain)return {domain:domain.id};
   if(viewId==='station-networks')return {domain:variantId==='building'?'building':variantId==='power'?'traction':'building'};
@@ -222,8 +222,8 @@ export function getInterfaceContext(conceptId,viewId,variantId){
   if(viewId==='fire-systems')return {domain:'fire'};
   if(/^communications-network/.test(viewId||''))return {domain:'network'};
   if(viewId==='communications-telephony'&&variantId==='operational-radio')return {domain:'radio'};
-  if(/^communications-passenger|communications-telephony/.test(viewId||''))return {domain:'passenger'};
-  if(/^communications-video|communications-security/.test(viewId||''))return {domain:'security'};
+  if(['communications-passenger','communications-telephony'].includes(viewId))return {domain:'passenger'};
+  if(['communications-video','communications-security'].includes(viewId))return {domain:'security'};
   if(viewId==='communications-scada')return {domain:'building'};
   return {}; // No inferred functional owner for an unrelated or unknown context.
 }

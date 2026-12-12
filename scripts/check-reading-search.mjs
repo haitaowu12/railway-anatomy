@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {searchReading,mountReadingSearch} from '../dist/reading-search.js';
-import {CONCEPTS,SOURCES} from '../dist/catalog.js';
+import {PROCESS_VIEWS} from '../dist/process-data.js';
+import {CONCEPTS,SOURCES,ARCHITECTURES} from '../dist/catalog.js';
 import {READING_GUIDES} from '../dist/reading-guides.js';
 
 const html=await readFile(new URL('../dist/reading.html',import.meta.url),'utf8');
@@ -11,17 +12,27 @@ const normalized=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCas
 const entries=[...html.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/g)].filter(([,attrs])=>attrs.includes('data-reading-kind')).map(([,attrs,body])=>{
  const attr=name=>decode(attrs.match(new RegExp(`\\b${name}="([^"]+)"`))[1]);
  const id=attr('id'),title=attr('data-reading-title');
- return {id,title,kind:attr('data-reading-kind'),section:attr('data-reading-section'),textContent:plain(body),titleKey:normalized(title),search:normalized(id+' '+plain(body))};
+ return {id,title,aliases:[...body.matchAll(/<section id="([^"]+)"/g)].map(m=>normalized(m[1])),kind:attr('data-reading-kind'),section:attr('data-reading-section'),textContent:plain(body),titleKey:normalized(title),search:normalized(id+' '+plain(body))};
 });
 assert.equal(entries.filter(entry=>entry.kind==='concept').length,CONCEPTS.length);
 assert.equal(entries.filter(entry=>entry.kind==='guide').length,READING_GUIDES.length);
 assert.equal(entries.filter(entry=>entry.kind==='source').length,new Set(SOURCES.map(source=>source.url)).size);
 assert.equal(new Set(entries.map(entry=>entry.id)).size,entries.length);
+assert.equal(searchReading(entries,'PM01')[0].id,'PM01');
+for(const item of SOURCES){
+ const canonical=SOURCES.find(s=>s.url===item.url);
+ assert.equal(searchReading(entries,item.id)[0]?.id,canonical.id,item.id+' should find the associated source first');
+}
 assert.equal(searchReading(entries,'point machine')[0].id,'concept-track-point-machine');
 assert(searchReading(entries,'SCADA','concept').some(entry=>entry.id==='concept-power-scada'));
 assert(searchReading(entries,'handover','guide').length>0);
 assert(searchReading(entries,'Alstom','source').length>0);
 assert(searchReading(entries,'Alstom','source').every(entry=>entry.kind==='source'));
+assert.equal(searchReading(entries,'','process').length,Object.keys(PROCESS_VIEWS).length);
+assert.equal(searchReading(entries,'','architecture').length,ARCHITECTURES.length+1);
+assert(searchReading(entries,'ETCS','architecture').some(e=>e.id==='architecture-etcs-radio'));
+assert(searchReading(entries,'SkyTrain','case').some(e=>e.id==='case-RDX04'));
+assert(searchReading(entries,'section is clear','guide').some(e=>e.id==='guide-detection-evidence'));
 assert.equal(searchReading(entries,'qzxv-unlisted-part').length,0);
 assert.equal(searchReading(entries,'   ').length,0);
 assert.match(html,/<section id="reading-search"[^>]* hidden>/,'No-JavaScript readers should not encounter an inactive control');
@@ -31,7 +42,7 @@ for(const result of searchReading(entries,'ventilation'))assert(html.includes(`i
 // Execute the shipping pagination handler with articles from the generated
 // reading edition. This bounded DOM fixture tracks focus, not browser layout.
 const controls=new Map();
-const doc={activeElement:null,getElementById:id=>controls.get(id),querySelectorAll(selector){assert.equal(selector,'article[data-reading-kind]');return entries.map(entry=>({id:entry.id,textContent:entry.textContent,dataset:{readingKind:entry.kind,readingTitle:entry.title,readingSection:entry.section}}));}};
+const doc=Object.assign(new EventTarget(),{activeElement:null,getElementById:id=>controls.get(id),querySelectorAll(selector){assert.equal(selector,'article[data-reading-kind]');return entries.map(entry=>({id:entry.id,querySelectorAll(selector){assert.equal(selector,'section[id]');return entry.aliases.map(id=>({id}));},textContent:entry.textContent,dataset:{readingKind:entry.kind,readingTitle:entry.title,readingSection:entry.section}}));}});
 class Control extends EventTarget{
  constructor(id){super();this.id=id;this.hidden=false;this.value='';this.links=[];}
  focus(){doc.activeElement=this;}

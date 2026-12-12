@@ -10,18 +10,21 @@ export const STUDY_GUIDES = [
     "sections": [
       {
         "heading": "Compare collection and return",
-        "text": "Start with Fourth rail · DC, then select Third rail · DC. Both collect power through a shoe touching a conductor rail. Fourth rail has a separate conductor and shoe for the normal return current. Third rail returns through wheel connections and the running rails. The side-by-side conductors in this teaching model make the two electrical paths visible.",
+        "text": "Start with Fourth rail · DC, then select Third rail · DC. Both collect power through a shoe touching a conductor rail. Fourth rail has a separate conductor and shoe for the normal return current. Third rail returns through wheel connections and the running rails. Here the two conductors are stacked vertically on one side. London Underground’s composite conductor system places its negative rail between the running rails. Compare the side-contact shoe shown here with the top-contact shoe on Network Rail’s 750 V DC third rail.",
         "sources": [
           "EL01",
+          "EL08",
           "EL02",
           "P01"
         ]
       },
       {
         "heading": "A pantograph can collect AC or DC",
-        "text": "Compare Overhead · DC with Overhead · AC. Both use a pantograph touching the contact wire and a return through the running rails. In the DC example, the substation rectifies AC into DC. In the conventional AC example, the train carries a transformer and line converter before the DC link and motor inverter.",
+        "text": "Compare Overhead · DC with Overhead · AC. Both use a pantograph touching the contact wire and a return through the running rails. The Metrolinx light rail manual specifies 750 V DC overhead in Ontario. Network Rail describes 25 kV AC overhead in Britain. In the DC example, the substation rectifies AC into DC. In the conventional AC example, the train carries a transformer and line converter before the DC link and motor inverter.",
         "sources": [
           "EL03",
+          "EL05",
+          "EL09",
           "E01",
           "E02",
           "P01"
@@ -53,6 +56,9 @@ export const STUDY_GUIDES = [
       "E02",
       "E03",
       "EL01",
+      "EL05",
+      "EL08",
+      "EL09",
       "EL02",
       "EL03",
       "P01",

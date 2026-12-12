@@ -1,3 +1,4 @@
+import {PASSAGE_EVENTS} from './detection-passage.js';
 import {turnoutGuide} from './turnout-journey.js';
 // Enable playback only where motion explains an authored mechanism. These
 // captions describe the illustration, not a real railway operating sequence.
@@ -150,7 +151,7 @@ export function applyMotionGuides(views){
   enable('axle-disc-brake','wzt','Opposed pads on an axle disc',[
     step(0,'Running gaps','Each pad starts clear of its own disc face. The caliper is mounted to the fixed bracket.'),
     step(.16,'Pads approach','The pads move towards the disc from opposite sides. The disc does not move sideways.'),
-    step(.4,'Both faces contact','Both pads reach the friction band. The amber witnesses mark contact, not braking force.'),
+    step(.4,'Both faces contact','The amber marks show pad contact as the wheelset slows. The timing illustrates motion only.'),
     step(.88,'Pads withdraw','Both pads move outward. The disc, axle and fixed attachment remain in place.'),
     step(1,'Gaps restored','The two gaps are open again. Orbit to see the difference between the disc hub and the fixed caliper mount.')
   ],10);
@@ -168,33 +169,33 @@ export function applyMotionGuides(views){
     step(1,'Beyond the crossing','Both treads have returned to ordinary running rails. The transfer region varies with wheel and crossing shape.')
   ],12);
   enable('train-detection','track-circuit','Wheelset shunt and track-circuit indication',[
-    step(0,'Section clear','Both illustrated axles are outside the section. The relay is shown energized in this simplified unfailed circuit.'),
-    step(.18,'First axle enters','A conductive wheelset bridges the rails within the section. The receiver and section indication change.'),
-    step(.32,'Both axles inside','The section remains occupied while either illustrated axle provides the shunt.'),
-    step(.72,'First axle leaves','The rear axle remains inside, so the occupied indication is retained.'),
-    step(.86,'Last axle clears','Both axles are beyond the section. The circuit returns to its clear indication in this fault-free example.'),
+    step(0,'Section clear','Trace the blue loop from the feed along one rail, through the relay and back along the other rail. The relay is energized in this healthy example.'),
+    step(PASSAGE_EVENTS.firstIn,'First axle enters','The first wheelset bridges the rails. The amber path now bypasses the relay, which drops out.'),
+    step(PASSAGE_EVENTS.lastIn,'Both axles inside','Each wheelset provides a path between the rails. The two amber bridges show where current can cross, without modelling how much takes each path.'),
+    step(PASSAGE_EVENTS.firstOut,'First axle leaves','The front axle has crossed the insulated joints. The rear wheelset still shunts this section, so the relay stays de-energized.'),
+    step(PASSAGE_EVENTS.lastOut,'Last axle clears','Both axles are beyond the section. The circuit returns to its clear indication in this fault-free example.'),
     step(1,'Observe the distinction','The receiver responds to the electrical circuit. Rail contamination, circuit faults and wheel–rail contact can affect the indication.')
   ],14);
   enable('train-detection','axle-counter','Entry, exit and remaining axle counts',[
     step(0,'Zero count before entry','The assumed valid example begins with no axle in the section. Amber marks are entries, cyan marks exits and pale marks the difference.'),
-    step(.18,'First entry','The leading axle passes the entry head. The cumulative entry count increases to one.'),
-    step(.32,'Two entries','Both axles have entered and neither has exited. The remaining count is two.'),
-    step(.72,'First exit','One axle has passed the exit head. Entries remain two, exits become one and one axle remains.'),
-    step(.86,'Counts balanced','Two entries and two exits leave a zero difference in this unfailed example. The cumulative counts remain visible.'),
+    step(PASSAGE_EVENTS.firstIn,'First entry','The leading axle passes the entry head. The cumulative entry count increases to one.'),
+    step(PASSAGE_EVENTS.lastIn,'Two entries','Both axles have entered and neither has exited. The remaining count is two.'),
+    step(PASSAGE_EVENTS.firstOut,'First exit','One axle has passed the exit head. Entries remain two, exits become one and one axle remains.'),
+    step(PASSAGE_EVENTS.lastOut,'Counts balanced','Two entries and two exits leave a zero difference in this unfailed example. The cumulative counts remain visible.'),
     step(1,'Passage complete','A zero difference supports a clear indication only while the counting system remains valid. Faults and recovery require separate checks.')
   ],14);
   enable('train-detection','axle-counter-stopped','Compare counts when the second axle stays inside',[
     step(0,'Before entry','No axle is inside the section in this teaching example.'),
-    step(.18,'First entry','The entry head sees the leading axle. The section is occupied.'),
-    step(.32,'Both inside','Two entered, none exited; both axles remain.'),
-    step(.72,'First exit','The front axle has crossed the exit head. One remains inside.'),
+    step(PASSAGE_EVENTS.firstIn,'First entry','The entry head sees the leading axle. The section is occupied.'),
+    step(PASSAGE_EVENTS.lastIn,'Both inside','Two entered, none exited; both axles remain.'),
+    step(PASSAGE_EVENTS.firstOut,'First exit','The front axle has crossed the exit head. One remains inside.'),
     step(1,'Stopped inside','Two entries, one exit. The zero-count clear condition is not met. Compare this with the complete pass.')
   ],14);
   enable('train-detection','balise','A passing reference followed by odometry',[
     step(0,'Before the reference','The onboard reader approaches the track-mounted transponder. A balise is not a continuously broadcasting track-occupancy detector.'),
-    step(.45,'Approach the coupling region','The reader nears the localized exchange region above the balise.'),
-    step(.5,'Reference received','The passing point supplies a reference. The displayed reference marker is retained after the train moves away.'),
-    step(.75,'Beyond the reference','The distance-estimate line grows from the retained reference as the wheelset travels onward.'),
+    step(.45,'Approach the coupling region','The train antenna energizes the passive Eurobalise as it approaches. The rings mark the local exchange area.'),
+    step(.5,'Reference received','The onboard equipment receives a telegram. The yellow marker on the display records the position reference. Distance from this point starts at zero.'),
+    step(.75,'Beyond the reference','The train has left the balise. The blue line grows from the retained marker as odometry estimates travel since the reference.'),
     step(1,'Reference retained','The balise supplies a location reference at one point. Onboard motion measurements estimate travel between references.')
   ],14);
   enable('depot-maintenance','lifting','Lower one bogie, then transfer the carrier',[
@@ -214,10 +215,24 @@ export function applyMotionGuides(views){
   enable('railway','movement','Two trains, three station stops',[
     step(0,'Outer platforms','The two trains wait on separate tracks at opposite ends.'),
     step(.24,'Between stops','Both trains travel towards the middle station.'),
-    step(.50,'Middle platform','Both trains stop alongside the middle platform.'),
-    step(.73,'Next station','Each train leaves the middle platform towards the opposite end.'),
+    step(.50,'Middle station','The two trains stop on separate tracks, each beside its own platform.'),
+    step(.73,'Next station','Each train leaves the middle station towards the opposite end.'),
     step(1,'Outer platforms','Both trains have reached their final platforms. Use Replay to repeat the sequence.')
   ],16);
+  // These two sequences trace functional connections. The trains remain at
+  // the outer stops and the sequence clock has no electrical time scale.
+  enable('railway','power','Follow the DC circuit',[
+    step(0,'Supply','Start at the substation. The amber path represents the outgoing DC supply after conversion and protection.'),
+    step(.30,'Vehicle loads','Each vehicle connects across the supply and return. The two loads are in parallel.'),
+    step(.65,'Return','Follow the cyan path from each load back to the substation. Both sides of the circuit are needed for current to flow.'),
+    step(1,'Complete circuit','The highlights trace one circuit in reading order. They do not show the time it takes electricity to travel.')
+  ],12);
+  enable('railway','information','Trace the communications network',[
+    step(0,'Backbone','Find the link shared by the control centre and station equipment. Violet lines represent communication links.'),
+    step(.30,'Station branches','A station connects local devices to the wider network. A link alone cannot tell you whether a message is current.'),
+    step(.65,'Power and depot','The control centre also exchanges information with substation and depot equipment. Local controls have their own responsibilities.'),
+    step(1,'Shared network','The order follows the drawing. It does not define message direction, timing or who can authorise a movement.')
+  ],12);
   enable('depot-yard','reception','Arrival on the reception road',[
     step(0,'On the reception road','The train is already past the yard connection. Follow the highlighted alignment to find its approach.'),
     step(.38,'Roll forward','The wheelsets turn as the train moves along the straight reception road.'),

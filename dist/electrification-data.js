@@ -2,6 +2,34 @@ import { ELECTRIFICATION_CHOICES } from './electrification.js';
 
 export const ELECTRIFICATION_SOURCES = [
   {
+    id:'EL08',title:'Track Handbook 12 · Composite conductor rail installation and maintenance',
+    publisher:'London Underground · Transport for London',
+    url:'https://foi.tfl.gov.uk/FOI-3494-2526/G3212_Redacted.pdf#page=4',
+    description:'Section 3.1 locates the positive conductor outside the running rails and the negative conductor between them.',
+    scope:'A London Underground layout for comparison with the model’s stacked rails. The handbook describes specific composite conductors.'
+  },
+  {
+    id:'EL09',title:'LRT Design Criteria Manual · Chapter C1, Traction Power',
+    publisher:'Metrolinx',
+    url:'https://assets.metrolinx.com/image/upload/Documents/Engineering/LRT_Design_Criteria_Manual_DCM_LRT-001_REV01.pdf#page=507',
+    description:'Section C1.4.1 specifies nominal 750 V DC via an overhead contact system and discusses regenerative braking.',
+    scope:'2016 light rail design criteria in Ontario. This is a design example, with no claim about a particular as-built line.'
+  },
+  {
+    id:'EL10',title:'Electrification Asset Usage Charge · Overhead line components',
+    publisher:'Network Rail',
+    url:'https://www.networkrail.co.uk/wp-content/uploads/2017/02/EAUC-conclusions-Presentation-to-TESG-1.pdf#page=3',
+    description:'The labelled overhead arrangement distinguishes the catenary, droppers, contact wire and insulating supports.',
+    scope:'Slide 3 of a 2013 presentation. The illustrated span uses simplified straight alignment and omits additional return conductors.'
+  },
+  {
+    id:'EL11',title:'Pantographs and carbon strips',
+    publisher:'Schunk Transit Systems',
+    url:'https://backend.schunk-group.com/Schunk/BU-Transit-Systems/Documents/Brochures/Schunk-Transit-Systems-EN.pdf#page=4',
+    description:'Pages 6–7 illustrate articulated arms, contact frames and several carbon strip designs, including insulating horns.',
+    scope:'Supplier examples of the mechanical support and sliding interface. The raised collector in the model uses illustrative proportions.'
+  },
+  {
     "id": "EL01",
     "title": "Third rail",
     "publisher": "Network Rail",
@@ -15,7 +43,7 @@ export const ELECTRIFICATION_SOURCES = [
     "publisher": "Railway Engineering Institution (formerly PWI)",
     "url": "https://www.railei.org/wp-content/uploads/2022/04/UTE-Chapter-03.pdf",
     "description": "The electrification section distinguishes third-rail running-rail return from fourth-rail separate return, and describes alternative collector contact faces.",
-    "scope": "Section 3.12 explains conductor-rail circuits. The atlas arranges the two fourth-rail conductors side by side to show the separate supply and return paths."
+    "scope": "Section 3.12 explains conductor-rail circuits. The atlas stacks the two fourth-rail conductors vertically on one side to show the separate supply and return paths."
   },
   {
     "id": "EL03",
@@ -334,10 +362,11 @@ export const ELECTRIFICATION_CONCEPTS = [
     "label": "Overhead contact wire and catenary",
     "summary": "The contact wire provides the sliding surface for the pantograph.",
     "details": [
-      "In this catenary arrangement, short vertical droppers suspend the lower contact wire from the upper supporting wire. Masts and insulated supports hold the assembly above the track.",
-      "The same collection method appears in the overhead DC and AC examples. The supply and conversion equipment determines which electrical arrangement is selected."
+      "The pantograph touches the lower wire. Look up from that contact to the short vertical links called droppers. The upper wire, or messenger, sags between supports, so the droppers shorten near midspan to hold the contact wire level in this illustration.",
+      "A pantograph alone cannot tell you the voltage or current type. Compare the overhead DC and AC arrangements, then look under the train for the change in conversion equipment. The span omits lateral stagger and dynamic deflection."
     ],
     "sources": [
+      "EL10",
       "EL03"
     ],
     "related": [
@@ -360,6 +389,7 @@ export const ELECTRIFICATION_CONCEPTS = [
       "Inspect the supports alongside the pantograph to see how the contact surface is held in position above the vehicle."
     ],
     "sources": [
+      "EL10",
       "EL03"
     ],
     "related": [
@@ -382,6 +412,7 @@ export const ELECTRIFICATION_CONCEPTS = [
       "Separate the base, arms and head. Both overhead DC and AC use a pantograph here; the conventional AC example also carries a transformer and line converter."
     ],
     "sources": [
+      "EL11",
       "EL03",
       "E02"
     ],
@@ -427,6 +458,7 @@ export const ELECTRIFICATION_CONCEPTS = [
       "Separate the arm assembly from the base and head to identify its pivots and supporting links. The close-up shows their arrangement in a fixed position."
     ],
     "sources": [
+      "EL11",
       "EL03"
     ],
     "related": [
@@ -444,10 +476,11 @@ export const ELECTRIFICATION_CONCEPTS = [
     "label": "Pantograph head and contact strips",
     "summary": "The contact strips slide along the underside of the wire.",
     "details": [
-      "The head supports the strips that collect current from the moving contact. Their surface and condition affect the electrical and mechanical contact with the wire.",
-      "Separate the head from the arms and inspect the contact surface at the top of the collector."
+      "The two dark carbon strips are the sliding surfaces. Their carriers support them above the upper fork. The pale ends curve down beyond the flat contact area.",
+      "On this collector both strips touch the same wire. They differ from a fourth-rail pair of shoes, where separate conductors serve supply and return."
     ],
     "sources": [
+      "EL11",
       "EL03"
     ],
     "related": [
@@ -465,10 +498,11 @@ export const ELECTRIFICATION_CONCEPTS = [
     "label": "Supply collector shoe",
     "summary": "A collector shoe provides sliding contact with the supply rail.",
     "details": [
-      "Conductor-rail systems can use top, side or bottom contact. This model uses side contact so the shoe and its conductor are visible together.",
+      "The shoe presses sideways onto the exposed face here. Network Rail’s 750 V DC third rail uses top contact. Bottom contact is another possible arrangement.",
       "Third rail has a supply shoe. Fourth rail adds a separate return shoe. Overhead collection replaces the supply shoe with a pantograph."
     ],
     "sources": [
+      "EL01",
       "P11",
       "EL02"
     ],
@@ -489,9 +523,10 @@ export const ELECTRIFICATION_CONCEPTS = [
     "summary": "A fourth-rail train has a separate shoe for the normal traction return.",
     "details": [
       "The return shoe contacts a second conductor rail, completing the traction circuit separately from the running rails.",
-      "The model places the supply and return conductors together on one side, leaving the centre available for the LIM reaction rail. This teaching layout shows the circuit distinction; rail positions vary between installations."
+      "Here the lower shoe touches the return rail below the supply rail, leaving the centre free for a linear motor reaction rail. London Underground’s composite system places its negative rail between the running rails and its positive rail outside."
     ],
     "sources": [
+      "EL08",
       "EL02"
     ],
     "related": [
@@ -902,12 +937,14 @@ export function applyElectrificationCatalog(sources,concepts){
     "label": "Current collection interface",
     "summary": "Shoes contact conductor rails; a pantograph contacts overhead wire.",
     "details": [
-      "The collector provides a moving electrical contact between the train and its supply. Either AC or DC can be collected overhead.",
+      "The collector slides along the supply conductor. Network Rail describes 25 kV AC overhead collection. In Ontario, the Metrolinx light rail design manual specifies 750 V DC overhead. Both can use a pantograph.",
       "Fourth rail adds a separate return shoe. The other three examples return traction current through the wheelsets and running rails."
     ],
     "sources": [
       "EL02",
       "EL03",
+      "EL05",
+      "EL09",
       "P11"
     ]
   },

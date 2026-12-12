@@ -20,3 +20,26 @@
 @media(max-width:900px){.electrical-principle{grid-template-columns:1fr;gap:20px}.principle-circuit{max-width:480px;width:100%;margin:auto}.principle-waveforms{width:100%}}
 
 .principle-waveforms svg text{font-size:26px}.turns-ratio{text-align:center;font-size:12px;margin:5px 0;color:var(--muted)}
+.electrical-principle{container-type:inline-size}
+.electrical-presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:10px 0}
+.electrical-presets button{background:var(--paper,#fff);color:var(--ink);border:1px solid var(--line,#b8c8df);border-radius:7px;font:600 13px "IBM Plex Sans",sans-serif;min-height:40px;padding:3px 0}
+.electrical-presets button:hover,.electrical-presets button:focus-visible{border-color:#244acb}
+.electrical-presets button[aria-pressed=true]{background:#244acb;color:white;border-color:#244acb}
+.electrical-reading{font-size:14px;margin-top:6px;border-radius:7px}
+.electrical-cursor circle{stroke:#fff;stroke-width:2}
+.sample-A,.sample-primary{fill:#aa6b37}
+.sample-B,.sample-secondary{fill:#216e85}
+.sample-C,.sample-flux{fill:#3c8359}
+.sample-dc{fill:#245546}
+.bridge-in,.bridge-out,.load-direction{fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.bridge-in,.load-direction{stroke:#b46b09}
+.bridge-out,[data-diode$="-"].conducting .bridge-wire{stroke:#216eae;stroke-width:5}
+[data-diode$="-"].conducting .diode-symbol{stroke:#145b9b;fill:#85c2f8}
+.principle-parts button{font-size:13px}
+@container (max-width:735px){
+ .principle-circuit,.principle-waveforms{grid-column:1/-1;max-width:500px;margin:auto;width:100%}
+ .principle-parts{gap:2px 12px}
+ .electrical-presets button{min-height:44px}
+ .principle-waveforms svg text{font-size:31px}
+ .principle-waveforms svg .wave-zero,.electrical-cursor text{font-size:24px!important}
+}

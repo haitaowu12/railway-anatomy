@@ -30,6 +30,8 @@ for(const id of ['control','communications','signalling','cbtc-network','etcs','
 
 const overrides = {
   'railway/movement':{motionKind:'mechanism'},
+  'railway/power':{motionKind:'trace'},
+  'railway/information':{motionKind:'trace'},
   'depot-yard/hall-arrival':{motionKind:'mechanism'},
   'depot-yard/reception':{motionKind:'mechanism'},
   'crossing/diamond':{label:'Diamond crossing layout',motionKind:'static'},

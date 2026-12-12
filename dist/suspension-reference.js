@@ -1,7 +1,7 @@
 // ContiTech DE202011110308U1 fig. 1. Radial coordinates are illustrative.
 import {createEquipmentDetails} from './equipment-details.js';
 
-export const SUSPENSION_VIEWS={'secondary-suspension':{camera:[2.7,1.45,5.8],target:[0,.87,0],distance:8}};
+export const SUSPENSION_VIEWS={'secondary-suspension':{camera:[1.8,1.12,5.8],target:[0,.87,0],distance:8}};
 const SOURCE='N-AIRSPRING';
 const STROKE=.22;
 const SECTION=Math.PI;
@@ -30,17 +30,24 @@ export function buildSuspensionView(id,api){
   };
   box(fixed,[2.05,.15,1.32],steel,[0,.075,-.06]);
   cylinder(fixed,.61,.075,machined,[0,.1875,0],null,48);
-  const series=section(fixed,'spring-series-elastomer','Lower series elastomer','This separate rubber element remains in the path in both states.',[[0,.225],[.49,.225],[.572,.26],[.60,.35],[.57,.44],[.49,.475],[0,.475]],rubber);
+  const series=section(fixed,'spring-series-elastomer','Lower series elastomer','This rubber spring sits below the air chamber. Both support paths pass through it to the bogie. Its own compression is held fixed here.',[[0,.225],[.49,.225],[.572,.26],[.60,.35],[.57,.44],[.49,.475],[0,.475]],rubber);
   const rim=section(fixed,'spring-lower-rim','Bogie-side rim','Retains the lower bead. Its central seat faces the cover-mounted bump stop.',[[0,.475],[.52,.475],[.59,.485],[.62,.515],[.61,.565],[.50,.565],[.50,.55],[0,.55]],machined);
-  const cover=section(body,'spring-cover-reservoir','Cover and auxiliary air volume','The cover follows the carbody; a hollow annular chamber communicates with the bellows.',[[0,.20],[.73,.20],[.73,-.04],[.61,-.04],[.61,.13],[.21,.13],[.21,0],[0,0]],steel);
+  const cover=section(body,'spring-cover-reservoir','Cover and auxiliary air volume','The upper cover moves with the carbody. The recesses either side of the stop are sections through one annular air volume connected to the bellows.',[[0,.20],[.73,.20],[.73,-.04],[.61,-.04],[.61,.13],[.21,.13],[.21,0],[0,0]],steel);
   box(body,[1.84,.10,1.02],steel,[0,.25,-.07]);
   for(const x of [-.65,.65])for(const z of [-.33,.12]){
     cylinder(body,.035,.11,machined,[x,.26,z],null,6);
     cylinder(fixed,.036,.10,machined,[x,.16,z],null,6);
   }
-  const bumper=section(body,'spring-emergency-bumper','Cover-mounted bump stop','This internal elastomer is clear of the lower rim under air support and contacts the rim when the cover settles.',[[0,0],[.29,0],[.284,-.16],[.23,-.38],[.18,-.42],[0,-.42]],buff);
+  const bumper=section(body,'spring-emergency-bumper','Cover-mounted bump stop','This design carries the rubber stop on the cover. When the gap closes, the stop bears on the rim. Figure 3 in the source shows a different design with the stop mounted below.',[[0,0],[.29,0],[.284,-.16],[.23,-.38],[.18,-.42],[0,-.42]],buff);
   const bellows=E.inspect(group(root,'spring-bellows'),'Rolling bellows',{sources:[SOURCE],description:'This flexible wall encloses the working volume. Its rolling lobe remains connected to both beads as the cover moves.'});
   const bellowsMesh=mesh(bellows,new THREE.LatheGeometry([],48),rubber);
+  // Cap both cut edges of the moving lobe. The fixed and moving beads
+  // must meet the rim and cover at every intermediate pose.
+  const edges=[-1,1].map(side=>{
+    const cap=mesh(bellows,new THREE.BufferGeometry(),rubberCut);
+    cap.material.side=THREE.DoubleSide;
+    return {side,cap};
+  });
   let last;
   const witness=(name,color)=>{
     const g=group(root,name);
@@ -57,18 +64,29 @@ export function buildSuspensionView(id,api){
     if(ratio===last)return;
     last=ratio;
     body.position.y=1.19-STROKE*ratio;
-    const high=body.position.y-.025;
-    const profile=[[.54,.54],[.59,.54],[.64,.50],[.70,.49],[.77,.52],[.825,.57],[.85,.64],[.845,.74],[.83,.84],[.80,.93],[.76,1],[.71,1],[.676,.966],[.665,.948]]
+    const high=body.position.y-.04;
+    const profile=[[.60,.545],[.63,.537],[.655,.51],[.70,.49],[.77,.52],[.825,.57],[.85,.64],[.845,.74],[.83,.84],[.80,.93],[.76,.986],[.73,1],[.69,1],[.66,1]]
       .map(([radius,f],i)=>new THREE.Vector2(radius, i<3?f:.51+(high-.51)*Math.max(0,Math.min(1,(f-.49)/.51))));
-    const all=[...profile,...profile.slice().reverse().map(v=>new THREE.Vector2(v.x-.027,v.y)),profile[0]];
+    const inner=profile.map(({x,y},i)=>{
+      // Offset along the local normal, especially at the horizontal ends.
+      const before=profile[Math.max(0,i-1)],after=profile[Math.min(profile.length-1,i+1)];
+      const normal=new THREE.Vector2(before.y-after.y,after.x-before.x).normalize();
+      return new THREE.Vector2(x,y).addScaledVector(normal,.027);
+    });
+    const all=[...profile,...inner.reverse(),profile[0]];
+    for(const {side,cap} of edges){
+      const section=new THREE.Shape(all.map(({x,y})=>new THREE.Vector2(side*x,y)));
+      cap.geometry.dispose();
+      cap.geometry=new THREE.ShapeGeometry(section);
+    }
     bellowsMesh.geometry.dispose();
     bellowsMesh.geometry=new THREE.LatheGeometry(all,56,Math.PI/2,SECTION);
     const stops=[...air.children,...emergency.children,...lower.children];
     for(let i=0;i<5;i++){
       const t=(i+.5)/5;
-      stops[i].position.set(.43,.61+(body.position.y-.61)*t,.14);
-      stops[5+i].position.set(0,.56+(body.position.y-.56)*t,.15);
-      stops[10+i].position.set(0,.24+(.49-.24)*t,.22);
+      stops[i].position.set(.43,.55+(body.position.y+.13-.55)*t,.05);
+      stops[5+i].position.set(0,.55+(body.position.y-.55)*t,.05);
+      stops[10+i].position.set(0,.225+(.55-.225)*t,.05);
     }
     air.visible=!contact; emergency.visible=contact;
   };

@@ -1,6 +1,7 @@
 import { normalizePlatformState } from './platform-config.js';
 
 export const STATION_PLATFORM_SOURCES = [
+  {id:'SP02',title:'How longer SkyTrain trains fit existing stations',publisher:'TransLink · The Buzzer, April 2026',url:'https://buzzer.translink.ca/2026/04/how-we-fit-new-longer-trains-into-skytrain-stations-built-40-years-ago/',description:'TransLink explains how a longer train changes the relationship between its stopping position, guideway monitoring equipment and staff walkways.',scope:'A Metro Vancouver example of fitting a new fleet to existing stations. The illustrative sensors and platform geometry here represent other arrangements.'},
   {
     "id": "SP01",
     "title": "Elevator and escalator glossary",
@@ -107,21 +108,35 @@ export const STATION_PLATFORM_CONCEPTS = [
 
 export const STATION_PLATFORM_CONCEPT_UPDATES = [
   {
+    id:'platform-intrusion',
+    summary:'Sensors watch a defined area of track beside the platform. The processor evaluates changes in that area.',
+    details:[
+      'Compare the two examples. In the Los Angeles Metro evaluation, an object interrupts a path between paired radar units. The Siemens example uses laser ranges to describe surfaces in three dimensions. The two examples observe different geometry.',
+      'In Vancouver, longer SkyTrain trains changed where the ends of a stopped train sat relative to guideway monitoring equipment. TransLink describes relocating equipment as part of the station upgrade. Follow the same change to the depot to see why maintenance bays also needed work.'
+    ],
+    sources:['N01','N02','SP02','N-OMC-FIT'],
+    caveat:'The illustrated detection paths are teaching examples. An alarm alone establishes neither the cause nor the response of a train.',
+    related:['platform-lidar','platform-radar','platform-response','platform-screen-door','depot-train-fit']
+  },
+  {
     "id": "platform-screen-door",
     "summary": "Platform doors form a barrier between the waiting area and the trainway.",
     "details": [
       "Compare an open edge with half-height and full-height barriers. Door openings align with the train’s boarding doors. Sensing and end access are separate choices that can be studied with the selected edge.",
-      "The full-height example places the drive above the opening. The half-height example uses side-post drives. Open their covers to follow how each mechanism moves the leaves."
+      "The full-height example places the drive above the opening. The half-height example uses side-post drives. Open their covers to follow how each mechanism moves the leaves. These are two illustrative drive choices. Barrier height alone does not specify the mechanism.",
+      "On London’s Elizabeth line, a typical screen module combines a sliding pair, fixed panels and a header with passenger displays. The curved platform at Tottenham Court Road required a different design from the straight platforms."
     ],
     "sources": [
       "N03",
-      "N09"
+      "N09",
+      "N-XR-DOOR"
     ],
     "related": [
       "platform-door-drive",
       "platform-door-proof",
       "platform-gap-detector",
       "platform-intrusion",
+      "station-pis",
       "doors"
     ]
   },
@@ -155,7 +170,7 @@ export const STATION_PLATFORM_CONCEPT_UPDATES = [
     "summary": "A local processor turns sensor evidence into a report at the railway interface.",
     "details": [
       "LiDAR uses laser light to measure distance; radar uses radio waves. Select one trainway sensing example and follow its connection to the local processor.",
-      "The processor sits in the rear service area. In the sequence, sensing is followed by a report and an associated camera view. Reporting the object provides information; the object remains in the monitored area."
+      "In this model the processor sits in the rear service area. The associated camera illustrates a separate video interface from the Siemens example. Selecting paired radar keeps that teaching overlay without implying the Los Angeles installation had the same interface."
     ],
     "sources": [
       "N01",
@@ -264,7 +279,7 @@ export const PLATFORM_ANIMATIONS = {
         "description": "The leaves are together, the closed contact is made and the lock indication is present."
       },
       {
-        "at": 0.19,
+        "at": 0.2,
         "label": "Lock released",
         "description": "The opening request is present and the bolt has withdrawn while the leaves are still together."
       },
@@ -411,7 +426,22 @@ export const STATION_LIFT_ANIMATION = {
 export function platformAnimationFor(state) {
   const {variant,platformEdge}=normalizePlatformState(state);
   if(variant==='platform-doors')return PLATFORM_ANIMATIONS[platformEdge==='open'?'openBoarding':'boarding'];
-  return PLATFORM_ANIMATIONS[variant==='interspace'?'interspace':variant==='platform-end'?'end':'sensing'];
+  if(variant==='platform-end')return PLATFORM_ANIMATIONS.end;
+  const guide=variant==='interspace'?PLATFORM_ANIMATIONS.interspace:PLATFORM_ANIMATIONS.sensing;
+  if(state.scenario==='sensor-unavailable'){
+    const missing=variant==='interspace'?'The object remains between the train and the barrier.':'The object remains in the marked area.';
+    return {label:'Sensor unavailable',steps:[
+      ...guide.steps.filter(step=>step.at<.38),
+      {at:.4,label:'No sensor evidence',description:missing+' The selected sensor is unavailable.'},
+      {at:.66,label:'No object report',description:'No new object report reaches the interface. The absence of a report cannot establish that the area is clear.'},
+      {at:1,label:'Condition unresolved',description:missing+' The observer can see it in the model even though the sensing path supplies no confirmation.'}
+    ]};
+  }
+  if(variant==='interspace')return guide;
+  const radar=state.platformSensor==='radar';
+  return {...guide,steps:guide.steps.map(step=>step.at===.4
+    ? {...step,description:radar?'The object interrupts the illustrated path between radar transmitter and receiver.':'The laser ranges reveal a surface within the monitored volume.'}
+    : step.at===.85&&radar?{...step,description:'The model adds a camera association for comparison. Paired radar alone provides no image.'}:step)};
 }
 
 export const STATION_PLATFORM_VIEW_DATA = {
@@ -651,6 +681,11 @@ export const STATION_PLATFORM_READING_GUIDES = [
         ]
       },
       {
+        "heading": "Why a longer train changes more than the platform",
+        "text": "On Vancouver’s SkyTrain, the ends of a longer train occupy space that an earlier fleet left free. TransLink describes changes to guideway monitoring equipment and staff walkways. At Edmonds, the same fleet change also called for longer maintenance bays. In London the constraint was different. The Elizabeth line team had to adapt its platform screen design for the curve at Tottenham Court Road. Which dimensions of a train and its surroundings matter in each case?",
+        "sources": ["SP02", "N-OMC-FIT", "N-XR-DOOR"]
+      },
+      {
         "heading": "Follow movement before reading status",
         "text": "Play the boarding sequence. The platform-facing train doors move while those on the opposite side remain closed. With a barrier fitted, follow its drive and leaves. Pause after closing: the closed contact is made, but the lock bolt has not engaged yet. Continue to see the bolt engage and the returned locking indication update. Command, physical movement and reported condition are separate steps.",
         "sources": [
@@ -689,6 +724,9 @@ export const STATION_PLATFORM_READING_GUIDES = [
       "N06",
       "N07",
       "N09",
+      "SP02",
+      "N-OMC-FIT",
+      "N-XR-DOOR",
       "SP01",
       "F01",
       "F03",

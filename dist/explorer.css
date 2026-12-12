@@ -1,0 +1,214 @@
+/* The model and its observation share a work surface. The tool rows take
+   their own space so projected points always use the visible canvas height. */
+:root { --accent:#244ec5; --accent-soft:#eaf0ff; --line:#d7dfed; --paper:#f5f7fc; --ink:#102449; --muted:#485f7f }
+body { font-variant-numeric:tabular-nums }
+.site-header { border:0 }
+.site-header .main-nav { gap:clamp(10px,1.7vw,28px) }
+.site-header .main-nav button { font-weight:600 }
+.explorer-content { padding-top:14px }
+.explorer-page [hidden],.observation-layout [hidden],.scene-jumps [hidden]{display:none!important}
+.railway-navigation .area-views {margin-bottom:12px}
+.railway-navigation .domain-button,.railway-navigation .network-home {font-size:15px}
+.railway-navigation .navigation-group h2 {font-size:12px}
+.railway-navigation .area-views button {font-size:13px}
+#view-search {background:#f5f7fc;border-radius:8px}
+#open-navigator {color:var(--accent);font-weight:600}
+#explorer-page.is-overview .location-bar:not(:has(#return-context:not([hidden]))) {display:none}
+#explorer-page.is-overview .workspace-heading {margin-top:5px}
+#explorer-page .workspace-heading {margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.stage-heading h1,.point-journey #scene-title {font-size:clamp(23px,2.4vw,32px);line-height:1.14;letter-spacing:-.035em}
+.stage-heading #render-badge{font-size:12px}
+.scene-jumps {display:flex;align-items:center;gap:14px;font-size:13px;color:var(--accent);font-weight:600}
+.scene-jumps button,.scene-jumps a {min-height:36px;display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+.scene-jumps :is(button,a):hover,.learning-next:hover {text-decoration:underline}
+:is(.parts-key,#study-orientation,.component-section,#component-detail,#lesson-detail .question,.learning-path h2,#learn-index,.reference-group details,.reading-guide,#anatomy-panel,#lesson-detail) {scroll-margin-block-start:84px}
+#explorer-page .model-workspace {display:flex;gap:0;flex-direction:column}
+.observation-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(278px,23vw,344px);background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 18px #1b3a7007}
+.observation-rail {border-left:1px solid var(--line);padding:clamp(15px,1.4vw,24px);min-width:0;overflow-wrap:anywhere}
+.observation-layout .stage {margin:0;border-radius:14px 0 0 14px;background:white}
+.observation-layout #viewer {height:clamp(340px,48dvh,600px);overflow:hidden;border-radius:13px 0 0 0}
+.observation-layout .stage-footer {position:relative;inset:auto;background:white;gap:6px 10px;justify-content:flex-start;padding:10px 12px;border-top:1px solid var(--line);border-radius:0 0 0 14px}
+.observation-layout .stage-footer>span{display:none}
+.observation-layout .stage-footer>div:not([hidden]) {flex-wrap:wrap;gap:4px}
+.observation-layout .stage-footer button,.model-options>summary {font-size:12px;padding:8px 9px;min-height:36px;border-radius:6px}
+.observation-layout .stage-footer>div:first-of-type button {font-weight:600;background:#f2f5fb;border-color:transparent}
+.observation-layout .stage-footer>div:first-of-type button:hover {background:var(--accent-soft)}
+.observation-layout .model-options{margin-left:0}
+.observation-layout .model-tools{max-width:min(300px,80vw);right:auto;left:auto;inset-inline-end:0}
+.model-pin {font-variant-numeric:tabular-nums}
+.model-pin:focus-visible,.model-pin:hover{outline:3px solid #fff;box-shadow:0 0 0 5px var(--accent)}
+.observation-layout .model-labels{bottom:auto;height:0}
+.model-expanded .observation-layout,.connections-mode .observation-layout {grid-template-columns:minmax(0,1fr)}
+.model-expanded .observation-layout #viewer {height:76dvh}
+.connections-mode .observation-rail,.model-expanded .observation-rail {border-left:0;border-top:1px solid var(--line)}
+.connections-mode #connections-view {padding:16px;margin:0;min-width:0}
+.observation-rail .learning-guide {margin:0;border:0;padding:0}
+.learning-guide header .eyebrow {font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.11em;text-transform:uppercase;margin-bottom:7px}
+.learning-guide h2 {font-size:clamp(17px,1.4vw,21px);line-height:1.27;letter-spacing:-.015em}
+.learning-guide-actions {display:grid;grid-template-columns:1fr;gap:6px;margin:14px 0}
+.learning-guide-actions button,.learning-resource-links button {border-radius:7px;line-height:1.35;font-size:13px;text-align:left;padding:9px 11px;border:1px solid var(--line);font-weight:600;color:var(--ink);min-height:40px}
+.learning-guide-actions button:hover,.learning-resource-links button:hover {background:var(--accent-soft);border-color:#91ade8}
+.learning-guide-actions [data-learning-action=play] {display:flex;gap:9px;align-items:center;background:var(--accent);border-color:var(--accent);color:white}
+.learning-guide-actions [data-learning-action=play]:hover {background:#183da9}
+.learning-guide-actions [data-learning-action=play]:before {content:"";display:block;flex:none;width:10px;height:12px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.learning-guide-actions [data-learning-action=play][aria-pressed=true]:before {clip-path:none;background:linear-gradient(to right,currentColor 35%,transparent 35% 65%,currentColor 65%)}
+.learning-guide-actions button:disabled {background:#e6ebf5;border-color:#e6ebf5;color:#445878;opacity:1}
+.learning-guide-actions [data-learning-action=seek] {color:var(--accent);background:#edf2ff;border-color:transparent}
+.learning-observation {padding:0 0 0 11px;border-left:3px solid var(--accent);font-size:14px}
+.learning-observation p {line-height:1.43;font-size:14px}
+.learning-boundary {font-size:13px}
+.learning-guide footer {margin:14px 0 0;padding:6px 0 0;gap:2px;align-items:start;flex-direction:column}
+.learning-guide footer details {width:100%;min-width:0}
+.learning-guide footer summary {font-size:13px;font-weight:600;min-height:36px}
+.learning-guide .learning-next {line-height:1.4;margin:0;color:var(--accent);min-height:36px}
+.learning-guide .learning-resource-links {align-items:stretch;gap:6px}
+.learning-guide .learning-resource-links button {font-weight:400}
+.observation-rail .point-current {margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.observation-rail .point-step-heading strong {font-size:14px}
+.observation-rail .point-current p {margin:6px 0;line-height:1.42;min-height:0}
+.point-journey .point-prediction-extra {margin:0;padding:0 12px}
+.point-journey #point-journey {padding-right:14px}
+.point-journey .point-arrangement {margin:0 0 8px}
+.point-journey .comparison-panel {margin-bottom:10px}
+#explorer-page .sequence-panel {padding:14px 0 12px;border-top:0;border-bottom:1px solid var(--line)}
+#explorer-page .sequence-position {display:flex;align-items:center;margin:4px 0;gap:8px;flex-wrap:wrap}
+#explorer-page #phase {width:auto;flex:1;min-width:92px;max-width:none}
+#explorer-page #motion-steps {display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+#explorer-page #motion-steps button {flex:1 1 90px;padding:8px 10px;line-height:1.35;border-bottom:3px solid var(--line);border-left:none;white-space:normal;font-size:13px;text-align:left}
+#explorer-page #motion-steps button.active {border-color:var(--accent);background:var(--accent-soft)}
+#motion-guide #motion-title{display:none}
+#explorer-page .sequence-actions {flex-wrap:wrap}
+.sequence-actions select {color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px}
+.sequence-actions input {accent-color:var(--accent)}
+#explorer-page #study-orientation {margin:14px 0 6px}
+#explorer-page .study-intro h2 {font-size:19px;letter-spacing:-.02em}
+#explorer-page .railway-destinations {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
+#explorer-page .route-key-item {display:flex;align-items:start;justify-content:start;gap:9px;padding:12px 10px;background:white;min-height:0;border:1px solid var(--line);border-radius:9px;color:var(--ink)}
+#explorer-page .route-key-item :is(strong,small) {display:block;line-height:1.35;overflow-wrap:anywhere}
+#explorer-page .route-key-item strong{font-size:14px}
+#explorer-page .route-key-item small{font-size:12px;margin-top:4px}
+#explorer-page .route-key-item .key-number {display:grid;place-items:center;flex:none;width:26px;height:26px;border:1px solid #b1c3eb;border-radius:50%;font-size:12px;color:var(--accent);font-weight:600}
+#explorer-page .route-key-item>:last-child {display:none}
+#explorer-page .route-key-item:is(:hover,:focus-visible,[aria-current]) {border-color:var(--accent);background:#eef3ff}
+#explorer-page .route-key-item:is(:hover,:focus-visible,[aria-current]) .key-number {background:var(--accent);border-color:var(--accent);color:#fff}
+#explorer-page .scene-toolbar {margin:14px 0}
+#explorer-page .parts-key {border:1px solid var(--line);padding:16px;border-radius:12px;align-items:start;grid-template-columns:minmax(265px,42%) minmax(0,1fr);gap:18px}
+#explorer-page .model-key-list {max-block-size:21rem}
+#explorer-page .selection-summary {align-self:start;padding:10px 0}
+#explorer-page .scenario-panel {margin-block:20px}
+.directory-link {font-size:14px;font-weight:600}
+.learn-index {padding:clamp(20px,3vw,48px) clamp(16px,3.4vw,52px);max-width:1240px}
+.learn-index header {max-width:none;margin-bottom:20px}
+.learn-index h1 {font-size:clamp(26px,3.5vw,42px);letter-spacing:-.04em;margin:0 0 10px}
+.learn-index header p {margin:0;line-height:1.5}
+#lesson-topics,.learning-reference-nav {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+#lesson-topics button,.learning-reference-nav button {border:1px solid var(--line);border-radius:7px;color:var(--accent);background:white;font-size:13px;min-height:42px;padding:7px 10px;font-weight:600}
+#lesson-topics button span {color:var(--muted);font-size:12px;margin-left:6px}
+#lesson-topics button:hover,.learning-reference-nav button:hover {background:var(--accent-soft)}
+.learning-path ul {grid-template-columns:repeat(auto-fit,minmax(min(198px,100%),1fr))}
+.learning-path button {background:white;border-radius:10px;position:relative;padding:14px 12px 14px 43px}
+.learning-path strong {font-size:15px}
+.learning-path .lesson-number {position:absolute;top:14px;left:12px;font-weight:600;color:var(--accent);font-size:14px}
+@media(max-width:1220px){
+ #explorer-page .railway-destinations {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #explorer-page .stage-heading #render-badge {display:none}
+ .site-header{gap:10px;padding-inline:16px}
+}
+@media(max-width:1050px){
+ .observation-layout {grid-template-columns:minmax(0,1fr)}
+ .observation-rail {border-left:none;border-top:1px solid var(--line)}
+ .learning-guide-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .observation-layout #viewer {height:clamp(280px,42dvh,480px);border-radius:13px 13px 0 0}
+ .observation-layout .stage-footer{border-radius:0}
+ #explorer-page .parts-key{grid-template-columns:1fr}
+ #explorer-page .model-key-list {max-block-size:14rem}
+ .point-journey #point-journey {padding:0}
+}
+@media(max-width:740px){
+ .site-header {gap:6px 4px;padding:8px 12px 0}
+ .site-header .main-nav {display:flex;justify-content:space-between;gap:0;min-height:42px}
+ .site-header .main-nav button {font-size:clamp(11px,3vw,13px);min-width:0;min-height:42px;padding:0 1px;white-space:nowrap}
+ .site-header .header-actions {gap:8px}
+ .explorer-content{padding:10px 12px}
+ .stage-heading h1,.point-journey #scene-title {font-size:22px}
+ #explorer-page .workspace-heading{margin:0 0 8px;gap:3px}
+ .scene-jumps {font-size:12px;gap:10px}
+ .scene-jumps button,.scene-jumps a {min-height:32px}
+ #explorer-page .observation-layout {border-radius:10px}
+ .observation-layout #viewer {height:clamp(220px,31dvh,320px);border-radius:9px 9px 0 0}
+ .observation-layout .stage-footer {padding:7px;gap:4px;justify-content:center}
+ .observation-layout .stage-footer>div:not([hidden]) {justify-content:center;flex-wrap:wrap}
+ .observation-layout .stage-footer>div.selection-tools:not([hidden]) {width:auto}
+ .observation-layout .stage-footer button,.model-options>summary {padding:7px;min-height:35px;font-size:11px}
+ .observation-layout .model-options {margin:0}
+ .observation-layout .model-tools {position:static;width:100%;margin:8px 0}
+ .learning-guide h2 {font-size:17px}
+ .learning-guide-actions {gap:6px;margin:11px 0}
+ .learning-guide-actions button {font-size:12px;padding:9px}
+ .observation-rail{padding:14px}
+ #explorer-page .railway-destinations {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #explorer-page .route-key-item {padding:10px 8px;gap:7px}
+ #explorer-page .route-key-item .key-number{width:21px;height:21px;font-size:11px}
+ #explorer-page .parts-key{padding:12px}
+ #explorer-page .technology-choice {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+ #explorer-page .technology-choice label {grid-column:1/-1;font-size:12px}
+ #explorer-page .technology-choice select {width:100%;min-width:0;font-size:13px}
+ #explorer-page .technology-choice button {font-size:12px}
+ .is-overview #arrangement-label {display:none}
+ .is-overview #scenario-buttons {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px}
+ .is-overview #scenario-buttons button {min-width:0;padding:5px 6px;font-size:13px;text-align:center;min-height:44px}
+ #explorer-page .connections-mode #connections-view {padding:8px}
+ #lesson-topics {display:grid;grid-template-columns:1fr;gap:5px}
+ #lesson-topics button {display:flex;justify-content:space-between;align-items:center}
+ #lesson-topics button span {flex:none}
+ .learn-index header p {font-size:14px}
+ .learning-path button {min-height:52px}
+}
+#toggle-pins {pointer-events:auto;color:var(--accent);font-weight:600}
+.observation-layout .stage-footer>div.selection-tools:not([hidden]) {flex-basis:auto}
+.observation-layout .stage-footer .selection-tools>span {display:none}
+.part-caption {margin:4px 14px 14px;display:flex;gap:12px;justify-content:space-between;align-items:center;color:var(--ink);background:var(--paper);border-radius:8px;padding:12px 14px;font-size:14px}
+.part-caption p {line-height:1.45;margin:3px 0 0;color:var(--muted);font-size:13px;max-width:66ch}
+.part-caption button {color:var(--accent);min-height:40px;text-align:left;font-size:13px;font-weight:600;flex-shrink:0;max-width:38%}
+.scene-jumps #compare-cases {border:1px solid #b6c8e9;padding:4px 10px;background:white;border-radius:7px}
+#comparison-dialog{width:min(890px,94vw);max-height:87dvh;border:0;border-radius:15px;padding:0;overflow:auto}
+#comparison-dialog .dialog-heading {position:sticky;inset-block-start:0;z-index:1;background:white;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--line)}
+#comparison-dialog h2 {margin:0;font-size:17px}
+#comparison-dialog .dialog-heading button {font-size:26px;width:44px;height:44px;color:var(--muted)}
+.compare-content{padding:20px;color:var(--ink)}
+.compare-content h3{font-size:clamp(20px,2.3vw,27px);line-height:1.2;margin:0 0 18px;letter-spacing:-.02em}
+.compare-content table{border-collapse:collapse;text-align:left;table-layout:fixed;width:100%;font-size:14px;line-height:1.5}
+.compare-content th,.compare-content td{vertical-align:top;padding:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;text-align:left}
+.compare-content thead th{color:var(--muted);font-size:13px}
+.compare-content th:first-child{width:24%}
+.compare-content .current{background:var(--accent-soft)}
+.compare-content td a{display:block;color:var(--accent);line-height:1.4;font-size:13px}
+.compare-content details p{margin:5px 0 12px;font-size:13px;color:var(--muted)}
+.compare-content button {font-size:15px;line-height:1.3;font-weight:600;min-height:44px;text-align:left;color:var(--ink)}
+.compare-content small,.compare-content summary{font-size:13px;color:var(--accent);font-weight:600;margin-top:6px;cursor:pointer}
+.compare-content small{display:block}
+.compare-content button:hover small{text-decoration:underline}
+#explorer-page #representation-summary:has(button) {flex-wrap:wrap}
+#explorer-page #representation-summary button {white-space:normal}
+@media(max-width:740px){
+ #explorer-page .scene-jumps{flex-wrap:wrap;gap:5px 12px}
+ .scene-jumps #compare-cases{padding:4px 8px}
+ .part-caption {margin:0 7px 8px;padding:9px 10px;font-size:13px;gap:8px;flex-wrap:wrap}
+ .part-caption p {font-size:12px}
+ .part-caption button{max-width:100%;min-height:30px}
+ .observation-layout .stage-footer>div.selection-tools:not([hidden]){flex-basis:auto;margin:0}
+ .observation-layout .model-options{flex:0 1 auto;width:auto}
+ .observation-layout .model-options[open]{width:100%}
+ .observation-layout .model-options .model-tools{max-width:100%;width:100%}
+ .observation-layout .model-options>summary{display:list-item;width:auto}
+ #comparison-dialog .dialog-heading {padding:4px 16px}
+ .compare-content {padding:16px 12px}
+ .compare-content :is(table,tbody,tr,td,th){display:block;width:auto}
+ .compare-content thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .compare-content th:first-child {width:auto}
+ .compare-content td,.compare-content th{padding:4px 10px;border:0}
+ .compare-content tr{padding:6px 0 10px;border-top:1px solid var(--line)}
+ .compare-content td:before{display:block;content:attr(data-column);font-size:12px;font-weight:600;color:var(--muted)}
+ .compare-content button{width:100%;display:flex;gap:8px;justify-content:space-between;align-items:center}
+ .compare-content button small{flex-shrink:0;margin:0}
+}

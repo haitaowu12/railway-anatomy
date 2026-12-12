@@ -765,7 +765,7 @@ export const NEW_VIEWS = {
         "id": "track-circuit",
         "label": "Track circuit",
         "title": "An electrical section detects occupancy",
-        "description": "A feed and receiver use the running rails as an electrical detection circuit. A wheelset bridges the rails and changes what the receiver detects. The same running rails may also carry traction return current; detection and power return have different functions and must be electrically compatible.",
+        "description": "Follow the highlighted loop from feed to relay and back through the rails. A conducting wheelset bridges the rails, diverting current from the relay. Both wheelsets can bridge the rails at once. The colours identify paths without quantifying current. The same running rails may also carry traction return current; detection and power return have different functions and must be electrically compatible.",
         "nodes": [
           "Circuit feed",
           "Rail section",
@@ -4229,7 +4229,7 @@ PART_RELATIONS.bogie=[...new Set([...(PART_RELATIONS.bogie||[]),'secondary-suspe
 
 vehicleDomain.views.splice(vehicleDomain.views.indexOf('secondary-suspension')+1,0,'axle-disc-brake');
 vehicleDomain.parts.push('axle-disc-brake');
-NEW_VIEWS['axle-disc-brake']={label:'Axle-disc caliper',title:'The disc turns. The carrier stays.',component:'axle-disc-brake',domain:'vehicle',parent:'bogie',note:'Follow either pad to its own friction face and trace the fixed reaction back to the bogie-side mount.',variants:[{id:'wzt',label:'AxleAct Compact WZT',title:'The disc turns. The carrier stays.',description:'Inspect the WZT-style caliper independently of its illustrative axle and fixed support. The sequence holds the wheelset still so both pad gaps are easy to see.',component:'axle-disc-brake',nodes:['Frame-side attachment','Opposed pads','Axle-mounted disc','Wheelset'],sources:['N-AXLEACT-WZT']}]};
+NEW_VIEWS['axle-disc-brake']={label:'Axle-disc caliper',title:'The disc turns. The carrier stays.',component:'axle-disc-brake',domain:'vehicle',parent:'bogie',note:'Follow either pad to its own friction face and trace the fixed reaction back to the bogie-side mount.',variants:[{id:'wzt',label:'AxleAct Compact WZT',title:'The disc turns. The carrier stays.',description:'Inspect the WZT-style caliper independently of its illustrative axle and fixed support. Blue marks on the wheel and disc turn together, slow and stop. Amber marks show pad contact. Timing and clearances are illustrative.',component:'axle-disc-brake',nodes:['Frame-side attachment','Opposed pads','Axle-mounted disc','Wheelset'],sources:['N-AXLEACT-WZT']}]};
 PART_VIEWS['axle-disc-brake']='axle-disc-brake';PART_VARIANTS['axle-disc-brake']='wzt';
 PART_CONTEXTS['axle-disc-brake']=['axle-disc-brake'];PART_VIEW_VARIANTS['axle-disc-brake']={'axle-disc-brake':['wzt']};
 PART_RELATIONS['axle-disc-brake']=['bogie','brakes'];

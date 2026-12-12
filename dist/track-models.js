@@ -247,18 +247,24 @@ export function buildTrackView(id, api) {
 
   function wheelset(parent, position, { radius = .42, halfGauge = gauge, detail = true } = {}) {
     const p = part(parent, 'track-wheelset', position);
-    cylinder(p, .075, halfGauge * 2 + .31, M.core, [0, 0, 0], [Math.PI / 2, 0, 0], 12);
+    // Preserve the illustrated tread band [-.08, .16] and inboard flange
+    // face at -.103 used by the wing, nose and check-rail witnesses. A
+    // recessed web leaves the hub and rotation mark visible from either side.
+    const outline = [
+      [.075,-.09], [.13,-.09], [.155,-.02], [radius-.09,-.02],
+      [radius-.07,-.103], [radius+.037,-.103], [radius+.045,-.095],
+      [radius+.045,-.085], [radius,-.08], [radius,.16],
+      [radius-.06,.16], [radius-.09,.08], [.155,.08],
+      [.135,.147], [.075,.147], [.075,-.09],
+    ];
+    const profile = new THREE.LatheGeometry(outline.map(([r,y])=>new THREE.Vector2(r,y)),detail?48:32);
+    cylinder(p,.075,2*(halfGauge-.09),M.core,[0,0,0],[Math.PI/2,0,0],32);
     const wheels = [];
-    for (const side of [-1, 1]) {
-      const w = group(p, 'wheel', [0, 0, side * halfGauge]);
-      cylinder(w, radius, .24, M.steel, [0, 0, side*.04], [Math.PI / 2, 0, 0], 24);
-      cylinder(w, radius + .045, .026, M.aluminum, [0, 0, -side * .09], [Math.PI / 2, 0, 0], 24);
-      cylinder(w, radius * .70, .151, M.core, [0, 0, 0], [Math.PI / 2, 0, 0], 18);
-      cylinder(w, .12, .22, M.aluminum, [0, 0, side * .04], [Math.PI / 2, 0, 0], 12);
-      if (detail) for (let a = 0; a < 6; a++) {
-        const angle = a * Math.PI / 3;
-        cylinder(w, .021, .018, M.steel, [Math.cos(angle) * .21, Math.sin(angle) * .21, side * .084], [Math.PI / 2, 0, 0], 6);
-      }
+    for (const side of [-1,1]) {
+      const w = group(p,'wheel',[0,0,side*halfGauge]);
+      mesh(w,profile,M.steel,[0,0,0],[side*Math.PI/2,0,0]).name='flanged-wheel-profile';
+      cylinder(w,.075,.245,M.core,[0,0,side*.0325],[Math.PI/2,0,0],32);
+      box(w,[.045,.15,.008],M.yellow,[0,.245,side*.084]).name='rotation-marker';
       wheels.push(w);
     }
     return { root: p, wheels, radius };
@@ -701,11 +707,14 @@ export function buildTrackView(id, api) {
     const gravelFront=gravel.getObjectByName('removable-front-section');
     const scatter=seeded(41131), stone=new THREE.IcosahedronGeometry(1,0);
     const rock=stone.getAttribute('position');
-    const beds=[{root:gravel,z0:-3.21,z1:1.17},{root:gravelFront,z0:-1.03,z1:1.00}];
+    // Both groups share the gravel origin. The removable front begins at
+    // local z = 1.17, not at zero. Keep stones inside their own cut section.
+    const beds=[{root:gravel,z0:-3.15,z1:1.07},{root:gravelFront,z0:1.27,z1:3.15}];
     for(const {root:bed,z0,z1} of beds){
       const positions=[],colors=[];
-      for(let i=0;i<470;i++){
-        const x=(scatter()-.5)*7.90,z=mix(z0,z1,scatter()),a=scatter()*6.283;
+      const count=Math.round((z1-z0)*(api.studio?154:58));
+      for(let i=0;i<count;i++){
+        const x=(scatter()-.5)*7.75,z=mix(z0,z1,scatter()),a=scatter()*6.283;
         const w=.05+scatter()*.048, d=.052+scatter()*.05, h=.026+scatter()*.034;
         const c=new THREE.Color().setHSL(.64,.045,.17+scatter()*.17);
         for(let v=0;v<rock.count;v++){
@@ -718,7 +727,10 @@ export function buildTrackView(id, api) {
       surf.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
       surf.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
       surf.computeVertexNormals();
-      mesh(bed,surf,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98}));
+      // The illustrated renderer uses material tone, not vertex colours.
+      mesh(bed,surf,api.studio
+        ? new THREE.MeshStandardMaterial({vertexColors:true,roughness:.98})
+        : mat(0x717178,.98,.01));
     }
     stone.dispose();
     const running = part(frog, 'running-rail');

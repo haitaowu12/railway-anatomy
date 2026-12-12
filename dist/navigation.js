@@ -5,10 +5,11 @@ export const NAVIGATION_GROUPS = [
 ];
 
 export const VIEW_GROUPS = {
-  vehicle:[{label:'Vehicle systems',views:['vehicle','bogie','trailer-bogie','lim','doors','services','secondary-suspension','axle-disc-brake','adhesion','energy']}],
+  vehicle:[{label:'On board',views:['vehicle','services']},{label:'Running gear & drive',views:['bogie','trailer-bogie','secondary-suspension','axle-disc-brake','lim','adhesion']}],
+  track:[{label:'Support & structures',views:['elevated-guideway','track-support','rail-fastening','infrastructure-assets']},{label:'Route & guidance',views:['turnout','switch-drive','crossing','guideway']},{label:'Maintenance',views:['infrastructure-care']}],
   control:[{label:'Functions & architecture',views:['control','cbtc-network','signalling','etcs']},{label:'Shared detection & routes',views:['interlocking','train-detection']},{label:'Supplier example',views:['seltrac']}],
   power:[{label:'Supply & collection',views:['system','electrification','guideway']},{label:'Substation assemblies',views:['substation-building','substation','power-transformer','cast-coil-transformer','power-rectifier','rectifier-cabinet','power-switchgear']}],
-  communications:[{label:'Architecture',views:['communications-network']},{label:'Services & equipment',views:['communications-scada','communications-telephony','communications-passenger','communications-security']},{label:'Vehicle interface',views:['communications']}],
+  communications:[{label:'Architecture',views:['communications-network']},{label:'Services & equipment',views:['communications-scada','communications-telephony','communications-passenger','communications-security']},{label:'Vehicle interface',views:['communications','vehicle']},{label:'Station supervision',views:['station-networks']}],
   operations:[{label:'Equipment & locations',views:['operations-centre','occ-workplace','occ-equipment']},{label:'Applications & dependencies',views:['dependencies']}],
   depot:[{label:'Site & servicing',views:['depot-overview','depot-yard','depot-train-fit','depot-wash','depot-utilities']},{label:'Workshops & equipment',views:['depot-maintenance','depot-workshop','depot-components','depot-support']},{label:'Protection & assessment',views:['depot-protection','depot-condition','depot-testing']}],
   station:[{label:'Passenger areas',views:['station','platform-interface','edge-screen-study','station-lift-reference','accessible-journey']},{label:'Station plant & services',views:['station-plant','air-handler-section','ventilation-unit','jm-axial-fan','ek-eu-damper','tunnel-ventilation','station-networks','fire-systems']}],
@@ -35,12 +36,12 @@ export function domainForView(view, domains, preferred) {
 
 export function viewTrail(view, views) {
   const chain=[],seen=new Set();
-  for(let id=view;id&&views[id]&&!seen.has(id);id=VIEW_PARENTS[id]){chain.unshift(id);seen.add(id);}
+  for(let id=view;id&&views[id]&&!seen.has(id);id=views[id].parent||VIEW_PARENTS[id]){chain.unshift(id);seen.add(id);}
   return chain;
 }
 
 export function routeState(state) {
-  return {controlInterface:state.controlInterface?structuredClone(state.controlInterface):null,page:state.page,domain:state.domain,view:state.view,component:state.component,variant:state.variant,
+  return {controlInterface:state.controlInterface?structuredClone(state.controlInterface):null,page:state.page,referenceId:state.referenceId||null,referenceKind:state.referenceKind||null,domain:state.domain,view:state.view,component:state.component,variant:state.variant,
     technology:{...state.technology},electrification:state.electrification,platformEdge:state.platformEdge||'open',platformSensor:state.platformSensor||'lidar',presentation:state.presentation,processId:state.processId,processStep:state.processStep,roleId:state.roleId,mode:state.mode,scenario:state.scenario,sink:state.sink,
     cutaway:state.cutaway,exploded:state.exploded,explodeScope:state.explodeScope||'all',playing:false,pointPhase:state.pointPhase||0,turnoutPhase:state.turnoutPhase||0,turnoutDetail:Boolean(state.turnoutDetail),labels:state.labels,labelMode:state.labelMode||(state.labels===false?'off':'nearby'),lesson:state.lesson,
     instanceId:state.instanceId||null,functionalPath:state.functionalPath||null,allInstances:Boolean(state.allInstances),workspace:state.workspace||null,studyId:state.studyId||null};

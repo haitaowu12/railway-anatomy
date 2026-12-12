@@ -15,7 +15,17 @@ export const PROCESS_COMPONENTS={
   'route-inspection':'infrastructure-maintenance','route-work-boundary':'infrastructure-maintenance','route-record':'infrastructure-maintenance',
 };
 export function processFor(view,component,variant){return PROCESS_VARIANTS[`${view}/${variant}`]||PROCESS_COMPONENTS[component]||PROCESS_REDIRECTS[view]||null;}
-export function processStepFor(view,variant){return view==='infrastructure-care'?({inspect:'observe',work:'plan',complete:'record',check:'review'}[variant]||'observe'):view==='depot-protection'?(variant==='indication'?'indication':'boundary'):view==='depot-yard'?(variant==='dispatch'?'allocate':'need'):'';}
+// Direct component links land on the stage that addresses the reader’s question.
+// A variant chosen without a component keeps the overview entry point.
+const componentSteps={
+  'change-item':'implement','change-baseline':'identify','change-requirement':'assess','change-interface':'assess',
+  'change-test':'verify','change-issues':'verify','change-acceptance':'acceptance',
+  'occ-incident-coordination':'review','occ-duty-handover':'exchange','occ-alarm-acknowledgement':'context',
+  'depot-maintenance-release':'release','depot-personnel-protection':'movement','depot-energy-isolation':'energy'
+};
+export function processStepFor(view,variant,component){
+  if(Object.hasOwn(componentSteps,component))return componentSteps[component];
+  return view==='infrastructure-care'?({inspect:'observe',work:'plan',complete:'record',check:'review'}[variant]||'observe'):view==='depot-protection'?(variant==='indication'?'indication':'boundary'):view==='depot-yard'?(variant==='dispatch'?'allocate':'need'):'';}
 export function roleRecords(){return values(PEOPLE_ROLES);}
 export function processRecords(){return Object.entries(PROCESS_VIEWS).map(([id,p])=>({id,...p}));}
 function roleLabel(id){return roleRecords().find(r=>r.id===id)?.label||roleRecords().find(r=>r.id===id)?.title||id;}

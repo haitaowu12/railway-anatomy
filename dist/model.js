@@ -47,7 +47,17 @@ export const RELATED = {
   apu:['vehicle-battery','hvac','traction-inverter'],'vehicle-battery':['apu','tcms'],hvac:['apu','tcms'],compressor:['brakes','apu'],doors:['door-control','tcms'],'door-control':['doors','ato','tcms'],
 };
 
-Object.assign(RELATED,PART_RELATIONS);
+Object.assign(RELATED,PART_RELATIONS,{
+  'ac-switchgear':['utility','transformer','switchgear-pole'],
+  'facility-transformer':['utility','auxiliary-switchboard','control-battery'],
+  disconnect:['breaker','dc-switchgear','positive-rail'],
+  'control-battery':['substation-control','facility-transformer','breaker']
+});
+
+// The catalogue and authored interface links contribute to both surfaces.
+export function relatedFor(concept){
+  return [...new Set([...(RELATED[concept.id]||[]),...(concept.related||[])])].filter(id=>id!==concept.id);
+}
 
 export const MODES = [{id:'motoring',label:'Supply traction'},{id:'regeneration',label:'Regenerate'},{id:'coasting',label:'Coast & supply loads'},{id:'isolated',label:'Line supply removed'}];
 export const EXPERIMENTS = {

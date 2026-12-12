@@ -1,6 +1,6 @@
 import {STUDY_TOURS} from './studies-learning.js';
 // Guided questions test the mechanism or interface introduced by each lesson.
-export const TOURS =[
+const records =[
   {
     "id": "station-context",
     "label": "01 · Read the whole station",
@@ -955,9 +955,9 @@ export const TOURS =[
     ]
   }
 ];
-TOURS.push(...STUDY_TOURS);
+records.push(...STUDY_TOURS);
 
-TOURS.push({
+records.push({
   id:'turnout-wheels',label:'32 · Follow wheels through a turnout',title:'Both wheels explain the crossing',domain:'track',view:'turnout',component:'track-wheelset',
   explanation:'Follow the two wheel paths through a selected, locked turnout, then inspect the fixed crossing and its opposite check rail.',
   actionText:'Compare the straight and diverging routes. Open Crossing close-up to keep the crossing wheel and its opposite check rail together.',actionLabel:'Follow the wheelset',
@@ -966,4 +966,20 @@ TOURS.push({
   choices:['The back of the other wheel flange, helping position the wheelset','The underside of the crossing wheel tread, carrying its normal load','The point-machine operating rod'],answer:0,
   feedback:['The check rail can act on the back of the opposite wheel flange. The axle connects that guidance to the wheel passing the crossing nose.','The wheel tread carries vertical load on the wing rail and crossing nose. The opposite check rail provides lateral guidance.','The operating rod moves the blade before passage. The check rail guides a wheel flange’s back face.'],
   sourceConcepts:['track-turnout','track-wheelset','track-frog','track-check-rail']
+});
+
+// Stable IDs keep bookmarks and checks intact when the teaching order changes.
+export const LESSON_GROUPS=[
+  ['Start with a journey',['station-context','accessible-journey','platform-zones','station-announcements','depot-journey']],
+  ['Track, wheels and points',['track-foundations','rail-seat','point-proof','four-rail-roles','turnout-wheels','wheel-rail-response','infrastructure-follow-up']],
+  ['Power and the train',['energy-journey','linear-motor','braking-destinations','onboard-services','electrification-chain']],
+  ['Signals and information',['control-responsibilities','cbtc-layers','detect-reference','odometry-error','seltrac-generations','etcs-supervision','communications-roles','supervisory-boundaries']],
+  ['Facilities and operations',['fire-functions','ventilation-objectives','platform-feedback','depot-energy','depot-water','shared-dependencies','configuration-evidence']]
+];
+const included=new Set(LESSON_GROUPS.flatMap(([,ids])=>ids)),remaining=records.filter(t=>!included.has(t.id)).map(t=>t.id);
+if(remaining.length)LESSON_GROUPS.push(['More studies',remaining]);
+
+export const TOURS=LESSON_GROUPS.flatMap(([,ids])=>ids).map((id,i)=>{
+  const lesson=records.find(t=>t.id===id);
+  return {...lesson,label:String(i+1).padStart(2,'0')+' · '+lesson.label.replace(/^\d+ · /,'')};
 });

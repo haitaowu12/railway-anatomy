@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {CONCEPTS,SOURCES} from '../dist/catalog.js';
-import {DOMAINS,VIEWS} from '../dist/model.js';
+import {CONCEPTS,SOURCES,ARCHITECTURES} from '../dist/catalog.js';
+import {ELECTRIFICATION_CHOICES} from '../dist/electrification.js';
+import {READING_GUIDES} from '../dist/reading-guides.js';
+import {DOMAINS,VIEWS,RELATED} from '../dist/model.js';
 import {PROCESS_VIEWS,PEOPLE_ROLES} from '../dist/process-data.js';
 import {CONTROL_DOMAINS,CONTROL_ARCHITECTURES} from '../dist/control-interfaces-data.js';
 import {TOURS} from '../dist/tours.js';
@@ -17,11 +19,11 @@ const byId=new Map(articles.filter(a=>a.id).map(a=>[a.id,a.body]));
 const conceptIds=new Set(CONCEPTS.map(c=>c.id));
 const domains=new Map(DOMAINS.map(d=>[d.id,new Set(d.parts)]));
 const roles=new Map(PEOPLE_ROLES.map(r=>[r.id,r.label]));
-const links=[...html.matchAll(/\bhref="(\.\/index\.html#[^"]+)"/g)].map(m=>decode(m[1]));
+const links=[...html.matchAll(/\bhref="(\.\/index\.html(?:\?[^"#]+)?#[^"]+)"/g)].map(m=>decode(m[1]));
 const destination=id=>{
   const body=byId.get(`concept-${id}`);
   assert(body,`Missing reading article for ${id}`);
-  const targets=[...body.matchAll(/\bhref="(\.\/index\.html#[^"]+)"/g)].map(m=>decode(m[1]));
+  const targets=[...body.matchAll(/\bhref="(\.\/index\.html(?:\?[^"#]+)?#[^"]+)"/g)].map(m=>decode(m[1]));
   assert.equal(targets.length,1,`${id} needs exactly one app destination`);
   return targets[0];
 };
@@ -80,11 +82,54 @@ check('Work and release concepts leave 3D while bridge, drainage and plant anato
     assert(destination(id).startsWith(`./index.html#processes/${processId}/`),`${id} returned to a 3D proxy`);
     assert(byId.get(`concept-${id}`).includes('Explore the process'),`${id} lost its process label`);
   }
+  for(const [part,edge,sensor] of [['platform-radar','open','radar'],['platform-lidar','open','lidar'],['platform-gap-detector','full-height','lidar'],['platform-screen-door','full-height','lidar']]){
+    const url=new URL(destination(part),'https://example.org/');
+    assert.equal(url.searchParams.get('platformEdge'),edge);
+    assert.equal(url.searchParams.get('platformSensor'),sensor);
+  }
   assert.equal(destination('change-test'),'./index.html#processes/configuration-change/verify');
   for(const id of ['route-bridge','route-drainage'])assert.equal(destination(id),`./index.html#explore/track/infrastructure-assets/${id}/assets`);
   assert.equal(destination('bas-actuator'),'./index.html#explore/station/ventilation-unit/bas-actuator/damper');
   assert.equal(destination('tunnel-damper'),'./index.html#explore/station/ventilation-unit/tunnel-damper/damper');
   assert.equal(destination('fire-pump'),'./index.html#explore/station/fire-systems/fire-pump/water');
+});
+
+check('Component links distinguish evidence, access, movement and acceptance within their process',()=>{
+  for(const [id,route] of Object.entries({
+    'depot-energy-isolation':'work-protection/energy',
+    'depot-personnel-protection':'work-protection/movement',
+    'depot-maintenance-release':'maintenance-release/release',
+    'occ-duty-handover':'duty-handover/exchange',
+    'occ-alarm-acknowledgement':'incident-coordination/context',
+    'change-acceptance':'asset-handover/acceptance',
+    'change-interface':'configuration-change/assess',
+  }))assert.equal(destination(id),'./index.html#processes/'+route,id);
+});
+
+check('Every guide, model comparison and cited component retains the study and its return links',()=>{
+  for(const guide of READING_GUIDES){
+    const id='guide-'+guide.id,body=byId.get(id);
+    assert(html.includes(`href="#${id}"`),id+' missing from contents');
+    assert(/href="(?:\.\/index\.html(?:\?[^"#]+)?#|#processes)/.test(body),id+' has no destination');
+    if(guide.tour)assert(body.includes(`href="./index.html#learn/${guide.tour}"`),id+' lost its tour');
+  }
+  for(const [id,component] of Object.entries({
+    'etcs-balise':'etcs-level-1','etcs-radio':'etcs-level-2','legacy-loop-atc':'seltrac-loop',
+    'radio-cbtc':'cbtc','seltrac-virtualized':'seltrac-g9','conventional-fixed-block':'lineside-signal'
+  }))assert(byId.get('architecture-'+id).includes(destination(component)),id);
+  for(const a of ARCHITECTURES)assert(byId.has('architecture-'+a.id),a.id);
+  const profiles=links.filter(link=>link.includes('?electrification=')).map(link=>new URL(link,'https://example.org/'));
+  assert.deepEqual(profiles.map(url=>url.searchParams.get('electrification')),ELECTRIFICATION_CHOICES.map(x=>x.id));
+  for(const url of profiles)assert.equal(url.hash,'#explore/power/electrification/study-collector/chain');
+  for(const c of CONCEPTS){
+    const body=byId.get('concept-'+c.id);
+    for(const id of RELATED[c.id]||[])assert(body.includes(`href="#concept-${id}"`),c.id+' lost '+id);
+    for(const id of c.sources){
+      assert(body.includes(`href="#${id}"`),c.id+' lost '+id);
+      const source=byId.get(id)??articles.find(a=>a.body.includes(`<section id="${id}">`))?.body;
+      assert(source?.includes(`href="#concept-${c.id}"`),id+' lost return to '+c.id);
+    }
+  }
 });
 
 check('A reader can choose a handover map or open the specific configuration evidence step',()=>{
@@ -97,7 +142,7 @@ check('A reader can choose a handover map or open the specific configuration evi
 check('All process reading summaries retain the actual stage titles and human-readable responsible roles',()=>{
   const section=html.match(/<section id="processes">([\s\S]*?)<\/section>/)?.[1];
   assert(section,'Missing process reading section');
-  const records=[...section.matchAll(/<article>([\s\S]*?)<\/article>/g)].map(m=>m[1]);
+  const records=[...section.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(m=>m[1]);
   assert.equal(records.length,Object.keys(PROCESS_VIEWS).length);
   for(const process of Object.values(PROCESS_VIEWS)){
     const record=records.find(body=>body.includes(`<h3>${esc(process.title)}</h3>`));
@@ -105,6 +150,7 @@ check('All process reading summaries retain the actual stage titles and human-re
     assert(record.includes(esc(process.summary)),`Stale process scope: ${process.id}`);
     assert.equal([...record.matchAll(/<li>/g)].length,process.steps.length,`Stale stages: ${process.id}`);
     for(const step of process.steps){
+      assert(record.includes(`href="./index.html#processes/${process.id}/${step.id}"`),`Missing stage link: ${process.id}/${step.id}`);
       assert(roles.has(step.owner),`Unresolved owner for ${process.id}/${step.id}`);
       assert(record.includes(`<strong>${esc(step.title)}</strong> — ${esc(roles.get(step.owner))}`),`Stale stage/role in ${process.id}/${step.id}`);
     }

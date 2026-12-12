@@ -1,4 +1,4 @@
-import { detectionPassage, DETECTION_BOUNDARIES } from './detection-passage.js';
+import { detectionPassage, DETECTION_BOUNDARIES, AXLE_OFFSETS } from './detection-passage.js';
 /*
  * Original public educational signalling geometry. These are functional
  * illustrations, not supplier cabinets, route plans, operating procedures,
@@ -11,7 +11,7 @@ export const SIGNALLING_VIEWS = {
   etcs: { camera: [15, 14, 21], target: [0, 1.2, .7], distance: 42 },
   seltrac: { camera: [17, 15, 22], target: [0, 1.25, .7], distance: 44 },
   interlocking: { camera: [12, 11, 16], target: [.4, .6, .8], distance: 32 },
-  'train-detection': { camera: [10.5, 9, 13.5], target: [0, .8, .7], distance: 28 },
+  'train-detection': { camera: [3.2, 11.25, 16], target: [0, .8, .7], distance: 28 },
 };
 
 export function buildSignallingView(id, api) {
@@ -196,26 +196,87 @@ export function buildSignallingView(id, api) {
     for (const x of joints) for (const dz of [-.72, .72]) box(p, [.025, .12, .19], M.white, [x, .155, z + dz]);
     return p;
   }
+  const treadRadius = .415, railTop = .225, axleHeight = railTop + treadRadius;
   function wheels(parent, at, component = 'bogie') {
     const p = part(parent, component, at);
-    const sets = [];
-    for (const x of [-.65, .65]) {
-      const set = group(p, 'illustrative-wheelset', [x, .64, 0]);
-      cylinder(set, .075, 1.7, M.steel, [0, 0, 0], [Math.PI / 2, 0, 0], 10);
-      for (const z of [-.72, .72]) {
-        cylinder(set, .415, .13, M.steel, [0, 0, z], [Math.PI / 2, 0, 0], 14);
-        cylinder(set, .44, .035, M.core, [0, 0, z - Math.sign(z) * .08], [Math.PI / 2, 0, 0], 14);
-        cylinder(set, .14, .17, M.aluminum, [0, 0, z], [Math.PI / 2, 0, 0], 10);
-        box(set, [.045, .55, .02], M.core, [0, 0, z + Math.sign(z) * .09]);
+    // Section from the inboard flange through the tread to the recessed web.
+    // Keep the profile round even in the reduced-detail illustration.
+    const outline = [
+      [.075,-.085], [.14,-.085], [.16,-.033], [.35,-.033],
+      [.374,-.097], [.435,-.097], [.44,-.08], [.437,-.07],
+      [treadRadius,-.06], [treadRadius,.055], [.405,.065], [.353,.065],
+      [.335,.025], [.16,.025], [.14,.085], [.075,.085], [.075,-.085],
+    ];
+    const wheel = new THREE.LatheGeometry(outline.map(([r,y])=>new THREE.Vector2(r,y)), 32);
+    const sets = AXLE_OFFSETS.map(x => {
+      const set = group(p, 'illustrative-wheelset', [x, axleHeight, 0]);
+      // Short sections keep the visible axle ends in front of the wheel web
+      // when the illustrated renderer orders overlapping faces.
+      cylinder(set,.075,1.27,M.core,[0,0,0],[Math.PI/2,0,0],24);
+      for (const side of [-1, 1]) {
+        cylinder(set,.075,.215,M.core,[0,0,side*.7425],[Math.PI/2,0,0],24);
+        mesh(set, wheel, M.steel, [0, 0, side*.72], [side*Math.PI/2,0,0]);
+        box(set, [.034,.17,.008], M.yellow, [0,.247,side*.749]);
+        // The bearing and spring seat are stationary relative to the frame.
+        cylinder(p,.135,.18,M.core,[x,axleHeight,side*.45],[Math.PI/2,0,0],24);
+        cylinder(p,.09,.18,M.steel,[x,.865,side*.45],null,16);
+        for (let i = 0; i < 4; i++) mesh(p, torus(.11, .017, 6, 20), M.dark,
+          [x, .79 + i * .05, side*.45], [Math.PI / 2, 0, 0]);
       }
-      sets.push(set);
-    }
-    box(p, [2.1, .16, 1.22], M.core, [0, 1.04, 0]);
-    for (const x of [-.65, .65]) for (const z of [-.5, .5]) {
-      cylinder(p, .12, .22, M.steel, [x, .88, z], null, 10);
-      for (let i = 0; i < 4; i++) mesh(p, torus(.12, .017, 4, 12), M.dark, [x, .82 + i * .045, z], [Math.PI / 2, 0, 0]);
-    }
+      return set;
+    });
+    box(p, [2.1, .17, 1.18], M.core, [0, 1.045, 0]);
     return { node: p, sets };
+  }
+
+  // A schematic overlay through the equipment. Its width and colour identify
+  // the active path, with no suggestion of voltage, direction or current split.
+  function trace(parent, name, points, color, width = 3) {
+    const geometry = new THREE.BufferGeometry().setFromPoints(points.map(v3));
+    const material = new THREE.LineBasicMaterial({
+      color, linewidth: width, transparent: true, opacity: .92, depthTest: false, depthWrite: false,
+    });
+    const line = new THREE.Line(geometry, material);
+    line.name = name;
+    line.renderOrder = 7;
+    parent.add(line);
+    return line;
+  }
+
+  function circuitOverlay(circuit, wagon, feed, receiver) {
+    const [entry,exit] = DETECTION_BOUNDARIES;
+    const blue = 0x47baff, amber = 0xffae34;
+    const supply = group(circuit,'supply-to-rails');
+    const relay = group(circuit,'through-receiver');
+    const shunt = group(wagon.node,'wheelset-conductive-shunt');
+    const bridges = AXLE_OFFSETS.map(x => trace(shunt,'active-wheelset-bridge',[
+      [x,railTop,-.72],[x,axleHeight,-.72],[x,axleHeight,.72],[x,railTop,.72],
+    ],amber,4));
+    const rails = [];
+    const connect = (device, layer, cable) => {
+      // Endpoints for the physical leads and the overlay share one path.
+      tube(device, cable.map(pt=>v3(pt).sub(device.position).toArray()), .022,M.dark,{straight:true,segments:12});
+      trace(layer,'terminal-to-rail',cable,blue);
+    };
+    for (const side of [-1,1]) {
+      const z = side*.72;
+      connect(feed,supply,[[-4+.2*side,.78,2.5],[-4+.2*side,.1,1.45],[entry+.04,.125,z],[entry+.04,railTop,z]]);
+      connect(receiver,relay,[[4-.3*side,.3,2.4],[4-.3*side,.1,1.45],[exit-.04,.125,z],[exit-.04,railTop,z]]);
+      const rail = trace(supply,'active-rail',[[0,railTop,z],[1,railTop,z]],blue);
+      rail.position.x=entry+.04;
+      rails.push(rail);
+    }
+    trace(relay,'relay-loop',[[3.7,.3,2.4],[3.7,.69,2.4],[4.3,.69,2.4],[4.3,.3,2.4]],blue);
+    trace(supply,'feed-loop',[[-4.2,.78,2.5],[-4.2,.4,2.5],[-3.8,.4,2.5],[-3.8,.78,2.5]],blue);
+    return (visible,{occupied,inside,axles}) => {
+      supply.visible = visible;
+      relay.visible = visible && !occupied;
+      shunt.visible = visible && occupied;
+      bridges.forEach((line,i)=>{line.visible = inside[i];});
+      const end = occupied ? axles[inside.lastIndexOf(true)] : exit-.04;
+      for(const rail of rails) rail.scale.x = end - rail.position.x;
+      for(const line of supply.children) line.material.color.setHex(occupied ? amber : blue);
+    };
   }
   function odometry(parent, at) {
     const p = part(parent, 'odometry', at);
@@ -556,10 +617,12 @@ export function buildSignallingView(id, api) {
     railbed(continuousTrack, 11, { sleeperOffset: .1875, sleeperPitch: .625, detailed: true });
     const wagon = wheels(root, [0, 0, 0]);
     wagon.node.name='train-detection-passage';
+    wagon.node.userData.labelAnchor=[-.95,1.10,-.52];
     const extent = part(wagon.node, 'train-integrity');
+    extent.userData.labelAnchor=[1.14,1.46,.2];
     box(extent, [2.28, .1, 1.4], M.white, [0, 1.18, 0]);
-    for (const x of [-1.18, 1.18]) box(extent, [.035, .38, 1.5], M.signal, [x, 1.35, 0]);
-    const section = blockStrip(root, -2.5, 2.5, 0, 'train-detection');
+    for (const x of [-1.14, 1.14]) box(extent, [.035, .38, 1.5], M.signal, [x, 1.35, 0]);
+    const section = blockStrip(root, entryBoundary, exitBoundary, 0, 'train-detection');
     section.node.name='section-occupancy-indication';
     const circuit = group(root, 'variant-track-circuit');
     const feed = part(circuit, 'track-circuit', [-4, .1, 2.5]);
@@ -576,47 +639,77 @@ export function buildSignallingView(id, api) {
       cylinder(receiver, .07, .57, M.core, [x, .46, -.1], null, 10);
       for (let i = 0; i < 4; i++) mesh(receiver, torus(.15, .014, 4, 12), M.dark, [x, .3 + i * .085, -.1], [Math.PI / 2, 0, 0]);
     }
+    // Support the coils and hinge on the base. When released, the armature
+    // moves away from the poles rather than cutting through the winding.
+    box(receiver,[.98,.096,.36],M.core,[0,.128,-.1]);
+    box(receiver,[.085,.69,.1],M.core,[-.51,.425,-.1]);
+    cylinder(receiver,.052,.23,M.aluminum,[-.5,.78,-.1],[Math.PI/2,0,0],20);
     const armature = group(receiver, 'relay-armature', [-.5, .78, -.1]);
     box(armature, [1.03, .055, .18], M.steel, [.5, 0, 0]);
-    box(receiver, [.12, .45, .12], M.core, [.5, .4, .28]);
-    box(receiver, [.35, .04, .08], M.copper, [.35, .65, .28]);
+    box(receiver, [.12, .55, .12], M.core, [.5, .355, .28]);
+    box(receiver, [.42, .4, .05], M.core, [0,.28,.445]);
+    box(receiver, [.35, .04, .08], M.copper, [.35, .65, .28]).name='fixed-contact';
+    box(armature,[.06,.0825,.36],M.copper,[.93,-.06875,.216]).name='moving-contact';
     const relayLid = group(receiver, 'relay-case');
     for (const x of [-.66, .66]) box(relayLid, [.04, .95, .82], M.white, [x, .55, 0]);
     box(relayLid, [1.35, .045, .85], M.white, [0, 1.05, 0]); shell(relayLid); explode(relayLid, [0, .7, 0]);
     const relayLight = lamp(receiver, [0, .32, .48], tint.alert, .08);
-    const shunt=group(wagon.node,'wheelset-conductive-shunt');
-    tube(shunt,[[0,.225,-.72],[0,.64,-.72],[0,.64,.72],[0,.225,.72]],.022,M.copper,{segments:8});
-    for (const z of [-.72, .72]) {
-      tube(feed, [[z < 0 ? -.2 : .2, .68, 0], [0, .08, -1], [1.55, .12, z - 2.5]], .018, M.dark, { segments: 10 });
-      tube(receiver, [[z < 0 ? -.3 : .3, .2, 0], [0, .04, -1], [-1.55, .12, z - 2.5]], .018, M.dark, { segments: 10 });
-    }
+    const updateCircuit = circuitOverlay(circuit,wagon,feed,receiver);
     const counters = group(root, 'variant-axle-counter');
     const entry = axleHead(counters, entryBoundary, -.72), exit = axleHead(counters, exitBoundary, -.72);
     rack(counters, 'axle-counter', [3.7, 0, 2.8], ['axle-counter', 'train-detection'], [1.2, 1.75, .8]);
     const countPanel = part(counters, 'train-detection', [-3.7, .1, 2.7]);
     box(countPanel, [1.9, .9, .18], M.core, [0, .55, 0]);
+    const entryInk=mat(0xfac24e), exitInk=mat(0x55cbf1);
+    countPanel.userData.labelAnchor=[.72,.38,.09];
     const countRows=[
-      ['entry-count',.79,M.yellow],['exit-count',.55,M.signal],['remaining-count',.31,M.white]
+      ['entry-count',.79,entryInk],['exit-count',.55,exitInk],['remaining-count',.31,M.white]
     ].map(([name,y,material])=>{
       const row=group(countPanel,name);box(row,[.11,.07,.025],material,[-.78,y,.13]);
       return [0,1].map(i=>box(row,[.25,.10,.035],material,[-.34+i*.5,y,.13]));
     });
-    const valid = lamp(countPanel, [.7, .88, .13], tint.green, .06);
-    connection(counters, 'axle-counter', [[-2.5, .38, -1], [-1.5, .65, -2.1], [2.9, .65, -2.1], [3.7, 1, 3.2]], { color: tint.report });
-    connection(counters, 'axle-counter', [[2.5, .38, -1], [3.5, .7, -.8], [3.7, 1.4, 3.2]], { color: tint.report });
+    lamp(countPanel, [.7, .88, .13], tint.green, .06);
+    // These are event links, not a continuous train position report.
+    const reports = [entry,exit].map(({node},i)=>{
+      const x = node.position.x;
+      return trace(counters,'wheel-report',[
+        [x,.22,-.53],[x,.3,-1.65],[4.35+i*.18,.3,-1.65],[4.35+i*.18,.3,2.28],[3.7,.85+i*.45,2.4]
+      ],i===0?0xfac24e:0x55cbf1);
+    });
     const tags = group(root, 'variant-balise');
-    balise(tags, [0, .29, 0]);
-    const reader = part(wagon.node, 'balise', [0, .91, 0]);
+    const tag = balise(tags, [0, .104, 0]).node;
+    // A bracket spans the sleepers either side of the exchange point.
+    box(tag,[.77,.037,.32],M.core,[0,-.041,0]).name='balise-support';
+    const reader = part(wagon.node, 'etcs-onboard', [0, .78, 0]);
+    reader.name='underframe-antenna';
+    reader.userData.labelAnchor=[-.25,.69,.13];
     roundedPanel(reader, .8, .11, .45, M.white);
     box(reader, [.62, .045, .33], M.dark, [0, -.08, 0]);
-    rack(tags, 'etcs-onboard', [3.7, 0, 2.8], ['etcs-onboard', 'odometry'], [1.2, 1.75, .8]);
+    for (const dx of [-.27,.27]) box(reader,[.07,.125,.095],M.steel,[dx,.1175,0]);
+    // Keep the onboard processor on the moving vehicle. The separate panel
+    // below the railway is an explanatory distance scale.
+    const processor=group(reader,'balise-transmission-module',[0,.59,0]);
+    roundedPanel(processor, .85, .28, .68, M.core);
+    box(processor,[.69,.15,.015],M.steel,[0,0,.346]);
+    const received=lamp(processor,[.22,0,.365],tint.off,.048);
+    tube(reader, [[.37,0,0],[.46,.1,0],[.46,.59,0],[.414,.59,0]],.016,M.dark,{segments:12});
     const reference = part(tags, 'odometry', [-3.7, .1, 2.7]);
     box(reference, [2, .95, .18], M.core, [0, .55, 0]);
-    const estimate = box(reference, [.8, .035, .025], M.signal, [0, .65, .12]);
+    reference.userData.labelAnchor=[.85,.87,.09];
+    const estimate = box(reference, [1, .085, .025], mat(0x47baff), [0, .61, .12]);
+    estimate.name='distance-since-reference';
+    for (let i=0;i<=6;i++) box(reference,[.014,.08,.018],M.steel,[-.6+i*.2,.42,.12]);
+    const distance = trace(tags,'estimated-travel',[[0,.3,0],[1,.3,0]],0x47baff,4);
     const known = box(reference, [.025, .45, .035], M.yellow, [0, .54, .15]);
     known.name='retained-balise-reference';known.position.x=-.6;
-    const passRing = mesh(tags, torus(.32, .025, 5, 20), basic(tint.permit), [0, .58, 0], [Math.PI / 2, 0, 0]);
-    passRing.name='localized-balise-coupling';
+    const passRing = group(tags,'localized-balise-coupling');
+    for (const y of [.32,.46,.6]) {
+      const ring = trace(passRing,'antenna-coupling',Array.from({length:33},(_,i)=>{
+        const a=i*Math.PI/16;
+        return [.33*Math.cos(a),y,.19*Math.sin(a)];
+      }),0xffbc37,2);
+      ring.userData.fraction=(y-.25)/.45;
+    }
     onFrame(s => {
       const selected = variant(s, ['track-circuit', 'axle-counter', 'balise', 'axle-counter-stopped']);
       const interrupted = selected === 'axle-counter-stopped';
@@ -625,28 +718,34 @@ export function buildSignallingView(id, api) {
       continuousTrack.visible = !circuit.visible;
       counters.visible = selected === 'axle-counter' || interrupted;
       tags.visible = selected === 'balise'; reader.visible = tags.visible;
-      const {position:x, axles, entered, exited, remaining, occupied:trainPresent} = detectionPassage(phase(s), interrupted);
+      const passage = detectionPassage(phase(s), interrupted);
+      const {position:x, axles, entered, exited, remaining, occupied:trainPresent} = passage;
       wagon.node.position.x = x;
       section.node.visible = selected !== 'balise' && !s.wheelHeadInspection; section.set(trainPresent);
-      section.node.userData.occupied=trainPresent;
-      for (const set of wagon.sets) set.rotation.z = -x / .415;
-      armature.rotation.z = trainPresent ? -.12 : 0;
+      section.node.userData.occupied=tags.visible ? null : trainPresent;
+      for (const set of wagon.sets) set.rotation.z = -x / treadRadius;
+      armature.rotation.z = trainPresent ? .15 : 0;
       relayLight.set(trainPresent ? tint.alert : tint.green);
       receiver.userData.energized=!trainPresent;
-      shunt.visible=selected==='track-circuit'&&trainPresent&&signals(s);
-      shunt.position.x=axles[1]>-2.5&&axles[1]<2.5?.65:-.65;
-      // A monotonic passage gives explicit cumulative entry/exit counts. This
-      // is an assumed valid two-axle example, not a reset or fault-recovery rule.
-
+      updateCircuit(circuit.visible && signals(s),passage);
+      // Count balance assumes healthy equipment throughout the illustration.
       countRows.forEach((row,r)=>row.forEach((bar,i)=>{bar.visible=i<[entered,exited,remaining][r];}));
       countPanel.userData.entryCount=entered;countPanel.userData.exitCount=exited;countPanel.userData.remainingCount=remaining;
-      valid.set(tint.green);
-      entry.cue.visible = signals(s) && axles.some(axle => Math.abs(axle - entryBoundary) < .18);
-      exit.cue.visible = signals(s) && axles.some(axle => Math.abs(axle - exitBoundary) < .18);
+      [entry,exit].forEach(({cue,node},i)=>{
+        const crossed = axles.some(axle => axle >= node.position.x-1e-9 && axle < node.position.x+.34);
+        reports[i].visible = cue.visible = signals(s) && crossed;
+      });
       passRing.visible = signals(s) && Math.abs(x) < .55;
-      const read=x>=0,length=.2+.9*Math.max(0,x)/4.65;
-      estimate.visible=read;estimate.scale.x=length/.8;estimate.position.x=-.6+length/2;
-      known.visible=read;reference.userData.referenceRead=read;
+      for (const ring of passRing.children) ring.position.x=x*ring.userData.fraction;
+      const {referenceRead:read,travelSinceReference:travel} = passage;
+      received.set(read ? 0xffbc37 : tint.off);
+      distance.visible=signals(s) && travel>0;
+      distance.scale.x=travel;
+      estimate.visible=travel>0;
+      estimate.scale.x=travel*.25;
+      estimate.position.x=known.position.x+estimate.scale.x/2;
+      known.visible=read;
+      reference.userData.referenceRead=read;
     });
   }
 

@@ -10,8 +10,8 @@ export const NETWORK_SOURCES = [{
 },{
   id:'NET02', title:'Inside SkyTrain’s OMC overhaul', publisher:'TransLink',
   url:'https://buzzer.translink.ca/2026/05/laying-tracks-for-tomorrow-inside-skytrains-omc-overhaul/',
-  description:'Public aerial and exterior views of the Edmonds maintenance site and stabling environment.',
-  scope:'Reference for exterior railway surroundings and facility roles only. The pictured layout, dimensions and operating arrangements are not reproduced.'
+  description:'TransLink describes the control, storage and maintenance roles at Edmonds and how longer trains changed its facilities.',
+  scope:'The Edmonds example explains a fleet upgrade. The model uses a fictional layout and compressed distances.'
 },{
   id:'NET04', title:'Edmonds station: platforms and covered overpass', publisher:'The SubwayNut',
   url:'https://www.subwaynut.com/canada/vancouver/expo_line/edmonds/index.php',
@@ -85,6 +85,7 @@ export const NETWORK_CONCEPTS = [
     summary: 'The service railway connects to a place for vehicle care, work and storage.',
     details: [
       'The branch leads through a yard throat to different facility tracks. The depot contains a maintenance hall, wash equipment and stabling roads.',
+      'At Edmonds in Burnaby, TransLink extended its cleaning and inspection facility by about 28 metres to fit a longer train. A change in train length can affect workshops as well as passenger platforms.',
       'Open the depot to follow the distinctions between arrival, required work, vehicle condition and release to service.'
     ],
     sources: ['O04', 'O13', 'NET02', 'NET05', 'N-YARD-PHOTO', 'N-HALL-PAIR'],
@@ -118,9 +119,10 @@ export const NETWORK_CONCEPTS = [
     summary: 'Operators supervise the service using information from across the railway.',
     details: [
       'Traffic supervision brings train position, timetable and route requests together. Power, station and communications functions remain distinct even when operators can see them in a shared room.',
+      'The diagram separates the control centre and depot to show their different roles. At Edmonds, SkyTrain Control shares a site with vehicle maintenance and storage.',
       'Open the control centre to inspect workstations, communications and event records. Supervision and safety-related movement protection have different responsibilities.'
     ],
-    sources: ['O01', 'O02'],
+    sources: ['O01', 'O02', 'NET02'],
     caveat: 'The room groups the main supervision roles. Each application has its own information and control permissions.',
     related: ['operations-centre', 'operations-traffic-supervision', 'operations-power-control', 'operations-radio-dispatch', 'network-telecommunications']
   },
@@ -155,21 +157,21 @@ export const NETWORK_VIEWS = {
     variants: [
       {
         id: 'movement', label: 'Train movements', title: 'Passenger service and fleet care share a railway',
-        description: 'Blue paths connect three passenger stops, the turnback and a depot branch. Select a train, station or facility to go inside. The paths show track connections; the signalling studies explain permission to move.',
+        description: 'Watch the blue and red trains exchange ends on separate tracks. Both stop at the middle station. The blue lines also show how the turnback and depot connect to the running line. The signalling studies explain permission to move.',
         nodes: ['Passenger stops', 'Running line / turnback', 'Depot branch', 'Care / stabling'],
         sources: ['K01', 'K12', 'O13']
       },
       {
         id: 'power', label: 'Traction power', title: 'The energy circuit crosses location boundaries',
-        description: 'This overview always shows a DC traction example, even if another supply is selected in the detailed energy study. Amber and cyan distinguish outgoing and return relationships: the substation converts, distributes and protects the supply; the vehicle uses it through its own equipment. The paths show the electrical relationship rather than cable positions.',
+        description: 'Trace the amber DC supply from the substation to two trains connected in parallel. Follow the cyan return to complete the circuit. The highlight order helps you read the diagram. Cable positions and electrical timing are schematic. Other supply options appear in the energy study.',
         nodes: ['AC supply', 'Conversion / protection', 'Traction circuit', 'Vehicle equipment'],
         sources: ['P01', 'P04'], component: 'network-substation'
       },
       {
         id: 'information', label: 'Information links', title: 'Connected equipment keeps its own responsibilities',
-        description: 'Violet links connect the control centre with station, power and depot equipment. The overlay shows information relationships. Movement authority and electrical isolation each depend on their own control and verification processes.',
+        description: 'Follow the violet links from the control centre to station, power and depot equipment. Highlighting a link identifies which places communicate. It does not specify the direction of a command or grant permission to move a train.',
         nodes: ['Local equipment', 'Information transport', 'Supervision', 'Commands / status'],
-        sources: ['O01', 'O02'], component: 'network-telecommunications'
+        sources: ['O01', 'O02', 'NET02'], component: 'network-telecommunications'
       }
     ]
   }

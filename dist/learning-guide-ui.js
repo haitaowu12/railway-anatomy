@@ -15,7 +15,7 @@ export function dispatchLearningAction(action,handlers={}){
 }
 
 export function createLearningGuide(host,handlers={}){
- let current=null,key='';
+ let current=null,key='',lastDisplay='';
  const $=selector=>host.querySelector(selector);
  const resources=model=>[
   ...model.studyIds.map(id=>({kind:'study',id,label:ANATOMY_LEARNING_STUDIES.find(s=>s.id===id)?.title})),
@@ -27,12 +27,15 @@ export function createLearningGuide(host,handlers={}){
  function update(input){
   current=learningGuideState(input);host.hidden=!current||input.active===false||current.surface!=='scene';if(host.hidden)return;
   const nextKey=[current.view,current.variant,current.component,current.contextKey,current.motion].join('/');
+  const display=JSON.stringify([nextKey,current.observationLabel,current.observation,current.play,current.step,current.compare,input.showObservation]);
+  if(display===lastDisplay)return;
+  lastDisplay=display;
   let restoreFocus=null;
   if(key!==nextKey){
    const active=host.ownerDocument?.activeElement;
    if(active&&host.contains(active)&&active.dataset?.learningAction)restoreFocus=`[data-learning-action="${active.dataset.learningAction}"]`;
    const open=$('details')?.open;key=nextKey;
-   host.innerHTML=`<header><p class="eyebrow">Observe this concept</p><h2>${esc(current.question)}</h2></header><div class="learning-guide-actions" role="group" aria-label="Observe the current model"><button data-learning-action="play"></button><button data-learning-action="seek"></button><button data-learning-action="inspect">${esc(current.inspect.label)}</button><button data-learning-action="variant"></button></div><p class="learning-motion-note" hidden>Reduced motion is enabled. Use the named step to inspect each state.</p><div class="learning-observation" aria-live="polite" aria-atomic="true"><strong data-learning-stage></strong><p data-learning-observation></p></div><p class="learning-boundary">${esc(current.boundary)}</p><footer><details ${open?'open':''}><summary>Investigate this question</summary><div class="learning-resource-links">${resources(current).map(r=>`<button data-learning-resource="${r.kind}" data-learning-id="${esc(r.id)}"><span>${r.kind==='lab'?'Change an assumption':r.kind==='study'?'Inspect parts':r.kind==='tour'?'Guided tour':r.kind==='paths'?'Trace evidence':'Read'} · </span>${esc(r.label)} →</button>`).join('')}</div></details><button class="learning-next" data-learning-resource="next" data-learning-id="${current.nextView}">Continue to ${esc(VIEWS[current.nextView].label)} →</button></footer>`;
+   host.innerHTML=`<header><p class="eyebrow">What to watch</p><h2>${esc(current.question)}</h2></header><div class="learning-guide-actions" role="group" aria-label="Observe the current model"><button data-learning-action="play"></button><button data-learning-action="seek"></button><button data-learning-action="inspect">${esc(current.inspect.label)}</button><button data-learning-action="variant"></button></div><p class="learning-motion-note" hidden>Reduced motion is enabled. Use the named step to inspect each state.</p><div class="learning-observation" aria-live="polite" aria-atomic="true"><strong data-learning-stage></strong><p data-learning-observation></p></div><p class="learning-boundary">${esc(current.boundary)}</p><footer><details ${open?'open':''}><summary>Related lessons &amp; sources</summary><div class="learning-resource-links">${resources(current).map(r=>`<button data-learning-resource="${r.kind}" data-learning-id="${esc(r.id)}"><span>${r.kind==='lab'?'Change an assumption':r.kind==='study'?'Inspect parts':r.kind==='tour'?'Guided tour':r.kind==='paths'?'Trace evidence':'Read'} · </span>${esc(r.label)} →</button>`).join('')}</div></details><button class="learning-next" data-learning-resource="next" data-learning-id="${current.nextView}">Continue to ${esc(VIEWS[current.nextView].label)} →</button></footer>`;
   }
   for(const kind of ['play','seek','variant']){
    const action=kind==='seek'?current.step:kind==='variant'?current.compare:current.play,button=$(`[data-learning-action="${kind}"]`);

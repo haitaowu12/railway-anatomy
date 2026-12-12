@@ -2,10 +2,10 @@
 // four coherent teaching arrangements are not a catalogue of installed fleets.
 export const DEFAULT_ELECTRIFICATION = 'fourth-rail-dc';
 export const ELECTRIFICATION_CHOICES = Object.freeze([
-  {id:'fourth-rail-dc',label:'Fourth rail · DC',collection:'Conductor rail + two shoes',supply:'DC',returnPath:'Separate return conductor',description:'Wayside rectification feeds a supply conductor; a second conductor and shoe complete the normal traction circuit.',resistorLocation:'wayside',sources:['EL01','EL02','P01']},
-  {id:'third-rail-dc',label:'Third rail · DC',collection:'Conductor rail + shoe',supply:'DC',returnPath:'Wheels + running rails',description:'A conductor rail supplies the vehicle. Wheelset return connections and bonded running rails complete the normal traction circuit.',resistorLocation:'wayside',sources:['EL01','EL02','P01']},
-  {id:'overhead-dc',label:'Overhead · DC',collection:'Contact wire + pantograph',supply:'DC',returnPath:'Wheels + running rails',description:'Wayside rectification supplies an overhead contact wire. A pantograph feeds the onboard DC path; running rails provide the return.',resistorLocation:'wayside',sources:['EL03','P01','P04']},
-  {id:'overhead-ac',label:'Overhead · AC',collection:'Contact wire + pantograph',supply:'AC',returnPath:'Wheels + running rails',description:'An AC feeder supplies the contact wire. A conventional onboard transformer and line converter feed the DC link; the primary circuit returns through the running rails.',resistorLocation:'onboard',sources:['E01','E02','EL03']},
+  {id:'fourth-rail-dc',label:'Fourth rail · DC',collection:'Two conductor rails + two shoes',supply:'DC',returnPath:'Separate return conductor',description:'Wayside rectification feeds a supply conductor; a second conductor and shoe complete the normal traction circuit.',resistorLocation:'wayside',example:'London Underground’s composite layout places the return between the running rails. The model stacks both conductors at one side.',sources:['EL08','EL02','P01']},
+  {id:'third-rail-dc',label:'Third rail · DC',collection:'Conductor rail + shoe',supply:'DC',returnPath:'Wheels + running rails',description:'A conductor rail supplies the vehicle. Wheelset return connections and bonded running rails complete the normal traction circuit.',resistorLocation:'wayside',example:'Network Rail’s 750 V DC third rail uses a top-contact shoe. The model illustrates side contact.',sources:['EL01','EL02','P01']},
+  {id:'overhead-dc',label:'Overhead · DC',collection:'Contact wire + pantograph',supply:'DC',returnPath:'Wheels + running rails',description:'Wayside rectification supplies an overhead contact wire. A pantograph feeds the onboard DC path; running rails provide the return.',resistorLocation:'wayside',example:'Ontario’s Metrolinx light rail manual specifies 750 V DC overhead, the same nominal voltage as Network Rail’s top-contact third rail.',sources:['EL09','EL01','EL03','P01','P04']},
+  {id:'overhead-ac',label:'Overhead · AC',collection:'Contact wire + pantograph',supply:'AC',returnPath:'Primary return via wheels + running rails',description:'An AC feeder supplies the contact wire. A conventional onboard transformer and line converter feed the DC link; the primary circuit returns through the running rails.',resistorLocation:'onboard',example:'Network Rail describes a 25 kV AC overhead system. Compare overhead DC to see the same collector feed a different onboard circuit.',sources:['EL05','E01','E02','EL03']},
 ]);
 export const ELECTRIFICATION_VIEWS = Object.freeze(['system','substation','guideway','vehicle','bogie','electrification']);
 export function normalizeElectrification(value){
@@ -26,18 +26,34 @@ export function electrificationForComponent(value,id){
 export function electrificationNote(state){
   if(!ELECTRIFICATION_VIEWS.includes(state.view)||state.view.startsWith('power-'))return '';
   const profile=electrificationProfile(state.electrification),ac=profile.supply==='AC';
-  return `${profile.label}: ${profile.description} ${ac?'The transformer primary circuit and its secondary converter circuit are electrically separate.':'The chosen wayside diode rectifier does not send regenerated power back to the AC utility.'} The supply, propulsion and train-control choices describe different parts of the railway.`;
+  return `${profile.label} · ${profile.example} ${ac?'The primary and secondary circuits are electrically separate.':'The illustrated diode rectifier cannot export braking energy to the utility.'}`;
 }
 export function electrificationFlow(state,base){
   if(!['system','substation','guideway','vehicle','bogie','electrification'].includes(state.view))return base;
   if(['control','communications'].includes(state.domain)||['door-open','wheel-slip','radio-loss'].includes(state.scenario))return base;
   const p=electrificationProfile(state.electrification),ac=p.supply==='AC',rotary=state.technology?.propulsion==='rotary';
   const drive=rotary?'Motor inverter → rotary motor → axle':'Motor inverter → LIM primary / reaction rail';
-  if(state.mode==='isolated')return {title:'Supply interruption is a separate condition',description:'The feeder breaker is open, so the displayed supply path stops there. Collection and return hardware remain visible. Electrical isolation also requires the railway’s procedure, verification and checks for other energy sources.',nodes:['Feeder interruption','Collection equipment remains present','No traction-current trace'],sources:p.sources};
+  if(state.mode==='isolated')return {title:'Supply interruption is a separate condition',description:'Opening the illustrated feeder breaker hides the circuit traces. The collector and return hardware stay in place. A breaker indication alone cannot establish electrical isolation.',nodes:['Feeder interruption','Collection equipment remains present','No traction-current trace'],sources:p.sources};
   if(state.mode==='regeneration'){
     const resistor=(state.sink||state.receptivity)==='resistor';
-    return {title:resistor?'Electrical braking with limited network receptivity':'Electrical braking with a receiving train',description:resistor?(ac?'The selected onboard braking chopper diverts DC-link energy to a resistor when the illustrated network does not receive it. The onboard resistor becomes the heat destination in this arrangement.':'The traction converter returns energy to the DC network. In this selected arrangement a wayside resistor absorbs surplus energy as heat. The diode rectifier does not reverse into the utility.'):`The selected ${rotary?'rotary drive':'LIM drive'} and converter return electrical energy through the selected collection equipment. A compatible receiving train absorbs it through the same supply and return network. The illustration does not assume export to the utility.`,nodes:[rotary?'Kinetic energy → wheelset / motor':'Kinetic energy → LIM / converter',ac?'Onboard converter / DC link':'DC traction network',resistor?(ac?'Onboard resistor → heat':'Wayside resistor → heat'):'Compatible receiving train',p.returnPath],sources:[...p.sources,'P12']};
+    const origin=rotary?'Wheelset drives motor':'LIM braking force';
+    // These arrows describe transferred energy. A rail return conductor
+    // closes a circuit and is never shown downstream of the heat sink.
+    if(resistor&&ac)return {
+      title:'Braking energy stays on the train',
+      description:'The motor converter feeds the DC link. In this example the network cannot accept the surplus. A braking chopper connects the onboard resistor, which converts that energy into heat. The resistor circuit closes at the DC link.',
+      nodes:[origin,'Motor converter','DC link','Braking chopper','Onboard resistor → heat'],
+      sources:[...p.sources,'P12']
+    };
+    const delivery=ac?['Line converter','Transformer','AC contact system']:['DC traction network'];
+    return {
+      title:resistor?'A wayside resistor absorbs surplus energy':'Another train uses braking energy',
+      description:resistor?'The train returns energy to the DC network. In this arrangement a wayside resistor turns the surplus into heat. The diode bridge blocks reverse power flow into the utility.':
+        `The ${rotary?'rotary drive':'LIM drive'} feeds energy back through the motor converter. ${ac?'The line converter and transformer transfer that energy to the AC supply.':'The DC network links the two trains.'} A compatible train drawing power at the same time can absorb it. The model assumes no utility export.`,
+      nodes:[origin,'Motor converter','DC link',...delivery,resistor?'Wayside resistor → heat':'Receiving train'],
+      sources:[...p.sources,'P12',...(ac?[]:['EL07'])]
+    };
   }
   if(state.mode==='coasting')return {title:'Supporting loads can remain supplied',description:`The collection equipment and return path remain connected to the supply circuit while propulsion demand is absent. Auxiliary conversion supplies supporting loads. The coloured lines identify circuit connections.`,nodes:[p.label,'Onboard supply / auxiliary converter','Supporting loads','No propulsion cue'],sources:p.sources};
-  return {title:'Follow supply, conversion and return',description:`${p.description} ${rotary?'The motor inverter feeds a rotary motor and axle drive.':'The motor inverter feeds the LIM primary; the passive reaction rail is not a traction supply conductor.'} Amber marks the selected supply path and cyan its return; copper identifies the isolated transformer secondary circuit in AC. The paths show topology, not instantaneous AC current direction.`,nodes:[ac?'AC feeder transformer + switchgear':'Wayside transformer + diode rectifier',p.collection,ac?'Onboard transformer → line converter → DC link':'Onboard DC link',drive,p.returnPath],sources:p.sources};
+  return {title:'Follow supply, conversion and return',parallel:true,description:`${p.description} ${rotary?'The motor inverter feeds a rotary motor and axle drive.':'The motor inverter feeds the LIM primary; the passive reaction rail is not a traction supply conductor.'} Amber marks supply and cyan marks return.${ac?' Copper traces the separate transformer secondary. These paths show connections, without implying a fixed AC current direction.':''}`,nodes:[ac?'AC feeder transformer + switchgear':'Wayside transformer + diode rectifier',p.collection,ac?'Onboard transformer → line converter → DC link':'Onboard DC link',drive,p.returnPath],sources:p.sources};
 }

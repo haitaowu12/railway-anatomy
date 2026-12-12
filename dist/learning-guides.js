@@ -109,7 +109,7 @@ const mechanismQuestions={
 };
 export const VIEW_LEARNING_GUIDES=Object.fromEntries(Object.entries(routes).map(([view,[question,inspectLabel,boundary,nextView]])=>{
  const workspace=LEARNING_WORKSPACES.find(w=>w.groups.some(g=>g.views.includes(view)))?.id;
- const reading=['switch-drive','interlocking'].includes(view)?'point-machine':view==='accessible-journey'?'passenger-journey':view==='dependencies'?'service-dependencies':view.startsWith('occ-')||view==='operations-centre'?'control-centre-guide':view==='infrastructure-care'||view==='infrastructure-assets'?'infrastructure-work':view==='change-evidence'?'configuration-handover':readingByWorkspace[workspace];
+ const reading=view==='train-detection'?'detection-evidence':['switch-drive','interlocking'].includes(view)?'point-machine':view==='accessible-journey'?'passenger-journey':view==='dependencies'?'service-dependencies':view.startsWith('occ-')||view==='operations-centre'?'control-centre-guide':view==='infrastructure-care'||view==='infrastructure-assets'?'infrastructure-work':view==='change-evidence'?'configuration-handover':readingByWorkspace[workspace];
  return [view,{view,question,inspectLabel,boundary,nextView,workspace,reading,surface:processRoutes[view]?'process':view==='station-networks'?'interfaces':'scene',process:processRoutes[view],studyIds:[...new Set([...ANATOMY_LEARNING_STUDIES.filter(s=>s.view===view).map(s=>s.id),...(extraStudies[view]||[])])],labIds:labRoutes[view]||[],tourIds:TOURS.filter(t=>t.view===view).map(t=>t.id)}];
 }));
 
@@ -118,7 +118,7 @@ export function learningGuideState(input={}){
  if(!config||!guide)return null;
  const variant=config.variants?.find(v=>v.id===input.variant)||config.variants?.find(v=>v.id===defaultVariant(view));
  const selected=CONCEPTS.find(c=>c.id===component),mechanism=['vehicle','services','bogie'].includes(view)?mechanismQuestions[component]:null;
- const focused=mechanism?{question:mechanism[0],boundary:mechanism[1]}:view==='communications-security'&&variant?.id==='access'?{question:'How do request, bolt position, door contact and reported door state differ?',boundary:'A relay output or bolt position does not establish the leaf position; the contact and returned information are separate evidence.'}:{};
+ const focused=view==='railway'&&selected&&component!=='network-overview'?{inspectLabel:'Explore '+selected.label+' →'}:mechanism?{question:mechanism[0],boundary:mechanism[1]}:view==='communications-security'&&variant?.id==='access'?{question:'How do request, bolt position, door contact and reported door state differ?',boundary:'A relay output or bolt position does not establish the leaf position; the contact and returned information are separate evidence.'}:{};
  const phase=Math.max(0,Math.min(1,Number.isFinite(input.phase)?input.phase:0));
  const animation=input.canAnimate?input.animation:null,steps=animation?.steps||[];
  const stepIndex=steps.reduce((chosen,s,i)=>phase+1e-7>=s.at?i:chosen,0),step=steps[stepIndex];
@@ -133,7 +133,7 @@ export function learningGuideState(input={}){
   observation,observationLabel:motion?`${stepIndex+1} / ${steps.length} · ${step.label}`:presentation==='connections'?'Selected relationship':'Inspect this arrangement',
   play:motion?{kind:'play',label:playing?'Pause observation':`${phase>=1?'Replay':'Play'}: ${animation.label}`,disabled:Boolean(reducedMotion)}:null,
   step:motion?{kind:'seek',phase:phase>=1?0:nextStep?.at??1,label:phase>=1?'Return to first stage':nextStep?`Step: ${nextStep.label}`:'Inspect final state'}:null,
-  inspect:{kind:'inspect',component:selected?.id||variant?.component||config.component,label:selected&&component!==(variant?.component||config.component)?`Inspect ${selected.label}`:guide.inspectLabel},
+  inspect:{kind:'inspect',component:selected?.id||variant?.component||config.component,label:focused?.inspectLabel||(selected&&component!==(variant?.component||config.component)?`Inspect ${selected.label}`:guide.inspectLabel)},
   compare:compare?{kind:'variant',variant:compare.id,label:`Compare: ${compare.label}`}:['vehicle','bogie','guideway'].includes(view)?{kind:'technology',propulsion:input.technology?.propulsion==='rotary'?'lim':'rotary',label:`Compare: ${input.technology?.propulsion==='rotary'?'linear motor':'rotary drive'}`} :['system','substation'].includes(view)?{kind:'experiment',id:input.mode==='regeneration'?'motoring':'regeneration',label:input.mode==='regeneration'?'Compare: supply traction':'Compare: regenerate'}:null,
  };
 }

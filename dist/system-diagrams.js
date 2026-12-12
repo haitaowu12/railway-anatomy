@@ -54,7 +54,7 @@ export function systemDiagram(state,definition={}) {
   const description=chosen?.description||definition.note||'';
   if(view==='electrification') {
     const p=electrificationProfile(state.electrification),ac=p.supply==='AC',overhead=p.id.startsWith('overhead'),fourth=p.id==='fourth-rail-dc';
-    return diagram(p.label+': supply, conversion and return',p.description+' The motor architecture remains an independent choice. Arrows show circuit relationships, not instantaneous AC current direction.',[
+    return diagram(p.label+': supply, conversion and return',p.description+' '+p.example+' The arrows show connections. The motor choice is independent of the supply.',[
       node('source',ac?'AC supply transformer':'Transformer and rectifier','supply-conversion','Wayside supply',ac?'Feeds the AC contact system':'Feeds the DC contact system'),
       node('contact',overhead?'Contact wire':'Supply conductor rail',overhead?'overhead-contact-wire':'positive-rail','Collection and return','Supply-side contact'),
       node('collector',overhead?'Pantograph':'Supply collector shoe',overhead?'pantograph':'collector-positive-shoe','Vehicle',p.collection),

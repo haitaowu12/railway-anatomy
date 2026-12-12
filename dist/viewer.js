@@ -386,14 +386,51 @@ export function createViewer(container, callbacks = {}) {
   }
   function makePantograph(parent,at=[0,3.78,0]) {
     const g=part(parent,'pantograph',at);g.userData.explorationAssembly='pantograph';
-    for(const x of [-.6,.6])for(const z of [-.42,.42])cylinder(g,.07,.14,M.white,[x,0,z],null,10);
+    // The head's two carbon faces share the wire's underside datum (y = 5.2).
+    // Keep the insulators with the removable base, including in isolation.
     const base=powerPiece(g,'pantograph-base','Roof insulators and base',[0,0,-.65]);
-    box(base,[1.5,.08,1.05],M.core,[0,.1,0]);
+    const axle=[Math.PI/2,0,0];
+    for(const x of [-.6,.6]) for(const z of [-.42,.42]){
+      cylinder(base,.047,.15,M.white,[x,-.015,z],null,12);
+      for(const y of [-.06,-.015,.03])cylinder(base,.079,.02,M.white,[x,y,z],null,12);
+      box(base,[.17,.026,.17],M.steel,[x,-.09,z]);
+    }
+    for(const z of [-.42,.42])box(base,[1.47,.08,.12],M.core,[0,.10,z]);
+    for(const x of [-.53,.53])box(base,[.13,.08,.8],M.steel,[x,.10,0]);
     const arms=powerPiece(g,'pantograph-arms','Articulated arms',[0,.6,0]);
-    for(const z of [-.24,.24])tube(arms,[[-.5,.16,z],[.6,.72,z],[-.15,1.32,z]],.035,M.steel,{straight:true,segments:4});
+    const lower=group(arms,'pantograph-lower-link');
+    const upper=group(arms,'pantograph-upper-fork');
+    lower.userData.explorationLabel='Lower arm';
+    upper.userData.explorationLabel='Upper fork';
+    g.userData.inspectionSources=['EL03','EL11'];
+    // Separate tubes end at real pins rather than rounding through the elbow.
+    tube(lower,[[-.53,.18,0],[.61,.73,0]],.075,M.teal,{segments:2});
+    for(const [x,y,length,radius] of [[-.53,.18,.67,.07],[.61,.73,.58,.063],[-.15,1.275,.66,.046]]){
+      cylinder(arms,radius,length,M.core,[x,y,0],axle,12);
+      for(const sign of [-1,1])cylinder(arms,radius*.75,.029,M.copper,[x,y,sign*length/2],axle,12);
+    }
+    for(const sign of [-1,1]){
+      tube(upper,[[.61,.73,sign*.23],[-.15,1.275,sign*.29]],.043,M.steel,{segments:2});
+      box(base,[.13,.15,.07],M.core,[-.53,.165,sign*.26]);
+    }
     const head=powerPiece(g,'pantograph-head','Contact strips and head',[0,1.1,0]);
-    box(head,[.4,.065,1.45],M.core,[-.15,1.35,0]);
-    for(const x of [-.27,-.03])box(head,[.07,.035,1.3],M.copper,[x,1.4025,0]);
+    for(const z of [-.29,.29])box(head,[.36,.064,.058],M.core,[-.15,1.30,z]);
+    for(const [i,x] of [-.27,-.03].entries()){
+      box(head,[.08,.05,1.38],M.aluminum,[x,1.352,0]);
+      const strip=box(head,[.065,.043,1.32],M.dark,[x,1.3985,0]);
+      strip.name='pantograph-carbon-'+i;
+      strip.userData.explorationLabel='Carbon contact strip '+(i+1);
+      for(const sign of [-1,1]){
+        tube(head,[[x,1.37,sign*.655],[x,1.35,sign*.78],[x,1.255,sign*.92],[x,1.18,sign*.95]],.029,M.white,{segments:7});
+      }
+    }
+    g.userData.functionalPaths=[{
+      id:'pantograph-support',label:'From insulated base to sliding contact',
+      description:'Follow the mechanical support up to the carbon strip. The roof insulators separate the live collector from the vehicle body.',
+      steps:[{label:'Insulated base',nodeName:'pantograph-base'},{label:'Lower arm',nodeName:'pantograph-lower-link'},
+        {label:'Upper fork',nodeName:'pantograph-upper-fork'},{label:'Carbon strip',nodeName:'pantograph-carbon-0'}],
+      sources:['EL03','EL11']
+    }];
     registerAnimator(s=>{g.visible=electricMode(s).startsWith('overhead');});g.visible=false;
     return g;
   }
@@ -574,16 +611,49 @@ export function createViewer(container, callbacks = {}) {
     }
     const overhead=group(g,'overhead-line-arrangement');
     const wire=part(overhead,'overhead-contact-wire');
-    tube(wire,[[-length/2,5.2,0],[length/2,5.2,0]],.025,M.copper,{straight:true,segments:2});
-    tube(wire,[[-length/2,5.95,0],[0,5.65,0],[length/2,5.95,0]],.025,M.steel,{segments:10});
-    for(let x=-length/2+.5;x<length/2;x+=1.6)tube(wire,[[x,5.2,0],[x,5.68+Math.abs(x)/(length/2)*.25,0]],.012,M.steel,{straight:true,segments:2});
+    // Illustrative straight contact wire. The sagging messenger and its
+    // droppers share the same vertices, including when span length changes.
+    const half=length/2-.5,wireY=5.225;
+    wire.userData.inspectionSources=['EL03','EL10'];
+    const contact=cylinder(wire,.025,length,M.copper,[0,wireY,0],[0,0,Math.PI/2],16);
+    contact.name='sliding-contact-wire';
+    contact.userData.explorationLabel='Contact wire';
+    const spans=2*Math.max(2,Math.ceil(half/1.65));
+    const points=Array.from({length:spans+1},(_,i)=>{
+      const t=2*i/spans-1;
+      return [t*half,5.67+.26*t*t,0];
+    });
+    const messenger=group(wire,'messenger-wire');
+    messenger.userData.explorationLabel='Messenger wire';
+    for(const [i,[x,y,z]] of points.entries()){
+      if(i)tube(messenger,[points[i-1],[x,y,z]],.021,M.steel,{segments:2});
+      if(i===0||i===spans)continue;
+      const hanger=group(wire,'dropper-'+i);
+      hanger.userData.explorationLabel=i===spans/2?'Midspan dropper':'Dropper '+i;
+      cylinder(hanger,.013,y-wireY,M.steel,[x,(y+wireY)/2,0],null,8);
+      box(hanger,[.073,.042,.052],M.core,[x,wireY+.026,0]);
+      box(hanger,[.066,.054,.052],M.core,[x,y,0]);
+    }
+    wire.userData.functionalPaths=[{
+      id:'overhead-suspension',label:'How the contact wire hangs',
+      description:'A curved messenger supports a lower contact wire through droppers of different lengths. Only the lower wire touches the collector.',
+      steps:[{label:'Messenger',nodeName:'messenger-wire'},{label:'Midspan dropper',nodeName:'dropper-'+spans/2},{label:'Contact wire',nodeName:'sliding-contact-wire'}],
+      sources:['EL10']
+    }];
     const poles=part(overhead,'overhead-support');
-    for(const x of [-length/2+.5,length/2-.5]){
+    for(const x of [-half,half]){
       box(poles,[.65,.16,.65],M.edge,[x,-.05,-2.15]);
       box(poles,[.12,6.2,.12],M.steel,[x,3.1,-2.15]);
-      tube(poles,[[x,5.85,-2.15],[x,5.85,.35]],.045,M.steel,{straight:true,segments:2});
-      tube(poles,[[x,5.25,-2.15],[x,5.85,-.8]],.035,M.steel,{straight:true,segments:2});
-      for(const z of [-1.6,-1.42,-1.24])cylinder(poles,.09,.055,M.white,[x,5.85,z],[Math.PI/2,0,0],10);
+      // Support the live cantilever through insulators on both links.
+      for(const [y,endZ,endY] of [[5.93,.24,5.93],[5.33,-.54,5.93]]){
+        tube(poles,[[x,y,-2.15],[x,y,-1.96]],.046,M.core,{segments:2});
+        cylinder(poles,.043,.48,M.white,[x,y,-1.72],[Math.PI/2,0,0],10);
+        for(let i=0;i<5;i++)cylinder(poles,.082,.032,M.white,[x,y,-1.9+i*.09],[Math.PI/2,0,0],10);
+        tube(poles,[[x,y,-1.48],[x,endY,endZ]],.04,M.steel,{segments:2});
+      }
+      box(poles,[.12,.12,.11],M.core,[x,5.93,0]);
+      tube(poles,[[x,5.55,-1.13],[x,5.40,-.68],[x,wireY+.036,0]],.025,M.steel,{straight:true,segments:6});
+      box(poles,[.1,.065,.06],M.core,[x,wireY+.034,0]);
     }
     const returnBond=part(g,'running-rail-return');
     for(const z of [-.72,.72])tube(returnBond,[[-length/2+.25,.1,z],[-length/2+.25,.1,1.6]],.025,M.negative,{straight:true,segments:2});
