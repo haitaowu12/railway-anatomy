@@ -2019,7 +2019,7 @@ export function createViewer(container, callbacks = {}) {
     const config = VIEW[state.view], target = new THREE.Vector3(...config.target);
     const d = new THREE.Vector3(...config.camera).distanceTo(target);
     controls.target.copy(target);
-    camera.position.copy(target).add(state.view==='axle-disc-brake'&&id==='side' ? new THREE.Vector3(d, d*.09, 0) : id === 'top' ? (['depot-train-fit','cast-coil-transformer','depot-overview','depot-yard'].includes(state.view)?new THREE.Vector3(0,d,.001):new THREE.Vector3(.001,d,.001)) : id === 'rear' ? new THREE.Vector3(0, d * .23, -d) : new THREE.Vector3(0, d * (state.view==='mark-v-consist'?.04:.17), d));
+    camera.position.copy(target).add(state.view==='axle-disc-brake'&&id==='side' ? new THREE.Vector3(d, d*.09, 0) : id === 'top' ? (['depot-train-fit','cast-coil-transformer','depot-overview','depot-yard'].includes(state.view)?new THREE.Vector3(0,d,.001):new THREE.Vector3(.001,d,.001)) : id === 'rear' ? new THREE.Vector3(0, d * .23, -d) : new THREE.Vector3(0, d * .17, d));
     fitToView(state.view==='turnout'&&state.turnoutDetail?turnoutFrameRoots():state.view==='depot-yard'?[models.get(state.view).root]:undefined); controls.update(); requestRender();
   }
   function frameVariant() {
@@ -2128,7 +2128,19 @@ export function createViewer(container, callbacks = {}) {
     },
     getViewCapabilities() {
       const record=models.get(state.view);
-      return {cutaway:Boolean(record?.shells.length),...viewSeparationCapabilities(record,{isolation:state.isolation})};
+      // An inactive variant can own every registered shell. Ignore those
+      // parents while retaining the option to close an already open shell.
+      const shells=new Set(record?.shells);
+      const active=node=>{
+        for(let n=node.parent;n;n=n.parent){
+          if(!n.visible&&!(state.cutaway&&shells.has(n)))return false;
+          if(n===record.root)return true;
+        }
+        return false;
+      };
+      // The reference cabinet moves its own side panels in rack.pose().
+      const rack=state.view==='communications-network'&&['rack-front','rack-rear'].includes(state.variant);
+      return {cutaway:rack||Boolean(record?.shells.some(active)),...viewSeparationCapabilities(record,{isolation:state.isolation})};
     },
     getExplorationCapabilities(id = state.selected) { return explorationCapabilities(models.get(state.view), id, state); },
     getExplorationState() { return { explodeScope: state.explodeScope, isolation: state.isolation, focused: state.focused,

@@ -93,7 +93,7 @@ export const NETWORK_CONCEPTS = [
       'At Edmonds in Burnaby, TransLink extended its cleaning and inspection facility by about 28 metres to fit a longer train. A change in train length can affect workshops as well as passenger platforms.',
       'Open the depot to follow the distinctions between arrival, required work, vehicle condition and release to service.'
     ],
-    sources: ['O04', 'O13', 'NET02', 'NET05', 'N-YARD-PHOTO', 'N-HALL-PAIR'],
+    sources: ['O04', 'O13', 'NET02', 'NET05', 'N-YARD-PLAN', 'N-HALL-PAIR'],
     caveat: 'The example depot separates its track connections, work areas and vehicle-release decisions.',
     related: ['network-maintenance', 'network-stabling', 'depot-throat', 'depot-controller', 'depot-personnel-protection']
   },
