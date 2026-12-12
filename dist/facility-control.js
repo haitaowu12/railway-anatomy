@@ -9,15 +9,15 @@ const color = {
 };
 
 const roles = {
-  traffic:{short:'Traffic',ink:color.cyan,description:'Compare section condition, data quality and the reported route state at the traffic desk.'},
-  power:{short:'Power',ink:color.amber,description:'Review reported supply and feeder states through the assigned power application.'},
-  station:{short:'Station',ink:color.green,description:'Read the facility status supplied by station systems and their local controllers.'},
-  comms:{short:'Comms',ink:0xbfa7e8,description:'Use the voice terminal and service applications to coordinate field reports and passenger information.'},
+  traffic:{short:'Traffic',ink:color.cyan,description:'Read the reported condition of Section 2. Compare when the desk and wall update. A stale tag leaves the current occupation unresolved.'},
+  power:{short:'Power',ink:color.amber,description:'Read the illustrative closed indication for Feeder 4. This separate input can remain available during a traffic reporting gap. A position alone cannot establish load current.'},
+  station:{short:'Station',ink:color.green,description:'Lift B has a separate station status input. Its local availability alone cannot confirm the entire accessible passenger journey.'},
+  comms:{short:'Comms',ink:0xbfa7e8,description:'Compare the briefing with the traffic screen. If Section 2 is stale, the communications desk must preserve that uncertainty in the example.'},
 };
 
 const racks = [
   {id:'gateway',label:'Field interface rack',description:'The patch field and managed switch bring defined field links to the host networks.',at:[6.95,0,-2.85]},
-  {id:'hosts',label:'Application host and recorder',description:'The host interprets received points. The separate recorder keeps event source and time.',at:[8.63,0,-2.85]},
+  {id:'hosts',label:'Application host and recorder',description:'The host interprets received points. The recorder preserves source and time. Check its log strip for an interval with no reports, even after reception resumes.',at:[8.63,0,-2.85]},
   {id:'ups',label:'Uninterruptible power supply',description:'Stored energy supplies selected local electronics while its load and runtime allow.',at:[10.31,0,-2.85]},
 ];
 const route = {
@@ -82,7 +82,7 @@ const backupLossSteps=[
   {title:'Receive on the alternate route',text:'Follow the readiness indication into the alternate rack and compare the routing with normal service.',focus:'gateway',result:'Independent routing can preserve observation. Shared source, power or software dependencies can still matter.'},
   {title:'Separate fresh and missing records',text:'Compare a valid alternate indication with the history that was available before the outage.',focus:'hosts',result:'The present observation cannot reconstruct the missing interval.'},
   {title:'Keep control held',text:'Staff review continuity and handover conditions at the coordination desk. This case still has no accepted transfer.',focus:'coordination',result:'Receipt of reports does not grant permission to issue supervisory requests.'},
-  {title:'Display the held condition',text:'The wall shows readiness only while the review remains unresolved.',focus:'wall',result:'A visible and useful alternate picture is compatible with a held supervisory scope.'},
+  {title:'Display the held condition',text:'The wall marks the role held even though the alternate traffic display has received an occupied indication. Compare that current report with the open interval in the log.',focus:'wall',result:'A visible and useful alternate picture is compatible with a held supervisory scope.'},
 ];
 const backupRecoverySteps=[
   {title:'Establish the starting state',text:'The primary stays out of the selected scope while evidence is collected at the alternate site.',focus:'primary',result:'The model begins with a defined block on overlapping supervisory ownership.'},
@@ -97,7 +97,38 @@ function strip(k,parent,a,b,y,shade,width=.012){
   const mesh=k.box(parent,[Math.hypot(dx,dz),.012,width],[(a[0]+b[0])*.5,y,(a[1]+b[1])*.5],shade);
   mesh.rotation.y=-Math.atan2(dz,dx);
 }
-function screen(k,parent,at,w,h,type,ink,angle=0){
+// Static sign meshes work in both renderers. Only switch visibility when a
+// report arrives. There is no per-frame texture creation or independent timer.
+function displayStrip(k,parent,at,w,h,records){
+  const lines=records.map(([label,warning])=>{
+    const line=k.sign(parent,label,at,w,h,warning?0x653505:0x0e3547,warning?0xffe0a7:0xe0f4fb);
+    line.name='application message';
+    return line;
+  });
+  return i=>{for(const [index,line] of lines.entries())line.visible=index===i;};
+}
+
+function application(k,p,w,h,type,shared,backup){
+  const label=roles[type].short;
+  const title=shared?'Network · '+label:label;
+  k.sign(p,title,[-w*.05,h*.344,.069],w*.78,h*.232,color.dark,roles[type].ink);
+  const data={
+    traffic:[['Section 2 · waiting'],['S2 · occupied'],['S2 · stale',true],['S2 · new report']],
+    power:[['Feeder 4 · closed']],
+    station:[['Lift B · available']],
+    comms:[['Awaiting update'],['Service brief'],['Qualify report',true],['Update received']]
+  };
+  const status=displayStrip(k,p,[0,-h*.34,.079],.96*w,h*.235,data[type]);
+  return t=>{
+    const arrived=t>=(shared?.82:.63);
+    const lost=!backup&&k.scenario===1;
+    if(type==='traffic')status(lost&&t>.30?2:arrived?(k.scenario===2?3:1):0);
+    else if(type==='comms')status(t<.96?0:lost?2:k.scenario===2?3:1);
+    else status(0);
+  };
+}
+
+function screen(k,parent,at,w,h,type,ink,angle=0,role=null){
   const p=k.group(parent,'display-'+type,at);
   p.rotation.y=angle;
   k.box(p,[w+.05,h+.05,.09],[0,0,-.026],color.graphite);
@@ -110,7 +141,14 @@ function screen(k,parent,at,w,h,type,ink,angle=0){
   k.box(warning,[.065,.072,.026],[w*.37,-h*.34,.069],color.amber);
   const updated=k.box(p,[.070,.048,.026],[w*.35,h*.34,.067],color.cyan,'new-indication');
   updated.visible=false;
-  return {type,warning,updated};
+  const updateLabel=role?application(k,p,w,h,type,role.shared,role.backup):null;
+  if(role){
+    // The text is the primary cue. Keep the short colour bar above the text.
+    warning.position.y=h*.115;
+    warning.children[0].scale.y=.014;
+    warning.children[1].visible=false;
+  }
+  return {type,warning,updated,p,updateLabel};
 }
 
 function chair(k,parent,at,ink){
@@ -155,9 +193,16 @@ function desk(k,room,spec,backup){
   k.box(desk,[2.54,.22,.072],[0,.57,-.39],color.steel);
   k.box(desk,[2.85,.022,.024],[0,.827,.50],role.ink);
   k.sign(desk,role.short,[1.47,.888,.39],.76,.17,color.graphite,color.offWhite);
-  const main=screen(k,desk,[0,1.26,-.37],1.35,.67,id,role.ink);
+  const main=screen(k,desk,[0,1.26,-.37],1.35,.67,id,role.ink,0,{shared:false,backup});
+  const auxiliary={
+    traffic:['Section log','Time · quality'],
+    power:['Supply path','Local telemetry'],
+    station:['Lifts and plant','Asset status'],
+    comms:['Voice channel','Message log']
+  }[id];
   for(const side of [-1,1]){
-    screen(k,desk,[side*1.22,1.22,-.26],.95,.57,side===1?'comms':id,role.ink,-side*.18);
+    const aux=screen(k,desk,[side*1.22,1.22,-.26],.95,.57,side===1?'comms':id,role.ink,-side*.18);
+    k.sign(aux.p,auxiliary[side<0?0:1],[0,.193,.069],.903,.128,color.dark,role.ink);
     k.box(desk,[.072,.27,.08],[side*1.22,.945,-.29],color.steel);
     k.box(desk,[.32,.03,.23],[side*1.22,.824,-.26],color.graphite);
   }
@@ -175,6 +220,19 @@ function desk(k,room,spec,backup){
   k.box(voice,[.12,.027,.045],[-.032,.058,-.044],role.ink);
   k.path(voice,[[.067,.043,-.086],[.067,.14,-.086],[.103,.24,-.038]],color.steel,.014);
   k.box(voice,[.057,.035,.057],[.103,.251,-.038],color.graphite);
+  if(k.level>0){
+    const loom=k.group(desk,'console service loom');
+    k.box(loom,[2.87,.09,.103],[0,.642,-.458],color.graphite);
+    for(const x of [-1.22,0,1.22]){
+      k.path(loom,[[x+.037,1.05,x?-.31:-.419],[x+.102,.86,-.599],[x+.102,.64,-.599],[x+.10,.642,-.491]],color.dark,.014);
+    }
+    k.path(loom,[[-1.31,.634,-.46],[-1.31,.12,-.46],[-1.41,.027,-.356]],color.steel,.032);
+    if(k.level===3){
+      k.box(loom,[.63,.031,.41],[-.75,.683,-.081],color.steel,'terminal tray');
+      k.box(loom,[.58,.018,.357],[-.75,.71,-.081],0x306753,'terminal board');
+      for(let n=0;n<6;n++)k.box(loom,[.054,.026,.09],[-.976+n*.087,.743,.009],color.graphite,'terminal interface');
+    }
+  }
   const seatAt=[0,0,.91];
   chair(k,desk,seatAt,role.ink);
   if(k.level!==3)seatedOperator(k,desk,seatAt,id==='comms'?0x5e648b:0x476e83);
@@ -191,8 +249,11 @@ function enclosure(k,room,backup){
   k.box(room,[17.25,.26,.17],[2.42,.125,-4.81],color.trim);
   k.box(room,[.17,.26,9.68],[-6.20,.125,0],color.trim);
   k.box(room,[.17,.26,9.68],[11.04,.125,0],color.trim);
-  k.box(room,[17.25,.22,.16],[2.42,.105,4.78],color.trim);
-  k.box(room,[.085,.19,9.45],[5.13,.089,0],color.graphite);
+  // Leave a clear opening at the apron and routes through both partitions.
+  for(const [start,end] of [[-6.205,5.015],[6.785,11.045]])
+    k.box(room,[end-start,.22,.16],[(start+end)/2,.105,4.78],color.trim);
+  for(const [start,end] of [[-4.73,-.66],[1.15,1.25],[3.2,4.73]])
+    k.box(room,[.085,.19,end-start],[5.13,.089,(start+end)/2],color.graphite);
   for(const z of [-4.43,-2.54,-.66,1.15,3.20,4.62]){
     k.box(room,[.09,.95,.09],[5.13,.469,z],color.steel);
   }
@@ -234,11 +295,21 @@ function enclosure(k,room,backup){
     return;
   }
   const service=k.group(room,'coordination-partition');
-  k.box(service,[5.63,.62,.13],[8.11,.31,1.25],color.steel);
-  for(const x of [5.4,7.62,10.8])k.box(service,[.095,1.18,.095],[x,.59,1.25],color.steel);
+  for(const [start,end] of [[5.295,7.62],[9.2,10.925]])
+    k.box(service,[end-start,.62,.13],[(start+end)/2,.31,1.25],color.steel);
+  for(const x of [5.4,7.62,9.2,10.8])k.box(service,[.095,1.18,.095],[x,.59,1.25],color.steel);
   k.box(service,[2.15,.37,.06],[6.51,.806,1.25],color.glass);
   k.box(service,[1.53,.37,.06],[9.98,.806,1.25],color.glass);
-  k.sign(service,'Technical equipment',[7.22,1.05,1.33],1.68,.19);
+  k.sign(service,'Technical equipment',[6.52,1.05,1.33],1.68,.19);
+  k.sign(service,'Service aisle',[8.4,.032,.74],1.46,.212,color.graphite,color.pale,'floor');
+  // Cabinet rear service rail and header, set behind the exposed rack faces.
+  const support=k.group(room,'technical services');
+  for(const x of [5.58,7.8,10.88])k.box(support,[.069,2.99,.069],[x,1.50,-4.17],color.trim);
+  for(const z of [-4.28,-4.01])k.box(support,[5.5,.08,.055],[8.22,2.66,z],color.steel);
+  for(let n=0;n<15;n++)k.box(support,[.038,.058,.29],[5.65+n*.369,2.68,-4.146],color.trim);
+  for(const {at:[x]} of racks){
+    k.path(support,[[x,2.38,-3.12],[x,2.58,-3.22],[x,2.73,-3.47],[x,2.73,-4.11],[x>8?7.83:5.55,2.73,-4.11]],color.graphite,.038,'rack loom');
+  }
   k.sign(room,'Operations room',[-.36,.035,4.54],3.54,.40,color.graphite,color.offWhite,'floor');
 }
 
@@ -270,15 +341,15 @@ function sharedDisplay(k,room,backup){
   const screens=[];
   for(let j=0;j<2;j++)for(let i=0;i<3;i++){
     const type=CONTROL_WALL_LAYOUT[j][i];
-    screens.push(screen(k,wall,[(i-1)*2.68,1.54+j*.95,.027],2.59,.88,type,roles[type].ink));
+    screens.push(screen(k,wall,[(i-1)*2.68,1.54+j*.95,.027],2.59,.88,type,roles[type].ink,0,{shared:true,backup}));
   }
   const label=backup
     ? ['Standby · primary owns scope','Readiness only · control held','Backup owns selected scope'][k.scenario]
     : ['Reported service picture','Last report · quality stale','Fresh reports · review restrictions'][k.scenario];
   const outcome=k.sign(wall,label,[0,.80,.093],4.86,.29,color.dark,color.offWhite);
   const indicator=k.box(wall,[.15,.15,.11],[-2.58,.802,.109],k.scenario===1?color.amber:color.cyan,'shared-status-indicator');
-  const pending=backup&&k.scenario===2&&k.level>=4
-    ? k.sign(wall,'Fresh reports · handover pending',[0,.80,.093],4.86,.29,color.dark,color.offWhite)
+  const pending=k.level>=4&&(!backup||k.scenario===2)
+    ? k.sign(wall,backup?'Handover pending':'Awaiting section update',[0,.80,.093],4.86,.29,color.dark,color.offWhite)
     : null;
   const pendingIndicator=pending?k.box(wall,[.15,.15,.11],[-2.58,.802,.109],color.amber,'handover-pending-indicator'):null;
   return {screens,outcome,pending,indicator,pendingIndicator};
@@ -286,7 +357,8 @@ function sharedDisplay(k,room,backup){
 
 function rack(k,room,spec){
   const p=k.item(room,spec.id,spec.label,spec.description,spec.at,[0,1.36,.55]);
-  const exposed=k.level===3&&spec.id==='gateway';
+  const exposed=k.level===3;
+  const gateway=spec.id==='gateway';
   k.box(p,[1.12,.07,1.0],[0,.10,0],color.steel);
   k.box(p,[1.15,.06,.94],[0,2.36,0],color.trim);
   for(const x of [-.52,.52])for(const z of [-.40,.40]){
@@ -294,8 +366,9 @@ function rack(k,room,spec){
     if(z>0&&k.level>=2)for(let i=0;i<17;i++)k.box(p,[.023,.024,.016],[x, .29+i*.112,z+.038],color.graphite);
   }
   k.box(p,[1.10,2.18,.057],[0,1.25,-.45],color.graphite);
-  if(exposed){
-    const openDoor=k.group(p,'open-rack-door',[.553,1.25,.452]);openDoor.rotation.y=-1.12;
+  if(exposed&&gateway){
+    // The right-hand hinge lets the leaf swing into the aisle, clear of the tray.
+    const openDoor=k.group(p,'open-rack-door',[.553,1.25,.452]);openDoor.rotation.y=1.61;
     for(const y of [-1.10,1.10])k.box(openDoor,[1.05,.049,.045],[-.52,y,0],color.trim);
     for(const x of [-1.037,-.01])k.box(openDoor,[.046,2.20,.046],[x,0,0],color.trim);
     for(let i=1;i<12;i++)k.box(openDoor,[1.00,.022,.028],[-.52,-1.07+i*.177,0],color.steel);
@@ -304,19 +377,45 @@ function rack(k,room,spec){
   }
   const modules=spec.id==='ups'?[.42,.68,.94,1.37,1.65]:[.40,.62,.83,1.32,1.65,1.93,2.13];
   for(const [i,y]of modules.entries()){
-    const pull=exposed&&i===4?.41:0;
+    const pull=exposed&&i===(spec.id==='ups'?2:4)?.41:0;
     k.box(p,[.94,.15,.81],[0,y,pull-.015],color.graphite,'rack-tray');
     k.box(p,[.96,.12,.035],[0,y,.401+pull],i%2?color.steel:color.dark);
     k.box(p,[.092,.024,.019],[-.395,y,.425+pull],i===1?color.amber:color.green);
     const kind=spec.id==='gateway'&&i>=4?'ports':'vents';
     for(let j=0;j<8;j++)k.box(p,[.055,.035,.017],[-.32+j*.086,y,.430+pull],kind==='ports'?color.dark:color.trim);
-    if(pull){
-      const card=k.group(p,'switch-electronics',[0,y+.086,pull-.13]);
+    if(pull&&gateway){
+      const card=k.group(p,'switch-electronics',[0,y+.086,pull-.048]);
       k.box(card,[.84,.023,.67],[0,0,0],0x416d60);
-      for(const x of [-.28,0,.25])k.box(card,[.12,.045,.14],[x,.031,-.28+x*.4],color.dark);
+      for(const x of [-.28,0,.25])k.box(card,[.12,.045,.14],[x,.031,-.19+x*.12],color.dark);
       for(let n=0;n<7;n++)k.box(card,[.061,.06,.10],[-.302+n*.10,.039,.24],color.trim);
-      for(const x of [-.24,.14])k.box(card,[.14,.053,.12],[x,.034,-.15],color.graphite);
+      for(const x of [-.24,.14])k.box(card,[.14,.053,.12],[x,.034,.016],color.graphite);
+    }else if(pull&&spec.id==='hosts'){
+      const recorder=k.group(p,'recorder media tray',[0,y+.082,pull-.016]);
+      for(const x of [-.319,-.106,.106,.319]){
+        k.box(recorder,[.185,.074,.40],[x,.043,.151],color.trim,'removable storage');
+        k.box(recorder,[.14,.022,.021],[x,.043,.354],color.graphite,'carrier');
+        k.cylinder(recorder,.066,.026,[x,.044,-.15],color.steel,'y','cooling fan');
+      }
+    }else if(pull){
+      const bank=k.group(p,'storage string',[0,y+.08,pull-.016]);
+      for(let n=0;n<4;n++){
+        const x=(n-1.5)*.216;
+        k.box(bank,[.196,.193,.49],[x,.096,.072],color.graphite,'battery module');
+        for(const side of [-1,1])k.cylinder(bank,.021,.04,[x+.054*side,.21,.222],side===1?color.brass:color.trim,'y','module post');
+        if(n<3)k.box(bank,[.111,.015,.029],[x+.108,.235,.222],color.brass,'module strap');
+      }
     }
+  }
+  if(gateway&&k.level>=2){
+    for(const [n,x] of [-.32,-.148,.024,.196].entries()){
+      const projection=exposed?.41:0;
+      k.path(p,[[x,2.13,.43],[x,2.13,.55],[x+.048,2.05,.64],[x+.086,1.78,.67+projection],[x+.086,1.65,.58+projection],[x+.086,1.65,.43+projection]],n%2?color.amber:color.cyan,.011,'switch patch jumper');
+    }
+  }
+  if(spec.id==='hosts'){
+    const state=displayStrip(k,p,[0,1.166,.433],.91,.138,[['LOG · current'],['LOG · gap',true],['LOG · awaiting']]);
+    const update=t=>state(k.scenario===0?(t>=.47?0:2):k.scenario===1&&t<.30?2:1);
+    if(k.level>=4)k.update(update);else update(1);
   }
   k.sign(p,spec.id==='gateway'?'Field switch':spec.id==='hosts'?'Host · recorder':'UPS',[0,2.23,.47],1.0,.14,color.dark,color.offWhite);
 }
@@ -345,7 +444,11 @@ function fieldEquipment(k,room,backup){
   for(const x of [-.38,.0,.38]){
     for(const z of [-.402,.402])k.box(vehicle,[.25,.134,.015],[x,.64,z],color.glass);
   }
-  for(const x of [-.49,.49])for(const z of [-.31,.31])k.cylinder(vehicle,.12,.055,[x,.16,z],color.graphite,'z');
+  for(const x of [-.49,.49]){
+    k.cylinder(vehicle,.036,1.12,[x,.1935,0],color.steel,'z','teaching axle');
+    for(const z of [-.56,.56])k.cylinder(vehicle,.12,.077,[x,.1935,z],color.graphite,'z','running wheel');
+  }
+  if(!backup&&k.level<4)vehicle.position.x=1.55;
   const signal=k.box(field,[.07,.07,.022],[.035,.58,.672],backup?color.cyan:color.amber);
   if(k.level>=4)k.update(t=>{
     vehicle.position.x=backup?-.25:-3.46+5.01*Math.min(1,t/.30);
@@ -377,13 +480,26 @@ function primaryMarker(k,room,backup){
 }
 function coordination(k,room,backup){
   const c=k.item(room,'coordination',backup?'Handover and verification desk':'Incident coordination table',
-    'Staff compare the current picture, unresolved requests and what has been recorded.',[8.15,0,3.26],[0,.80,.28]);
+    'Compare the named supervisory owner on the top row with record continuity below. Accepted responsibility can coexist with a gap in the record.',[8.15,0,3.26],[0,.80,.28]);
   k.box(c,[2.75,.085,1.28],[0,.76,0],color.timber);
   for(const x of [-1.11,1.11])for(const z of [-.45,.45])k.box(c,[.075,.73,.075],[x,.365,z],color.steel);
   k.box(c,[.63,.024,.41],[-.61,.822,.03],color.offWhite);
   k.box(c,[.61,.027,.30],[.52,.830,-.05],color.graphite);
   for(let i=0;i<4;i++)k.box(c,[.43,.012,.023],[.50,.851,-.164+i*.061],i===2?color.amber:color.cyan);
   chair(k,c,[0,0,.99],color.blue);
+  const check=k.group(c,'scope check',[-.009,0,-.412]);
+  k.box(check,[.08,.31,.071],[0,.965,0],color.steel);
+  k.box(check,[1.38,.604,.052],[0,1.28,0],color.graphite);
+  const scope=displayStrip(k,check,[0,1.404,.033],1.30,.206,
+    [['Primary owns'],['Control held',true],['Backup owns'],['Review pending',true]]);
+  const record=displayStrip(k,check,[0,1.16,.033],1.30,.206,
+    [['Log current'],['Log gap',true],['Check pending']]);
+  const update=t=>{
+    const waiting=k.scenario===1&&t<.30;
+    scope(!backup||k.scenario===0?0:k.scenario===1?1:t<.91?3:2);
+    record(k.scenario===0?(t>=.47?0:2):waiting?2:1);
+  };
+  if(k.level>=4)k.update(update);else update(1);
   const facing=backup?'Handover review':'Incident coordination';
   k.sign(c,facing,[0,.033,1.56],2.86,.32,color.graphite,color.offWhite,'floor');
 }
@@ -442,18 +558,20 @@ function buildControl(k,backup){
   if(k.level>=4)traces(k,room,backup);
   const applyStatus=t=>{
     const snapshot=k.level<4?t+1:t;
-    const stale=backup?k.scenario===1:k.scenario===1&&snapshot>.30;
-    const updated=k.level<4||snapshot>.63;
+    const stale=!backup&&k.scenario===1&&snapshot>.30;
+    const updated=snapshot>=.63;
     for(let i=0;i<desks.length;i++){
+      desks[i].updateLabel(snapshot);
       desks[i].warning.visible=stale&&i===0;
       desks[i].updated.visible=i===0&&updated&&!stale;
     }
     for(const display of displays.screens){
+      display.updateLabel(snapshot);
       display.warning.visible=stale&&display.type==='traffic';
-      display.updated.visible=(k.level<4||snapshot>.82)&&!display.warning.visible;
+      display.updated.visible=display.type==='traffic'&&snapshot>=.82&&!display.warning.visible;
     }
     if(displays.pending){
-      displays.outcome.visible=snapshot>=.91;
+      displays.outcome.visible=stale||snapshot>=(backup?.91:.82);
       displays.pending.visible=!displays.outcome.visible;
       displays.indicator.visible=displays.outcome.visible;
       displays.pendingIndicator.visible=displays.pending.visible;
@@ -489,9 +607,9 @@ export const facilities=[
       {title:'Building and railway',text:'Field sources sit across the network. Look for the remote detector, the public-facing entrance and the technical wing alongside the control room.',focus:'field',see:route.room,seeLabel:'Open the control-room model'},
       {title:'Four desks, separate work',text:'Traffic, traction power, station systems and communications each have a desk. A shared display sits above the task monitors and can summarize evidence from several applications.',focus:'wall',see:route.room,seeLabel:'Compare the established room'},
       {title:'From rack to console',text:'The rack terminates the field communications path and links it to applications. Desks have a separate path to their task displays while the wall presents a shared picture.',focus:'traffic',see:route.console,seeLabel:'Inspect the local and remote consoles'},
-      {title:'Inside the interface rack',text:'Follow the front patch connections to the switching module and its board. The rack carries information while the separate UPS supplies selected hardware.',focus:'gateway',see:route.equipment,seeLabel:'Open the equipment-room detail'},
+      {title:'Inside the interface rack',text:'Follow the jumpers to the switching module. Beside it, compare the pulled recorder media with the battery string supporting selected electronics.',focus:'gateway',see:route.equipment,seeLabel:'Open the equipment-room detail'},
       {title:'Follow a field indication',text:'Predict when the local display can change. Step from a detected axle passage to the host, the desk and the shared operating picture.',focus:'field',see:route.field,seeLabel:'Run the axle counter study'},
-      {title:'Data link unavailable',text:'Compare an occupied section reported normally with the same field condition when the reporting path is lost. Reconnect it and distinguish a fresh observation from the missing history.',focus:'traffic',see:route.stale,seeLabel:'Inspect the stale-indication example'},
+      {title:'Data link unavailable',text:'Compare Section 2 at the desk and wall. A missing report affects the traffic picture. Feeder 4 and Lift B use separate inputs. Look for a log gap even after a new report arrives.',focus:'traffic',see:route.stale,seeLabel:'Inspect the stale-indication example'},
     ],
     scenarios:[
       {title:'Normal reporting',text:'The field indication reaches the application and traffic desk. The shared wall follows the locally interpreted report.',evidence:'A current, valid indication identifies the reported section state. A traffic request still depends on the separate signalling functions.'},
@@ -510,7 +628,7 @@ export const facilities=[
       {title:'Primary and alternate sites',text:'The primary room and alternate facility are shown on a schematic site map. Each is a distinct location, while field equipment continues to supply the information at source.',focus:'primary',see:route.dependencies,seeLabel:'Open the dependency study'},
       {title:'Alternate operating floor',text:'The alternate room supports the same four example roles. Compare the task desks with the technical racks and the separate place for joint review.',focus:'coordination',see:route.room,seeLabel:'Compare the primary control room'},
       {title:'Separate service dependencies',text:'Find the field interface rack, application host and recorder. The UPS illustrates one separate supporting dependency alongside the path to field data.',focus:'ups',see:route.equipment,seeLabel:'Open the equipment-room detail'},
-      {title:'Observe the alternate path',text:'The open rack exposes the switch board, patch terminations and receptacles. Physical connectivity supports the service, which still needs valid data and the right permissions.',focus:'gateway',see:route.dependencies,seeLabel:'Compare failure and recovery'},
+      {title:'Observe the alternate path',text:'The open rack exposes the switch board and the attached jumpers. The adjacent pull-outs show recorder media and the UPS battery string. Physical connectivity supports the service, which still needs valid data and the right permissions.',focus:'gateway',see:route.dependencies,seeLabel:'Compare failure and recovery'},
       {title:'Follow the readiness feed',text:'Predict when the alternate desk can see valid data and when it can take an assigned responsibility. Trace the information path, record and handover separately.',focus:'primary',see:route.incident,seeLabel:'Review incident coordination'},
       {title:'Recover a named scope',text:'Contrast the normal readiness feed, an unavailable primary and a checked transfer. The wall changes owner only in the selected recovery case.',focus:'wall',see:route.dependencies,seeLabel:'Inspect the restored connection'},
     ],

@@ -106,6 +106,16 @@ function indicator(k,p,x,y,z,color=green) {
   return k.cylinder(p,.022,.023,[x,y,z],glow(k.T,color),'z');
 }
 
+// Keep the interpretation readable in both renderers, with a text cue for each state.
+function readout(k,parent,at,w,h,states){
+  const screens=states.map(([label,warn])=>{
+    const panel=k.sign(parent,label,at,w,h,warn?0x763a0b:0x0c3747,warn?0xffe8b8:0xe0f4fa);
+    panel.name='instrument reading';
+    return panel;
+  });
+  return index=>screens.forEach((panel,i)=>{panel.visible=i===index;});
+}
+
 // ---------- Traction substation ----------
 
 const powerPoints = {
@@ -135,11 +145,13 @@ function tractionRailway(k, p) {
       path(p,[[x,3.77,2.63],[x,4.16,3.97]],metal,.032);
       for(let j=0;j<4;j++)cylinder(p,.074,.025,[x,4.16,2.74+j*.039],wall,'z');
     }
-    path(p,[[-10.65,4.16,4],[-8.8,4.16,4],[-4.8,3.80,4],[-.9,4.16,4],[3.05,3.80,4],[7,4.16,4],[10.62,4.02,4]],copper,.023,'messenger');
+    const span=[[-10.65,4.02,4],[-8.8,4.16,4],[-4.85,3.80,4],[-.9,4.16,4],[3.05,3.80,4],[7,4.16,4],[10.62,4.02,4]];
+    path(p,span,copper,.023,'messenger');
     for(let i=0;i<16;i++) {
       const x=-9.9+i*1.31;
-      const offset=Math.abs((x+8.8)/7.9-Math.round((x+8.8)/7.9));
-      path(p,[[x,3.74,4],[x,4.16-offset*.72,4]],metal,.014,'dropper');
+      const j=span.findIndex(v=>v[0]>=x),[x1,y1]=span[j-1],[x2,y2]=span[j];
+      const top=y1+(y2-y1)*(x-x1)/(x2-x1);
+      path(p,[[x,3.74,4],[x,top,4]],metal,.014,'dropper');
     }
   } else {
     for(let x=-10;x<=10;x+=1.33) {
@@ -185,6 +197,32 @@ function powerExterior(k) {
   tractionRailway(k,root);
 }
 
+// A removed sector exposes the winding build. Three nested closed solids would
+// conceal the inner surfaces and make the magnetic path impossible to inspect.
+function windingSection(k,p){
+  const {T,box}=k;
+  box(p,[.168,1.406,.168],[0,1.075,-.02],graphite,'magnetic core limb');
+  for(let n=-2;n<=2;n++)box(p,[.014,1.373,.008],[n*.03,1.075,.067],metal,'lamination edge');
+  const sector=(inner,outer,shade,name)=>{
+    const profile=new T.Shape();
+    const start=.68,end=Math.PI*1.28;
+    profile.absarc(0,0,outer,start,end,false);
+    profile.absarc(0,0,inner,end,start,true);
+    profile.closePath();
+    const geometry=new T.ExtrudeGeometry(profile,{curveSegments:21,depth:1.324,bevelEnabled:false});
+    const coil=new T.Mesh(geometry,new T.MeshStandardMaterial({color:shade,roughness:.68}));
+    coil.name=name;
+    coil.rotation.x=-Math.PI/2;
+    coil.position.set(0,.413,-.02);
+    p.add(coil);
+  };
+  sector(.13,.161,copper,'inner winding');
+  sector(.161,.175,wall,'inner insulation');
+  sector(.20,.216,wall,'outer insulation');
+  sector(.216,.237,0xd28854,'outer winding');
+  sector(.237,.255,0x8f5142,'resin shell');
+}
+
 function castCoil(k,p,detail) {
   const {box,cylinder,path} = k;
   for(const x of [-.71,.71])box(p,[.17,.15,1.1],[x,.1,0],metal);
@@ -194,17 +232,19 @@ function castCoil(k,p,detail) {
       box(p,[2.19,.13,.073],[0,y,z],metal);
   }
   for (const x of [-.66,0,.66]) {
-    cylinder(p,.255,1.32,[x,1.075,-.02],0x8f5142);
+    const section=k.level===3&&x===0;
+    if(section)windingSection(k,p);
+    else cylinder(p,.255,1.32,[x,1.075,-.02],0x8f5142,'y','resin winding');
     for(const y of [.408,1.738]) cylinder(p,.264,.046,[x,y,-.02],0x69463c);
     for(const y of [.51,1.65]) box(p,[.29,.052,.22],[x,y,.239],0xa76651);
-    for(const y of [.84,1.42]) {
+    if(!section)for(const y of [.84,1.42]) {
       cylinder(p,.057,.12,[x+.051,y,.275],wall,'z');
       cylinder(p,.031,.055,[x+.051,y,.35],copper,'z');
     }
     for(const z of [-.24,.22]) cylinder(p,.028,.07,[x,1.94,z],metal);
-    if(detail) {
+    if(detail&&!section) {
       box(p,[.12,.057,.012],[x,1.09,.244],yellow);
-      path(p,[[x,1.43,.38],[x+.05,1.99,.44],[x+.05,2.03,-.11]],copper,.021);
+      path(p,[[x+.051,1.42,.38],[x+.05,1.79,.424],[x+.05,1.982,.422],[x,1.947,.22]],copper,.021,'winding lead');
     }
   }
   for(const x of [-1.03,1.03])for(const y of [.32,1.83]) cylinder(p,.037,.029,[x,y,.37],metal,'z');
@@ -260,7 +300,7 @@ function dcBreaker(k,p,detail) {
     cylinder(p,.045,.25,[-.25,1.49,.27],metal,'z','arm pivot');
     gap.position.set(-.25,1.49,.266);
     box(gap,[.385,.047,.097],[.206,0,0],copper,'moving contact arm');
-    box(gap,[.097,.065,.129],[.399,0,.017],0xc88756,'moving contact');
+    box(gap,[.098,.065,.129],[.399,0,.017],0xc88756,'moving contact');
     box(p,[.65,.26,.09],[0,.61,.46],trim);
     for(const x of [-.24,.24])cylinder(p,.039,.026,[x,.61,.51],metal,'z');
     for(let i=0;i<6;i++)cylinder(p,.041,.047,[.23,1.49,-.37+i*.06],wall,'z');
@@ -281,29 +321,41 @@ function powerEquipment(k) {
   cabinet(k,incoming,{w:1.35,h:2.25,d:1.18,col:graphite});
   for(const x of [-.35,0,.35]) {
     cylinder(incoming,.07,.25,[x,2.36,-.32],wall);
-    if(detail)path(incoming,[[x,2.49,-.32],[x,2.61,-.48],[x,2.67,-.93]],copper,.035);
   }
   if(level!==0)sign(incoming,'AC INTAKE',[0,1.91,.57],.97,.22,dark);
 
-  const transformer=make('transformer','Dry traction transformer','The primary and secondary are electrically separate. A shared magnetic core couples them and the output feeds the rectifier.',[0,1.93,.57]);
+  const transformer=make('transformer','Dry traction transformer','In Anatomy the middle column has a sector removed. Find the core limb, two insulated windings and the gap between them. Magnetic coupling transfers energy while the conductors remain separate.',[0,1.93,.57]);
   castCoil(k,transformer,detail);
+  if(level>0)sign(transformer,'AC · AC',[0,1.84,.50],1.21,.161,dark);
 
   const rectifier=make('rectifier','Diode rectifier','Three AC phase inputs feed a diode assembly. Separate output busbars supply positive DC and receive traction return. The heat sinks reject electrical losses.',[0,2.23,.54]);
   rectifierBay(k,rectifier,detail);
+  if(level>0){
+    sign(rectifier,'AC · DC',[0,2.10,.59],1.1,.16,dark);
+    sign(rectifier,'+',[.55,1.96,.332],.143,.143,graphite);
+    sign(rectifier,'−',[.55,.89,.332],.143,.143,graphite);
+  }
 
   const feeder=make('feeder','DC feeder breaker','An illustrative air-break assembly separates conducting contacts. The chamber above the contacts shows where arc control belongs. The returned position, feeder current and independent safe-work evidence each answer a different question.',[0,2.37,.61]);
   const {live,gap}=dcBreaker(k,feeder,level>=3);
 
-  const ret=make('return','Traction return bus','The wheelsets and bonded running rails complete the traction circuit back to the substation. The cyan path shows the designed traction return.',[0,1.45,.51]);
+  const ret=make('return','Traction return bus','Trace the lug at the running rail back to the negative bus and rectifier. The physical cable remains in place when the highlighted return current disappears.',[0,1.45,.51]);
   cabinet(k,ret,{w:1.19,h:1.64,d:.95,col:trim,skins:!detail});
-  box(ret,[.928,.085,.093],[0,1.06,.24],cyan);
+  box(ret,[.928,.085,.093],[0,1.06,.24],cyan,'negative busbar');
+  if(detail){
+    for(const x of [-.296,.296]){
+      cylinder(ret,.071,.556,[x,1.06,-.084],wall,'z','return bus insulator');
+      for(let n=0;n<5;n++)cylinder(ret,.095,.029,[x,1.06,-.288+n*.079],floor,'z');
+    }
+  }
   for(const x of [-.31,0,.31]){
     path(ret,[[x,1.06,.238],[x,.62,.24],[x,.43,.39]],copper,.034);
     cylinder(ret,.048,.029,[x,1.06,.301],metal,'z');
   }
   if(level>0)sign(ret,'RETURN',[0,1.43,.416],.89,.18,dark);
 
-  const contact=make('contact',variant==='overhead'?'DC contact wire':'DC conductor rail',variant==='overhead'?'The roof pantograph slides on the contact wire. The train collects DC in this variant.':'A vehicle shoe makes sliding contact with the separate DC conductor. The loading rails still support the wheels and carry the normal return in this variant.',[0,variant==='overhead'?3.78:.43,.15]);
+  const position=readout(k,feeder,[-.846,1.452,.528],.392,.149,[['Closed'],['Open',true],['Travel',true]]);
+  const contact=make('contact',variant==='overhead'?'DC contact wire':'DC conductor rail',variant==='overhead'?'The roof pantograph slides on the contact wire. The train collects DC in this variant.':'A vehicle shoe makes sliding contact with the separate DC conductor. The running rails still support the wheels and carry the normal return in this variant.',[0,variant==='overhead'?3.78:.43,.15]);
   if(variant==='overhead') {
     path(contact,[[-14.28,3.74,-.65],[6.99,3.74,-.65]],copper,.031,'contact wire');
   } else {
@@ -349,12 +401,21 @@ function powerEquipment(k) {
     for(const x of [-.21,.21])cylinder(train,.069,.12,[.25+x,2.828,0],wall);
     path(train,[[.05,2.87,0],[.59,3.28,0],[.26,3.68,0]],graphite,.035);
     path(train,[[.36,2.87,0],[.69,3.28,0],[.26,3.68,0]],metal,.024);
-    box(train,[.27,.042,.63],[.26,3.72,0],graphite,'pantograph head');
+    box(train,[.27,.042,.63],[.26,3.663,0],graphite,'pantograph head');
+    for(const x of [.17,.35]){
+      box(train,[.069,.025,.59],[x,3.6965,0],metal,'contact strip');
+      for(const side of [-1,1])path(train,[[x,3.69,.29*side],[x,3.67,.353*side],[x,3.6,.426*side]],graphite,.016,'end horn');
+    }
+    path(train,[[.05,2.87,0],[-.26,2.816,0],[-.342,2.72,-.14]],copper,.021,'roof collector lead');
   }else{
     path(train,[[.18,.72,.575],[.18,.514,.63],[.18,.44,.653]],metal,.032);
     box(train,[.36,.053,.115],[.18,.44,.695],copper,'supply shoe');
+    box(train,[.26,.054,.153],[.18,.639,.579],wall,'shoe support insulator');
+    path(train,[[.18,.44,.646],[.02,.479,.624],[-.116,.605,.51],[-.116,.605,.244]],copper,.015,'shoe lead');
   }
 
+  box(train,[1.27,.288,.665],[0,.526,0],trim,'traction converter');
+  for(let n=0;n<12;n++)box(train,[.038,.228,.069],[n*.095-.524,.526,.35],metal,'converter fin');
   const battery=make('battery','Control DC supply','The charger and battery support selected controls, protection and indicators. They do not replace the traction transformer or keep train motors supplied.',[0,1.8,.55]);
   cabinet(k,battery,{w:1.34,h:1.97,d:.79,skins:false,col:graphite});
   const batteryLamp=indicator(k,battery,.31,1.68,.393);
@@ -376,31 +437,66 @@ function powerEquipment(k) {
   for(let i=0;i<3;i++)box(telemetry,[.35-i*.057,.019,.01],[-i*.027,1.72-i*.066,.483],tint);
   const telemetryLamp=indicator(k,telemetry,.33,1.45,.474);
   if(level>0)sign(telemetry,'EVENTS',[0,1.97,.443],.74,.17,dark);
-  return {live,gap,batteryLamp,telemetryLamp};
+  const event=readout(k,telemetry,[0,1.657,.499],.61,.207,[['Closed'],['Open',true],['Await',true]]);
+  if(level===3){
+    for(let row=0;row<2;row++){
+      const card=group(telemetry,'input cassette',[0,.807+row*.344,.517]);
+      box(card,[.795,.211,.248],[0,0,0],trim);
+      for(let n=0;n<7;n++){
+        box(card,[.068,.133,.044],[(n-3)*.101,0,.137],metal,'field terminal');
+        cylinder(card,.014,.024,[(n-3)*.101,.024,.166],dark,'z');
+      }
+    }
+  }
+  return {live,gap,batteryLamp,telemetryLamp,event,position};
 }
 
 function powerScene(k) {
   const {root,level,variant,scenario,group,path,flow,fit,update} = k;
   powerExterior(k);
-  const {live,gap,batteryLamp,telemetryLamp} = powerEquipment(k);
+  const {live,gap,batteryLamp,telemetryLamp,event,position} = powerEquipment(k);
   if(level===3)fit([.05,1.35,-1.82],5.15,[.72,.98,1.47]);
 
-  // These are qualitative traces of distinct circuit and information paths.
-  // Only the outgoing DC segment depends on this illustrative feeder pole.
+  // The modelled cable is installed whether or not load current is shown.
+  // Coordinates are shared by the physical cable and the animated overlay.
+  const overhead=variant==='overhead',y=overhead?3.74:.436,cz=overhead?4:4.8;
+  const fx=powerPoints.feeder[0],rx=powerPoints.return[0],trainX=overhead?.47:.48;
+  const feedRoute=[[fx-.25,1.49,-1.6],[fx-.25,.143,-.625],[3.145,.143,-.625],[3.145,.143,2.13],
+    ...(overhead?[[7.13,.143,2.13],[7.13,3.91,2.63],[7.13,3.91,3.799],[7.13,y,cz]]:[[3.7,.143,2.13],[3.7,.143,cz],[3.7,y,cz]])];
+  const railTap=[rx,.24,4.57];
+  const returnRoute=[railTap,[rx,.103,4.438],[rx,.103,-.883],[rx,.43,-1.51],[rx,1.06,-1.66]];
+  const dcOutput=[[-2.96,1.96,-1.592],[-2.96,.116,-.982],[fx+.28,.116,-.982],[fx+.28,1.49,-1.54]];
+  const negativeRoute=[[rx,1.06,-1.66],[rx,.144,-.348],[-2.96,.144,-.348],[-2.96,.89,-1.592]];
+  if(level>0){
+    const installed=group(root,'permanent traction connections');
+    path(installed,feedRoute,graphite,.037,'outgoing cable route');
+    path(installed,returnRoute,0x387784,.036,'running rail return cable');
+    path(installed,negativeRoute,0x387784,.032,'negative cable');
+    path(installed,dcOutput,graphite,.033,'positive cable');
+    k.box(installed,[.15,.067,.066],[rx,.24,4.526],copper,'running rail return lug');
+    if(!overhead)k.box(installed,[.117,.044,.165],[3.7,.448,cz],metal,'rail feeder lug');
+    k.sign(installed,'Rail return',[rx,.083,1.72],1.56,.304,dark,0xc3faf1,'floor');
+    k.sign(installed,'Feeder',[4.17,.083,1.72],1.39,.304,dark,0xc3e7ff,'floor');
+    k.box(installed,[.78,.19,.36],[overhead?4.21:3.513,.179,2.08],trim,'route chamber');
+    // Supports for the two electrically separate three-phase connections.
+    for(const x of [-7.53,-4.27]){
+      k.box(installed,[.118,2.48,.112],[x,1.257,-2.95],metal,'cable support');
+      k.box(installed,[.104,.069,1.45],[x,2.43,-2.389],metal,'tray arm');
+    }
+    for(const i of [-1,0,1]){
+      path(installed,[[-8.9+.35*i,2.49,-2.14],[-8.9+.35*i,2.61,-2.3],[-8.9+.35*i,2.67,-2.75+.151*i],[-5.95+.66*i,2.67,-2.75+.151*i],[-5.95+.66*i,1.963,-2.09]],graphite,.027,'primary phase');
+      path(installed,[[-5.95+.66*i,1.963,-1.65],[-5.95+.66*i,2.525,-1.717+.104*i],[-2.96+.388*i,2.525,-1.717+.104*i],[-2.96+.388*i,1.63,-2.11],[-2.96+.388*i,1.14,-2.11]],copper,.026,'secondary phase');
+    }
+  }
   const active=group(root,'available traction circuit');
   if(level>=4) {
-    const y=variant==='overhead'?3.745:.47;
-    const cz=variant==='overhead'?4:4.8;
-    const fx=powerPoints.feeder[0], rx=powerPoints.return[0], trainX=variant==='overhead'?.55:.48;
     flow(root,'incoming','transformer',[[-8.9,2.38,-1.72],[-8.9,2.63,-.91],[-5.95,2.63,-.91],[-5.95,1.63,-1.30]],blue,[0,.18],'AC to primary terminals');
     flow(root,'transformer','rectifier',[[-5.95,1.58,-1.22],[-5.95,2.42,-.76],[-2.96,2.42,-.76],[-2.96,1.62,-1.30]],blue,[.19,.38],'Coupled energy through the secondary');
-    flow(root,'rectifier','feeder',[[-2.96,1.95,-1.56],[-2.96,.11,-.35],[fx,.11,-.35],[fx,1.52,-1.58]],blue,[.38,.57],'DC output available up to the feeder');
-    const feedRoute=[[fx,1.50,-1.57],[fx,.13,.28],[3.7,.13,.28],[3.7,.13,2.24],[3.7,y,2.24],[3.7,y,cz]];
-    path(root,feedRoute,0x777f82,.045,'outgoing cable route');
-    flow(active,'feeder','contact',feedRoute,blue,[.52,.72],'DC feeder to collector segment');
-    flow(active,'contact','train',[[3.7,y,cz],[trainX,y,cz],[trainX,variant==='overhead'?2.75:.77,variant==='overhead'?4:4.62],[trainX,1.20,4]],blue,[.66,.83],'Current reaches the vehicle drive');
-    flow(active,'train','return',[[trainX,.75,4],[1.89,.56,4.565],[1.89,.36,4.565],[rx,.36,4.565],[rx,.12,.07],[rx,1.06,-1.66]],cyan,[.83,1],'Wheelset and running-rail return');
-    flow(active,'return','rectifier',[[rx,1.06,-1.66],[rx,.15,-.13],[-2.96,.15,-.13],[-2.96,.89,-1.52]],cyan,[.87,1],'Negative bus closes the circuit');
+    flow(root,'rectifier','feeder',dcOutput,blue,[.38,.57],'DC output available up to the feeder');
+    flow(active,'feeder','contact',feedRoute,blue,scenario===2?[.734,.82]:[.52,.72],'DC feeder to collector segment');
+    flow(active,'contact','train',[feedRoute.at(-1),[trainX,y,cz],[trainX,overhead?2.75:.44,overhead?4:4.69],[trainX,.58,4]],blue,scenario===2?[.805,.89]:[.66,.83],'Current reaches the vehicle drive');
+    flow(active,'train','return',[[trainX,.58,4],[1.89,.575,4],[1.89,.575,4.57],[1.89,.32,4.57],...returnRoute],cyan,scenario===2?[.88,.97]:[.83,.93],'Wheelset and running-rail return');
+    flow(active,'return','rectifier',negativeRoute,cyan,scenario===2?[.956,1]:[.92,1],'Negative bus closes the circuit');
     flow(root,'battery','telemetry',[[5.18,1.63,-1.72],[5.18,2.55,-.81],[7.7,2.55,-.81],[7.7,1.64,-1.59]],violet,[.45,.70],'Separate control DC supply');
     flow(root,'feeder','telemetry',[[fx,1.68,-1.43],[fx,2.72,-.65],[7.7,2.72,-.65],[7.7,1.49,-1.57]],violet,[.62,.95],'Protection and measured position report');
   }
@@ -411,7 +507,11 @@ function powerScene(k) {
     active.visible=open<.000001;
     setLamp(live,active.visible?green:alarm);
     setLamp(batteryLamp,green);
-    setLamp(telemetryLamp,scenario===1&&clock>.47 || scenario===2&&clock<.81?alarm:green);
+    const measured=open===1?1:open===0?0:2;
+    const received=scenario===1?(clock>=.62?1:clock>.35?2:0):scenario===2?(clock>=.81?0:clock>.54?2:1):0;
+    position(measured);
+    event(received);
+    setLamp(telemetryLamp,received===0?green:alarm);
   });
 }
 
@@ -512,12 +612,6 @@ function rack(k,p,{style='patch',anatomy=false}={}) {
     portFace(k,leaf,style==='switch'&&primary?-.098:0,y,.425,style==='patch'||style==='switch'&&primary?'optical':'copper',n,style==='patch'?.071:.078);
     if(style==='switch'&&primary)portFace(k,leaf,.177,y,.425,'copper',3,.073);
   }
-  for(const [x,y] of [[-.186,1.789],[.03,1.583],[.137,1.789]]){
-    if(style==='patch'){
-      const attachment=y>1.7?extract:p;
-      path(attachment,[[x,y,.449],[x,y-.062,.53],[x+.079,y-.145,.58],[x+.101,y-.226,.48]],violet,.013,'fibre patch lead');
-    }
-  }
   if(anatomy&&style==='patch'){
     for(const side of [-1,1]){
       box(extract,[.178,.022,.33],[side*.16,1.756,-.027],graphite);
@@ -559,7 +653,13 @@ function fiberEntry(k,p,bottom,installed) {
   }
   const color=installed?(bottom?violet:blue):metal;
   if(installed) {
-    for(const x of [-.16,.02,.20])path(p,[[x,.18,-.08],[x,.46,-.12],[x,1.29,-.22],[x+.11,2.53,-.5]],color,.018,'entry fibre');
+    for(const x of [-.26,.26]){
+      box(p,[.046,1.18,.056],[x,.704,.096],metal,'termination support');
+      path(p,[[x,.18,-.08],[x,.4,-.12],[x,.889,-.129]],color,.019,'entry fibre');
+    }
+    box(p,[.755,.604,.297],[0,1.182,-.077],graphite,'passive entry enclosure');
+    box(p,[.659,.535,.052],[0,1.183,.076],trim,'termination panel');
+    for(let row=0;row<3;row++)portFace(k,p,0,1.32-row*.141,.105,'optical',6,.089);
   }
   sign(p,installed?(bottom?'BACKBONE B':'BACKBONE A'):'SPARE ENTRY',[0,.32,.18],.88,.155,dark);
   return indicator(k,p,.39,.20,.28,installed?green:0x627178);
@@ -591,12 +691,13 @@ function monitor(k,p) {
   box(p,[.636,.403,.017],[0,1.33,-.074],0x709aab);
   box(p,[.048,.24,.047],[0,1.002,-.13],graphite);
   box(p,[.55,.023,.026],[0,1.476,-.059],trim);
-  for(let i=0;i<4;i++)box(p,[.326-i*.033,.014,.029],[-.088+i*.013,1.399-i*.072,-.056],tint);
+  const status=readout(k,p,[0,1.321,-.039],.594,.137,[['Ready · A'],['Ready · B'],['No path',true],['Checking',true]]);
+  k.sign(p,'Service',[.0,1.441,-.039],.594,.093,dark);
   box(p,[.52,.035,.17],[-.10,.953,.226],dark);
   for(let i=0;i<10;i++)box(p,[.032,.012,.092],[-.319+i*.048,.973,.229],metal);
   box(p,[.107,.034,.165],[.39,.949,.214],graphite);
   sign(p,'SERVICE VIEW',[.0,1.65,-.078],.70,.104,dark);
-  return indicator(k,p,.24,1.21,-.053);
+  return {status,lamp:indicator(k,p,.24,1.21,-.053)};
 }
 
 function telecomEquipment(k) {
@@ -613,7 +714,17 @@ function telecomEquipment(k) {
   const sw=make('switch','Ethernet switch rack','Pluggable optical modules connect fibre to the electronics. The switch and station distribution ports need power and an available uplink for the illustrated service.',[0,1.74,.52]);
   const switchUnit=rack(k,sw,{style:'switch',anatomy:level===3});
   const gw=make('gateway','Service gateway','This gateway connects the local network to the central voice service. A transport path can return before the service itself is checked.',[0,1.82,.51]);
-  rack(k,gw);
+  rack(k,gw,{style:'gateway',anatomy:level===3});
+  if(level===3){
+    box(gw,[.529,.023,.527],[0,1.673,.028],0x3a6b59,'gateway board');
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.078;
+      box(gw,[.052,.049,.141],[x,1.704,.278],graphite,'port magnetics');
+      path(gw,[[x,1.69,.211],[x,1.69,.088],[x*.64,1.69,.006]],copper,.005,'board trace');
+    }
+    box(gw,[.238,.072,.178],[0,1.712,-.06],metal,'signal processing module');
+    for(let i=0;i<7;i++)box(gw,[.017,.036,.157],[(i-3)*.031,1.766,-.06],trim,'module heat sink');
+  }
   const swLamp=indicator(k,sw,.327,1.695,.458);
   const gwLamp=indicator(k,gw,.327,1.72,.457);
 
@@ -650,33 +761,55 @@ function telecomEquipment(k) {
   }
   cylinder(fan,.054,.045,[0,0,.103],graphite,'z');
   const display=make('monitor','Remote service check','This desk is a cutaway insert for a remote observer. End-to-end call availability is separate from the room equipment links and the stale or fresh state of reported information.',[0,1.64,.03]);
-  const observed=monitor(k,display);
-  return {primary,reserve,request,swLamp,gwLamp,observed,fan,patchUnit,switchUnit};
+  const {status,lamp:observed}=monitor(k,display);
+  return {primary,reserve,request,swLamp,gwLamp,observed,status,fan,patchUnit,switchUnit};
 }
 
 function telecomScene(k) {
   const {root,level,variant,scenario,group,path,flow,fit,update,box}=k;
   telecomExterior(k);
-  const {primary,reserve,request,swLamp,gwLamp,observed,fan,patchUnit,switchUnit}=telecomEquipment(k);
+  const {primary,reserve,request,swLamp,gwLamp,observed,status,fan,patchUnit,switchUnit}=telecomEquipment(k);
   if(level===3)fit([-2.28,1.17,-1.19],4.85,[.71,.63,1.62]);
   const routeA=group(root,'backbone A available');
   const routeB=group(root,'backbone B carrying the service');
   const connected=group(root,'end-to-end path available');
   const failed=group(root,'loss of backbone A');
+  const open=level===3;
+  const patchSlide=open?.22:0,switchSlide=open?.18:0;
+  const a=[[-5.02,1.46,-2.28],[-5.02,2.49,-2.28],[-4.86,2.677,-3.01],[-3.29,2.677,-3.01],[-3.29,2.61,-2.036],[-3.29,1.79,-1.993],[-3.3275,1.79,-1.805+patchSlide]];
+  const b=[[-5.02,1.46,-.77],[-5.02,2.25,-.77],[-4.68,2.676,-.91],[-4.68,2.676,-3.114],[-3.01,2.676,-3.114],[-3.01,2.57,-2.047],[-3.01,1.58,-1.998],[-2.9725,1.58,-1.779]];
+  const jumperA=[[-3.3275,1.79,-1.082+patchSlide],[-3.3275,1.79,-.814+patchSlide],[-3.143,1.58,-.81+patchSlide],[-2.479,1.523,-.718+patchSlide],[-1.861,1.59,-.715+patchSlide],[-1.666,1.69,-.721+patchSlide],[-1.666,1.69,open?-.678:-1.082]];
+  const jumperB=[[-2.9725,1.58,-1.082],[-2.9725,1.58,-.879],[-2.691,1.34,-.834],[-1.953,1.366,-.815],[-1.587,1.69,-.722],[-1.587,1.69,-1.082+switchSlide]];
+  const gatewayCable=[[-1.201,1.69,-1.08+switchSlide],[-1.201,1.69,-.802+switchSlide],[-.917,1.51,-.801],[-.326,1.506,-.816],[.033,1.72,-.809],[.033,1.72,-1.08]];
+  if(level>0){
+    path(root,a,0x30649e,.022,'installed fibre A');
+    path(root,jumperA,blue,.016,'optical jumper A');
+    if(variant!=='single'){
+      path(root,b,violet,.022,'installed fibre B');
+      path(root,jumperB,violet,.016,'optical jumper B');
+    }
+    path(root,gatewayCable,cyan,.018,'voice gateway patch cable');
+    for(const x of [-1.45,.15]){
+      path(root,[[3.09,1.49,-1.95],[3.09,2.52,-2.44],[x,2.52,-2.44],[x,2.406,-1.948],[x,1.14,-1.948]],yellow,.019,'UPS rack branch');
+      box(root,[.082,.095,.085],[x,1.14,-1.948],dark,'power inlet');
+    }
+    for(const x of [-1.46,.15,1.489,3.08])box(root,[.065,.036,.604],[x,2.477,-2.714],metal,'distribution arm');
+    box(root,[4.82,.043,.086],[.81,2.476,-2.438],metal,'power channel');
+    for(const [x,name] of [[-3.15,'PATCH'],[-1.45,'SWITCH'],[.15,'GATEWAY']])
+      k.sign(root,name,[x,2.004,-1.032],.749,.132,dark);
+  }
   if(level>=4) {
-    const a=[[-5.02,1.55,-2.38],[-5.02,2.66,-3.12],[-3.15,2.66,-3.12],[-3.15,1.78,-1.10]];
-    const b=[[-5.02,1.52,-.87],[-4.60,2.39,-.87],[-3.15,2.39,-.87],[-3.15,1.60,-1.10]];
-    path(root,a,metal,.026,'installed fibre A');
-    if(variant!=='single')path(root,b,metal,.026,'installed fibre B');
-    flow(routeA,'fiber-a','patch',a,blue,[.22,.43],'Live optical path A');
-    if(variant!=='single')flow(routeB,'fiber-b','patch',b,violet,[.27,.47],'Alternate optical path B');
+    flow(routeA,'fiber-a','patch',a,blue,scenario===2?[.795,.845]:[.22,.43],'Live optical path A');
+    const dual=variant!=='single';
+    if(dual)flow(routeB,'fiber-b','patch',b,violet,scenario===1?[.55,.644]:[.27,.47],'Alternate optical path B');
     flow(root,'endpoint','switch',[[-7.02,1.37,4.17],[-7.02,.14,3.76],[-7.02,.14,.77],[-1.45,.14,.77],[-1.45,1.69,-1.09]],blue,[0,.22],'Local station data');
-    flow(connected,'patch','switch',[[-3.15,1.79,-1.08],[-3.15,2.14,-.83],[-1.45,2.14,-.83],[-1.45,1.69,-1.08]],blue,[.34,.52],'Patch lead to optical switch port');
-    flow(connected,'switch','gateway',[[-1.45,1.69,-1.075],[-1.45,2.30,-.72],[.15,2.30,-.72],[.15,1.73,-1.075]],blue,[.52,.70],'Transport reaches the service gateway');
-    flow(connected,'gateway','monitor',[[.15,1.68,-1.06],[.15,.163,.72],[6.54,.163,.72],[6.54,.163,2.55],[6.54,1.32,2.966]],blue,[.72,1],'Remote service outcome');
+    flow(routeA,'patch','switch',jumperA,blue,scenario===2?[.845,.886]:[.34,.52],'Patch A to optical switch port');
+    if(dual&&scenario)flow(routeB,'patch','switch',jumperB,violet,scenario===1?[.644,.70]:[.47,.56],'Patch B to second optical port');
+    flow(connected,'switch','gateway',gatewayCable,blue,scenario===2?[.886,.929]:scenario===1?[.70,.79]:[.52,.70],'Transport reaches the service gateway');
+    flow(connected,'gateway','monitor',[[.15,1.68,-1.06],[.15,.163,.72],[6.54,.163,.72],[6.54,.163,2.55],[6.54,1.32,2.966]],blue,[scenario===2?.929:scenario===1?.79:.72,1],'Remote service outcome');
     flow(root,'ups','switch',[[3.09,1.44,-1.13],[3.09,.088,-.51],[-1.45,.088,-.51],[-1.45,1.11,-1.11]],yellow,[.38,.63],'Shared rack power');
     flow(root,'ups','gateway',[[3.16,1.18,-1.10],[3.16,.08,-.39],[.15,.08,-.39],[.15,1.16,-1.09]],yellow,[.45,.64],'Shared gateway power');
-    for(const turn of [-1,1])box(failed,[.34,.054,.055],[-5.03,1.87,-2.58],alarm).rotation.z=turn*Math.PI/4;
+    for(const turn of [-1,1])box(failed,[.34,.054,.055],[-5.03,1.87,-2.28],alarm).rotation.z=turn*Math.PI/4;
   }
   update(t=>{
     const clock=level<4?1:t;
@@ -694,6 +827,7 @@ function telecomScene(k) {
     setLamp(swLamp,green);
     setLamp(gwLamp,service?green:alarm);
     setLamp(observed,service?green:alarm);
+    status(service?(alternate?1:0):fault?2:3);
     if(level>=4)fan.rotation.z=-Math.PI*4*t;
     if(level===3) {
       patchUnit.extract.position.z=.22;
@@ -777,8 +911,8 @@ export const facilities = [
     levels:[
       {title:'Station and room',text:'Start at the platform help point and locate the communications rooms behind the public area. The far-right desk is a separate insert for the remote observer.',focus:'endpoint',see:'#explore/communications/communications-telephony/help-point-electronics/help-point',seeLabel:'Open the help-point anatomy'},
       {title:'Room cutaway',text:'Find the two entries, the rack row, the UPS and the cooling unit. Room services support the equipment that joins a station endpoint to its application.',focus:'patch',see:'#explore/communications/communications-network/telecom-rack/station',seeLabel:'Open the station rack'},
-      {title:'Rack interfaces',text:'The patch rack terminates the fibres, while the switch and service gateway need power. Compare the active devices with the rack UPS.',focus:'switch',see:'#explore/communications/communications-network/communications-power/station',seeLabel:'Inspect rack power'},
-      {title:'Patch tray and transceiver',text:'Look down into the partly withdrawn tray to see stored fibre and adapters. Compare the powered switch chassis, exposed board and pulled optical module beside it.',focus:'switch',see:'#explore/communications/communications-network/optical-transceiver/station',seeLabel:'Inspect an optical module'},
+      {title:'Rack interfaces',text:'Trace the passive fibres from the entry boxes. Follow the switch and gateway back to their common UPS along the yellow power channel. The second fibre avoids only part of the first route.',focus:'switch',see:'#explore/communications/communications-network/communications-power/station',seeLabel:'Inspect rack power'},
+      {title:'Patch tray and transceiver',text:'Trace the blue jumper from the tray to the partly withdrawn optical module. The dual layout adds a violet jumper on another port. Compare these with the copper connection to the voice gateway.',focus:'switch',see:'#explore/communications/communications-network/optical-transceiver/station',seeLabel:'Inspect an optical module'},
       {title:'Request and service path',text:'Follow the local help-point request and the service gateway. The optical markers approach the switch from the backbone. A live link can carry messages in both directions, while the yellow lines show the shared room power.',focus:'gateway',see:'#explore/communications/communications-telephony/help-point-electronics/help-point',seeLabel:'Follow a request through the call service'},
       {title:'Service conditions',text:'Interrupt backbone A and compare the single and dual variants. A surviving link and an available end-to-end service are two separate observations.',focus:'monitor',see:'#explore/operations/dependencies/dependency-network/network-loss',seeLabel:'Compare shared service dependencies'}
     ],
@@ -789,7 +923,7 @@ export const facilities = [
         {title:'Watch the transition',text:'Look at the A landing as the primary route becomes unavailable.',focus:'fiber-a',result:'Losing the fibre path leaves the station switch powered.'},
         {title:'Inspect the alternate',text:'Compare the populated B path with the spare duct in the single-route room.',focus:'fiber-b',result:'An unconnected spare duct provides no alternate network path.'},
         {title:'Check the common supply',text:'Follow the yellow line to the switch and gateway.',focus:'ups',result:'Both optical routes still use common room equipment. A second fibre route protects against only some failures.'},
-        {title:'Read the service result',text:'Compare the remote result in each variant.',focus:'monitor',result:'The dual-route example recovers over B. The single-route service stays unavailable.'}
+        {title:'Read the service result',text:'Read the remote result. The dual layout shows Ready · B after the change. The single layout shows No path.',focus:'monitor',result:'The dual-route example recovers over B. The single-route service stays unavailable.'}
       ]},
       {title:'Backbone restored and checked',text:'Link A returns before the modeled service verification. In the dual-route example the station can continue on B during this interval.',evidence:'Look for the move back to A and the fresh service observation. Both paths still share common room equipment and power.',steps:[
         {title:'Start after loss of A',text:'Find the amber primary route. Check whether an alternate appears.',focus:'fiber-a',result:'Dual-route service can continue through B. The single-route example has no alternate while A is absent.'},
